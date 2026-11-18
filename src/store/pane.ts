@@ -20,6 +20,7 @@ import { loadWorkspace } from './workspacePersist'
 import { paneIdOf, getPane, type PaneId } from './paneRegistry'
 import { finishAnimatedPick, importVTTWithFrame } from '../utils/mapAnimation'
 import { mapDefaults } from '../utils/mapDefaults'
+import { moduleOnNow } from '../modules/current'
 
 export type View = 'campaigns' | 'campaign' | 'session' | 'wiki' | 'dm-notes' | 'loot-tables' | 'relations' | 'timeline' | 'soundboard'
 
@@ -115,7 +116,7 @@ export interface PaneSlice {
   importVTTMap: (sessionId: number) => Promise<VTTImportResult>
   createScene: (sessionId: number) => Promise<void>
   deleteMap: (id: number) => Promise<void>
-  updateMap: (id: number, data: { name?: string; content?: string; grid?: string | null }) => Promise<void>
+  updateMap: (id: number, data: { name?: string; content?: string; grid?: string | null; image_path?: string }) => Promise<void>
   reorderMaps: (orders: { id: number; sort_order: number }[]) => Promise<void>
   reorderSessionTabs: (orderedMaps: GameMap[]) => Promise<void>
   moveMapToSession: (mapId: number, sessionId: number) => Promise<void>
@@ -167,6 +168,9 @@ export interface PaneSlice {
   relationsOpenWebId: number | null
   setRelationsOpenWebId: (id: number | null) => void
   relationsFocusArticleId: number | null
+  /** Set by the hub's "needs attention" link; WikiPage switches to that mode and clears it. */
+  wikiAttentionRequested: boolean
+  setWikiAttentionRequested: (v: boolean) => void
   setRelationsFocusArticleId: (id: number | null) => void
   dmNotesOpenPageId: number | null
   setDMNotesOpenPageId: (id: number | null) => void
@@ -553,8 +557,9 @@ export function createPaneStore() {
       const { currentCampaign } = sharedStore.getState()
       if (!currentCampaign) return
       // The soundboard widget is app-level, so opening a session raises it there
-      // — as the collapsed pill, out of the way until you reach for it.
-      sharedStore.setState({ soundboardOpen: true, soundboardMinimized: true })
+      // — as the collapsed pill, out of the way until you reach for it. Not in a
+      // campaign with the Soundboard module off.
+      if (moduleOnNow('soundboard')) sharedStore.setState({ soundboardOpen: true, soundboardMinimized: true })
       // _goto does the rest of the hydration (maps, POIs, articles).
       get()._recordLocation({ type: 'session', sessionId: session.id })
     },
@@ -566,13 +571,15 @@ export function createPaneStore() {
 
     loadMaps: async (sessionId) => {
       const maps = await window.api.getMaps(sessionId)
+      // The first tab the session page shows: with Maps off, the first text scene.
+      const first = moduleOnNow('maps') ? maps[0] : maps.find(m => !m.image_path)
       // Without this the first tab would inherit whatever layers the previously
       // viewed map had showing.
-      const view = maps[0]
-        ? loadVisitView(sessionScope(sessionId), maps[0].id)
+      const view = first
+        ? loadVisitView(sessionScope(sessionId), first.id)
         : { ghostLayerIds: [], showBaseLayer: false }
-      set({ maps, currentMap: maps[0] || null, ...view })
-      if (maps[0]) get().loadPOIs(maps[0].id)
+      set({ maps, currentMap: first ?? null, ...view })
+      if (first) get().loadPOIs(first.id)
     },
 
     selectMap: (map) => {
@@ -900,6 +907,8 @@ export function createPaneStore() {
     setRelationsOpenWebId: (relationsOpenWebId) => set({ relationsOpenWebId }),
     relationsFocusArticleId: null,
     setRelationsFocusArticleId: (relationsFocusArticleId) => set({ relationsFocusArticleId }),
+    wikiAttentionRequested: false,
+    setWikiAttentionRequested: (wikiAttentionRequested) => set({ wikiAttentionRequested }),
     dmNotesOpenPageId: null,
     setDMNotesOpenPageId: (dmNotesOpenPageId) => set({ dmNotesOpenPageId }),
     wikiGraphFocusId: null,

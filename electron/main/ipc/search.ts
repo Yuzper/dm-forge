@@ -83,7 +83,10 @@ export function registerSearchIPC() {
     getMainWindow()?.webContents.stopFindInPage('clearSelection')
   })
 
-  ipcMain.handle('search:global', (_e, campaignId: number, query: string) => {
+  // `skip` names result groups to leave out entirely, for modules that are off
+  // in this campaign ('notes' = DM Notes, 'pois' = Maps); their queries don't run.
+  ipcMain.handle('search:global', (_e, campaignId: number, query: string, opts?: { skip?: ('notes' | 'pois')[] }) => {
+    const skip = new Set(opts?.skip ?? [])
     const q = (query ?? '').trim().toLowerCase()
     if (q.length < 2) return { articles: [], sessions: [], notes: [], pois: [] }
     const like = `%${q}%`
@@ -141,7 +144,7 @@ export function registerSearchIPC() {
     // Session-linked pages mirror session notes (already covered above), so
     // only standalone pages are searched here.
     const notes: any[] = []
-    const noteRows = db.prepare(`
+    const noteRows = skip.has('notes') ? [] : db.prepare(`
       SELECT id, title, content FROM dm_notes_pages
       WHERE campaign_id = ? AND session_id IS NULL AND (title LIKE ? OR content LIKE ?)
       ORDER BY updated_at DESC
@@ -153,7 +156,7 @@ export function registerSearchIPC() {
       notes.push({ id: r.id, title: r.title, snippet })
       if (notes.length >= GROUP_LIMIT) break
     }
-    const allNoteTitles = db.prepare(
+    const allNoteTitles = skip.has('notes') ? [] : db.prepare(
       'SELECT id, title FROM dm_notes_pages WHERE campaign_id = ? AND session_id IS NULL'
     ).all(campaignId) as any[]
     for (const r of fuzzyFill(notes, allNoteTitles, r => r.title, q, GROUP_LIMIT)) {
@@ -162,7 +165,7 @@ export function registerSearchIPC() {
 
     // ── POIs (session maps, article maps, and campaign hub maps) ────────────
     const pois: any[] = []
-    const poiRows = db.prepare(`
+    const poiRows = skip.has('pois') ? [] : db.prepare(`
       SELECT p.id, p.label, p.content,
              m.session_id, m.article_id, m.campaign_id AS map_campaign_id,
              s.name AS session_name, s.session_number, s.session_sub,

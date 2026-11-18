@@ -8,7 +8,7 @@
 // by both.
 import type React from 'react'
 import { useStore } from '../../store/store'
-import { NAV_ITEMS } from '../../constants/sections'
+import { useNavSections } from '../../modules/useModules'
 import type { Location } from '../../store/location'
 import type { LucideIcon } from 'lucide-react'
 import { Scroll } from 'lucide-react'
@@ -21,7 +21,6 @@ export interface SidebarNavItem {
   key: string
   label: string
   icon: LucideIcon
-  accent: string
   active: boolean
   /** Where the row points — also what its right-click menu opens. */
   loc: Location
@@ -29,29 +28,28 @@ export interface SidebarNavItem {
 }
 
 /**
- * Sessions plus the six campaign sections, with their active state resolved.
- * The campaign hub is deliberately *not* here: it renders as the campaign's own
- * title row when expanded and as a plain icon on the rail, so it has no single
- * shared presentation.
+ * Sessions plus the campaign sections its modules switch on, with their active
+ * state resolved. The campaign hub is deliberately *not* here: it renders as the
+ * campaign's own title row when expanded and as a plain icon on the rail, so it
+ * has no single shared presentation.
  */
 export function useSidebarNav(): SidebarNavItem[] {
   const { view, campaignSubView, setView, setCampaignSubView } = useStore()
+  const sections = useNavSections()
 
   return [
     {
       key: 'sessions',
       label: 'Sessions',
       icon: Scroll,
-      accent: 'var(--gold)',
       active: view === 'campaign' && campaignSubView === 'sessions',
       loc: { type: 'campaign', subView: 'sessions' },
       onClick: () => { setView('campaign'); setCampaignSubView('sessions') },
     },
-    ...NAV_ITEMS.map(({ view: v, label, icon, accent }) => ({
+    ...sections.map(({ view: v, label, icon }) => ({
       key: v,
       label,
       icon,
-      accent,
       active: view === v,
       loc: { type: v } as Location,
       onClick: () => setView(v),

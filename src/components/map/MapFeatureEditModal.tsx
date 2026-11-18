@@ -10,7 +10,6 @@ import type { Session } from '../../types'
 import { resolveHubLinks, sessionLinkLabel, stripResolved, type HubLink } from '../../utils/hubLinks'
 import { useConfirmDelete } from '../../hooks/useConfirmDelete'
 import { reorder, useDragReorder } from '../../hooks/useDragReorder'
-import { SECTION_ACCENTS } from '../../constants/sections'
 import Modal from '../Modal'
 
 // Read during render — see the note in constants/sections.ts.
@@ -133,7 +132,7 @@ export default function MapFeatureEditModal({
   onDelete: () => void
   onClose: () => void
 }) {
-  const WIKI_ACCENT = SECTION_ACCENTS['wiki']
+  const WIKI_ACCENT = 'var(--gold)'
   const [name, setName] = useState(initialName)
   const [description, setDescription] = useState(initialDescription)
   // Seeded from the *resolved* links: a session renamed since this pin was

@@ -3,6 +3,7 @@ import { app, ipcMain } from 'electron'
 import { randomUUID } from 'crypto'
 import { db } from '../db'
 import { extractInlineImagePaths, safeUnlink, safeUnlinkRelative, unlinkImageRef } from '../helpers'
+import { seedDefaultTables } from '../defaults'
 
 export function registerCampaignIPC() {
 
@@ -20,13 +21,33 @@ export function registerCampaignIPC() {
     return db.prepare('SELECT * FROM campaigns WHERE id = ?').get(id) ?? null
   })
 
+  // What the campaign hub shows about each section: row counts, and whether
+  // there's a world map. One round trip of COUNT(*)s; the hub used to fetch six
+  // full lists only to read their lengths.
+  ipcMain.handle('campaigns:get-overview', (_e, campaignId: number) => {
+    const count = (table: string) =>
+      (db.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE campaign_id = ?`).get(campaignId) as { n: number }).n
+    // Opening the hub has always seeded the default random tables for a
+    // campaign without any (loot-tables:get-all seeds on read), so keep that.
+    let lootTables = count('loot_tables')
+    if (lootTables === 0) lootTables = seedDefaultTables(campaignId).length
+    return {
+      articles:   count('articles'),
+      notes:      count('dm_notes_pages'),
+      lootTables,
+      webs:       count('relation_webs'),
+      boards:     count('sound_boards'),
+      worldMaps:  count('maps'),
+    }
+  })
+
   ipcMain.handle('app:get-version', () => app.getVersion())
 
   ipcMain.handle('campaigns:create', (_e, data: any) => {
     const result = db.prepare(`
-      INSERT INTO campaigns (name, description, system, cover_image, uuid)
-      VALUES (@name, @description, @system, @cover_image, @uuid)
-    `).run({ cover_image: null, uuid: randomUUID(), ...data })
+      INSERT INTO campaigns (name, description, system, cover_image, uuid, modules)
+      VALUES (@name, @description, @system, @cover_image, @uuid, @modules)
+    `).run({ cover_image: null, uuid: randomUUID(), modules: null, ...data })
     return db.prepare('SELECT * FROM campaigns WHERE id = ?').get(result.lastInsertRowid)
   })
 

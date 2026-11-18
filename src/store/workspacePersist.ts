@@ -3,7 +3,7 @@
 // campaign, so switching campaigns and coming back finds the layout you left.
 // Tabs store ids only (see location.ts), which is what makes this safe to write
 // to disk at all.
-import type { Location } from './location'
+import { LOCATION_TYPES, type Location } from './location'
 import type { Tab } from './pane'
 import { ALL_PANE_IDS, eachPaneEntry, type PaneId } from './paneRegistry'
 
@@ -24,13 +24,10 @@ export interface WorkspacePayload {
   splitRatio: number
 }
 
-const LOCATION_TYPES = new Set([
-  'campaign', 'session', 'article', 'wiki', 'relations',
-  'dm-notes', 'loot-tables', 'timeline', 'soundboard',
-])
+const KNOWN_TYPES = new Set<string>(LOCATION_TYPES)
 
 function validLocation(loc: unknown): loc is Location {
-  return !!loc && typeof loc === 'object' && LOCATION_TYPES.has((loc as any).type)
+  return !!loc && typeof loc === 'object' && KNOWN_TYPES.has((loc as any).type)
 }
 
 function readPane(raw: any): PanePayload | null {

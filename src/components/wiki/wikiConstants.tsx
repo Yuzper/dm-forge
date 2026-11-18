@@ -11,20 +11,20 @@ import { RARITY_COLORS } from '../../constants/loot'
 // Colors come from the shared ARTICLE_TYPE_COLORS map (single source of truth);
 // only label + icon are defined here.
 
-export const ARTICLE_TYPES: { value: ArticleType; label: string; icon: any; color: string }[] = [
-  { value: 'character',       label: 'Character',    icon: User,        color: ARTICLE_TYPE_COLORS.character },
-  { value: 'playerCharacter', label: 'Player Character', icon: User,    color: ARTICLE_TYPE_COLORS.playerCharacter },
-  { value: 'location',        label: 'Location',     icon: MapPin,      color: ARTICLE_TYPE_COLORS.location },
-  { value: 'creature',        label: 'Creature',     icon: PawPrint,    color: ARTICLE_TYPE_COLORS.creature },
-  { value: 'faction',         label: 'Faction',      icon: Users,       color: ARTICLE_TYPE_COLORS.faction },
-  { value: 'culture',         label: 'Culture',      icon: Landmark,    color: ARTICLE_TYPE_COLORS.culture },
-  { value: 'religion',        label: 'Religion',     icon: Landmark,    color: ARTICLE_TYPE_COLORS.religion },
-  { value: 'item',            label: 'Item',         icon: Package,     color: ARTICLE_TYPE_COLORS.item },
-  { value: 'note',            label: 'Note',         icon: StickyNote,  color: ARTICLE_TYPE_COLORS.note },
-  { value: 'quest',           label: 'Quest',        icon: ScrollText,  color: ARTICLE_TYPE_COLORS.quest },
-  { value: 'event',           label: 'Event',        icon: ScrollText,  color: ARTICLE_TYPE_COLORS.event },
-  { value: 'lore',            label: 'Lore',         icon: Landmark,    color: ARTICLE_TYPE_COLORS.lore },
-  { value: 'other',           label: 'Other',        icon: FileText,    color: ARTICLE_TYPE_COLORS.other },
+export const ARTICLE_TYPES: { value: ArticleType; label: string; plural: string; icon: any; color: string }[] = [
+  { value: 'character',       label: 'Character',        plural: 'Characters',        icon: User,       color: ARTICLE_TYPE_COLORS.character },
+  { value: 'playerCharacter', label: 'Player Character', plural: 'Player Characters', icon: User,       color: ARTICLE_TYPE_COLORS.playerCharacter },
+  { value: 'location',        label: 'Location',         plural: 'Locations',         icon: MapPin,     color: ARTICLE_TYPE_COLORS.location },
+  { value: 'creature',        label: 'Creature',         plural: 'Creatures',         icon: PawPrint,   color: ARTICLE_TYPE_COLORS.creature },
+  { value: 'faction',         label: 'Faction',          plural: 'Factions',          icon: Users,      color: ARTICLE_TYPE_COLORS.faction },
+  { value: 'culture',         label: 'Culture',          plural: 'Cultures',          icon: Landmark,   color: ARTICLE_TYPE_COLORS.culture },
+  { value: 'religion',        label: 'Religion',         plural: 'Religions',         icon: Landmark,   color: ARTICLE_TYPE_COLORS.religion },
+  { value: 'item',            label: 'Item',             plural: 'Items',             icon: Package,    color: ARTICLE_TYPE_COLORS.item },
+  { value: 'note',            label: 'Note',             plural: 'Notes',             icon: StickyNote, color: ARTICLE_TYPE_COLORS.note },
+  { value: 'quest',           label: 'Quest',            plural: 'Quests',            icon: ScrollText, color: ARTICLE_TYPE_COLORS.quest },
+  { value: 'event',           label: 'Event',            plural: 'Events',            icon: ScrollText, color: ARTICLE_TYPE_COLORS.event },
+  { value: 'lore',            label: 'Lore',             plural: 'Lore',              icon: Landmark,   color: ARTICLE_TYPE_COLORS.lore },
+  { value: 'other',           label: 'Other',            plural: 'Other',             icon: FileText,   color: ARTICLE_TYPE_COLORS.other },
 ]
 
 // ── Track definitions ──────────────────────────────────────────────────────────

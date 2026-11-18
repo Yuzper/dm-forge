@@ -16,7 +16,6 @@ import { ChronologyPanel } from '../components/ChronologyPanel'
 import { auditChronology, type ChronologyIssue } from '../utils/chronologyAudit'
 import { useTimelineData, parseEras } from '../hooks/useTimelineData'
 
-import { SECTION_ACCENTS } from '../constants/sections'
 import { TimelineFilterPanel as FilterPanel, DEFAULT_TIMELINE_FILTERS as DEFAULT_FILTERS, countActiveTimelineFilters, type TimelineFilters } from '../components/TimelineFilterPanel'
 import Modal from '../components/Modal'
 import SectionHeader from '../components/SectionHeader'
@@ -259,7 +258,7 @@ function UnplacedBanner({ undatedSessions, undatedEvents, baseYear, onSessionDat
   onSessionDateSet: (id: number, start: string, end: string) => Promise<void>
   onEventDateSet: (id: number, dateRaw: string) => Promise<void>
 }) {
-  const ACCENT = SECTION_ACCENTS['timeline']
+  const ACCENT = 'var(--gold)'
   const [activeSession, setActiveSession] = useState<number | null>(null)
   const [activeEvent, setActiveEvent] = useState<number | null>(null)
   const [startRaw, setStartRaw] = useState('')
@@ -282,7 +281,7 @@ function UnplacedBanner({ undatedSessions, undatedEvents, baseYear, onSessionDat
   }
 
   return (
-    <div style={{ borderTop: `2px solid ${ACCENT}55`, background: `${ACCENT}08`, flexShrink: 0 }}>
+    <div style={{ borderTop: `2px solid color-mix(in srgb, ${ACCENT} 33.3%, transparent)`, background: `color-mix(in srgb, ${ACCENT} 3.1%, transparent)`, flexShrink: 0 }}>
       <div style={{ padding: '10px 32px', display: 'flex', alignItems: 'flex-start', gap: 16, flexWrap: 'wrap' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0, paddingTop: 2 }}>
           <div style={{ width: 8, height: 8, borderRadius: '50%', background: ACCENT, flexShrink: 0 }} />
@@ -340,7 +339,7 @@ function UnplacedBanner({ undatedSessions, undatedEvents, baseYear, onSessionDat
 // ── Main Timeline Page ─────────────────────────────────────────────────────────
 
 export default function TimelinePage() {
-  const ACCENT = SECTION_ACCENTS['timeline']
+  const ACCENT = 'var(--gold)'
   const { currentCampaign, sessions, drafts, arcs, setView, selectSession, setCampaignSubView, updateSession, updateCampaign, setHintContext } = useStore()
   const showMenu = useContextMenu()
   const menuCtx = useMenuCtx()

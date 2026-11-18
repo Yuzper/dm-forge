@@ -2,7 +2,8 @@
 import { useState, useRef } from 'react'
 import { Lightbulb, X, Minus } from 'lucide-react'
 import { useStore } from '../store/store'
-import { HINTS } from '../constants/hints'
+import { HINTS, hintLines, hintTitle } from '../constants/hints'
+import { useModules } from '../modules/useModules'
 
 const WIDGET_W = 300
 
@@ -13,12 +14,16 @@ export default function HintsWidget() {
   } = useStore()
 
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null)
+  // Lines about modules the campaign has switched off are left out.
+  const { isOn } = useModules()
   const ref = useRef<HTMLDivElement>(null)
 
   // Respect the master on/off, the current context, and per-hint dismissal
   if (!showHints || !hintContext) return null
   const hint = HINTS[hintContext]
   if (!hint || dismissedHints.includes(hintContext)) return null
+  const title = hintTitle(hint, isOn)
+  const lines = hintLines(hint, isOn)
 
   const onDragStart = (e: React.MouseEvent) => {
     if ((e.target as HTMLElement).closest('button')) return
@@ -60,7 +65,7 @@ export default function HintsWidget() {
           fontSize: 11, fontFamily: 'var(--font-display)', color: 'var(--gold)',
           letterSpacing: '0.04em', maxWidth: 180, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
         }}>
-          {hint.title}
+          {title}
         </span>
       </button>
     )
@@ -93,7 +98,7 @@ export default function HintsWidget() {
           flex: 1, fontSize: 12, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
           fontFamily: 'var(--font-display)', color: 'var(--gold)', letterSpacing: '0.04em',
         }}>
-          {hint.title}
+          {title}
         </span>
         <button
           onClick={() => setHintMinimized(true)}
@@ -118,7 +123,7 @@ export default function HintsWidget() {
         margin: 0, padding: '10px 12px', listStyle: 'none',
         display: 'flex', flexDirection: 'column', gap: 7,
       }}>
-        {hint.items.map((item, i) => (
+        {lines.map((item, i) => (
           <li key={i} style={{ fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.5, display: 'flex', gap: 7 }}>
             <span style={{ color: 'var(--gold)', opacity: 0.6, flexShrink: 0 }}>·</span>
             <span style={{ minWidth: 0 }}>{item}</span>

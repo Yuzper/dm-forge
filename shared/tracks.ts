@@ -97,6 +97,9 @@ export function formatTrackName(key: string): string {
   return key.replace(/_/g, ' ')
 }
 
+/** A date picker's track (`In_World_Date`, `Death_Date`, …): Timeline content. */
+export const isDateTrack = (key: string): boolean => key.endsWith('_Date')
+
 // ── Player visibility defaults ────────────────────────────────────────────────
 
 export type TrackVisMode = 'inherit' | 'dm' | 'restricted'
@@ -109,7 +112,7 @@ export type TrackVisMode = 'inherit' | 'dm' | 'restricted'
 // so what the DM sees on the row is what the exporter actually does.
 export function defaultTrackMode(key: string, isMilestone = false): TrackVisMode {
   if (isMilestone) return 'inherit'
-  if (key.endsWith('_Date')) return 'dm'
+  if (isDateTrack(key)) return 'dm'
   if (DM_BY_DEFAULT_TRACKS.has(key)) return 'dm'
   return 'inherit'
 }

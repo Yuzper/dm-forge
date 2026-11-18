@@ -8,28 +8,26 @@
 //
 // Rows are Locations, so anything with a context menu anywhere in the app can be
 // pinned into this list and resolves its own label here.
-import { Pin, PinOff, ChevronDown, ChevronRight, Scroll, BookOpen, Clock,
-  FileText, Layers, Sparkles, ShoppingBag, Network, Music2 } from 'lucide-react'
+import { Pin, PinOff, ChevronDown, ChevronRight, Scroll, FileText, Layers } from 'lucide-react'
 import { reorder, useDragReorder } from '../../hooks/useDragReorder'
 import { useStore } from '../../store/store'
 import type { Location } from '../../store/location'
 import { locationLabel, sameLocation } from '../../store/location'
 import { useContextMenu, useMenuCtx } from '../../hooks/useContextMenu'
 import { buildLocationMenu } from '../../utils/contextMenus'
+import { SECTION_ICONS, type SectionView } from '../../constants/sections'
+import { useModules } from '../../modules/useModules'
 import { GroupLabel, NavRow } from './sidebarShared'
 
 function pinIcon(loc: Location) {
+  if (loc.type in SECTION_ICONS) {
+    const Icon = SECTION_ICONS[loc.type as SectionView]
+    return <Icon size={12} />
+  }
   switch (loc.type) {
-    case 'campaign':    return <Layers size={12} />
-    case 'session':     return <Scroll size={12} />
-    case 'wiki':        return <BookOpen size={12} />
-    case 'article':     return <FileText size={12} />
-    case 'relations':   return <Network size={12} />
-    case 'dm-notes':    return <Sparkles size={12} />
-    case 'loot-tables': return <ShoppingBag size={12} />
-    case 'timeline':    return <Clock size={12} />
-    case 'soundboard':  return <Music2 size={12} />
-    default:            return <FileText size={12} />
+    case 'campaign': return <Layers size={12} />
+    case 'session':  return <Scroll size={12} />
+    default:         return <FileText size={12} />
   }
 }
 
@@ -46,19 +44,22 @@ export default function SidebarPinned({ grow, open, onToggleOpen }: {
   } = useStore()
   const showMenu = useContextMenu()
   const menuCtx = useMenuCtx()
+  const { viewOn } = useModules()
 
   // A pin whose row was deleted resolves to null and simply drops out, the same
-  // way a dead tab does.
+  // way a dead tab does. So does a pin into a section whose module is off; it
+  // stays stored and comes back when the module does.
   const rows = pinnedLocations
     .map(loc => ({ loc, label: locationLabel(loc, { campaignName: currentCampaign?.name, sessions, drafts, allArticles, locationNames }) }))
-    .filter((x): x is { loc: Location; label: string } => x.label !== null)
+    .filter((x): x is { loc: Location; label: string } => x.label !== null && viewOn(x.loc.type))
 
   const activeLocation = tabs.find(t => t.id === activeTabId)?.location
 
   // Pinning appends, which is right for building the list but wrong for living
   // with it — a bookmark bar you can't arrange is just a log. Rows are indexed
   // against the *visible* list, so put the reordered ones back into the slots
-  // they occupied and leave any unresolvable pin sitting where it was.
+  // they occupied and leave any hidden pin (unresolvable, or its module off)
+  // sitting where it was.
   const dnd = useDragReorder((from, to) => {
     const moved = reorder(rows.map(r => r.loc), from, to)
     let i = 0

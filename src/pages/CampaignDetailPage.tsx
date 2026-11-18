@@ -5,11 +5,14 @@ import { Scroll, Map, Users } from 'lucide-react'
 import HubWorldMap from '../components/campaign/HubWorldMap'
 import MapHubView from '../components/campaign/MapHub'
 import SessionsView from '../components/campaign/SessionsView'
+import CodexHub from '../components/campaign/CodexHub'
 import {
-  type HubPanelKey, HUB_PANEL_DEFAULTS, loadHubPanels, saveHubPanels,
+  type HubPanelKey, HUB_PANEL_DEFAULTS, loadHubPanels, saveHubPanels, effectiveHubPanels,
   HubSettingsMenu, ActiveQuestsPanel, ClocksPanel,
 } from '../components/campaign/HubPanels'
-import { NAV_ITEMS, type SectionView } from '../constants/sections'
+import { countLabel } from '../constants/sections'
+import { useModules, useNavSections } from '../modules/useModules'
+import type { CampaignOverview } from '../types'
 
 // ── Nav Dock Card ─────────────────────────────────────────────────────────────
 
@@ -30,18 +33,20 @@ function NavDockCard({ icon, title, stat, onClick, accent }: {
         gap: 6,
         padding: '11px 8px 9px',
         background: hovered ? 'var(--bg-elevated)' : 'var(--bg-surface)',
-        border: `1px solid ${hovered ? accent + '66' : 'var(--border)'}`,
+        // color-mix rather than appending hex alpha, so `accent` can be a CSS
+        // variable (appending "66" to var(--gold) was invalid and dropped).
+        border: `1px solid ${hovered ? `color-mix(in srgb, ${accent} 40%, transparent)` : 'var(--border)'}`,
         borderRadius: 'var(--radius-md)',
         cursor: 'pointer',
         transition: 'all 140ms ease',
-        boxShadow: hovered ? `0 0 16px ${accent}12` : 'none',
+        boxShadow: hovered ? `0 0 16px color-mix(in srgb, ${accent} 7%, transparent)` : 'none',
         minWidth: 0,
         fontFamily: 'var(--font-ui)',
       }}
     >
       <div style={{
         width: 32, height: 32, borderRadius: 'var(--radius-sm)',
-        background: `${accent}18`,
+        background: `color-mix(in srgb, ${accent} 9.4%, transparent)`,
         display: 'flex', alignItems: 'center', justifyContent: 'center',
         color: accent,
         opacity: hovered ? 1 : 0.75,
@@ -81,23 +86,25 @@ export default function CampaignDetailPage() {
   const { campaignSubView: subView, setCampaignSubView: setSubView } = useStore()
   const setHintContext = useStore(s => s.setHintContext)
   const setPlayersManagerOpen = useStore(s => s.setPlayersManagerOpen)
+  const { isOn } = useModules()
+  const mapsOn = isOn('maps')
   useEffect(() => {
-    setHintContext(subView === 'hub' ? 'campaign-hub' : null)
+    setHintContext(subView === 'hub' ? (mapsOn ? 'campaign-hub' : 'codex-hub') : null)
     return () => setHintContext(null)
-  }, [subView, setHintContext])
-  const [noteCount, setNoteCount] = useState(0)
-  const [articleCount, setArticleCount] = useState(0)
-  const [lootCount, setLootCount] = useState(0)
-  const [relationsCount, setRelationsCount] = useState(0)
-  const [soundboardCount, setSoundboardCount] = useState(0)
+  }, [subView, mapsOn, setHintContext])
+  const sections = useNavSections()
+  const [overview, setOverview] = useState<CampaignOverview | null>(null)
   // null while loading — avoids flashing the classic layout before switching to the map hub
   const [hasMap, setHasMap] = useState<boolean | null>(null)
   const [hubLayout, setHubLayout] = useState<HubLayout>(() =>
     currentCampaign ? loadHubLayout(currentCampaign.id) : 'map'
   )
-  const [hubPanels, setHubPanels] = useState<Record<HubPanelKey, boolean>>(() =>
+  const [storedPanels, setHubPanels] = useState<Record<HubPanelKey, boolean>>(() =>
     currentCampaign ? loadHubPanels(currentCampaign.id) : { ...HUB_PANEL_DEFAULTS }
   )
+  // What the hub actually shows: the DM's Customise choices, minus panels whose
+  // module is off. The choice itself is kept, so the panel returns with it.
+  const { panels: hubPanels, hidden: hiddenPanels } = effectiveHubPanels(storedPanels, isOn)
 
   useEffect(() => {
     if (currentCampaign) {
@@ -124,18 +131,21 @@ export default function CampaignDetailPage() {
   useEffect(() => {
     if (!currentCampaign) return
     setHasMap(null)
-    window.api.getMapsForCampaign(currentCampaign.id).then((m: any[]) => setHasMap(m.length > 0))
-    window.api.getDMNotesPages(currentCampaign.id).then((p: any[]) => setNoteCount(p.length))
-    window.api.getArticlesList({ campaignId: currentCampaign.id }).then((a: any[]) => setArticleCount(a.length))
-    window.api.getLootTables(currentCampaign.id).then((t: any[]) => setLootCount(t.length))
-    window.api.getRelationWebs(currentCampaign.id).then((w: any[]) => setRelationsCount(w.length))
-    window.api.getSoundBoards(currentCampaign.id).then((b: any[]) => setSoundboardCount(b.length))
+    window.api.getCampaignOverview(currentCampaign.id).then(o => {
+      setOverview(o)
+      setHasMap(o.worldMaps > 0)
+    })
   }, [currentCampaign?.id])
 
   if (!currentCampaign) return null
 
   if (subView === 'sessions') {
     return <SessionsView onBack={() => setSubView('hub')} />
+  }
+
+  // Without Maps the campaign's front page is its wiki.
+  if (!mapsOn) {
+    return <CodexHub panels={hubPanels} hidden={hiddenPanels} onTogglePanel={togglePanel} overview={overview} />
   }
 
   // Map-first hub: the world map fills the view with panels floating above it.
@@ -149,7 +159,7 @@ export default function CampaignDetailPage() {
         panels={hubPanels}
         onHasMapsChange={setHasMap}
         onSwitchLayout={() => switchLayout('classic')}
-        stats={{ articleCount, noteCount, lootCount, relationsCount, soundboardCount }}
+        overview={overview}
       />
     )
   }
@@ -177,15 +187,15 @@ export default function CampaignDetailPage() {
                 <Map size={11} /> Map view
               </button>
             )}
-            <button
+            {isOn('players') && <button
               onClick={() => setPlayersManagerOpen(true)}
               title="Manage players for the player-facing site"
               style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '4px 10px', borderRadius: 99, fontSize: 11, background: 'transparent', border: '1px solid var(--border-light)', color: 'var(--text-muted)', cursor: 'pointer', transition: 'all 120ms ease' }}
               className="hover-gold-border"
             >
               <Users size={11} /> Players
-            </button>
-            <HubSettingsMenu panels={hubPanels} onChange={togglePanel} />
+            </button>}
+            <HubSettingsMenu panels={hubPanels} hidden={hiddenPanels} onChange={togglePanel} />
           </div>
         </div>
       </div>
@@ -223,20 +233,13 @@ export default function CampaignDetailPage() {
           stat={sessions.length > 0 ? `${sessions.length} session${sessions.length !== 1 ? 's' : ''}` : undefined}
           onClick={() => setSubView('sessions')} accent="var(--gold)"
         />
-        {NAV_ITEMS.map(({ view, label, icon: Icon, accent }) => {
-          const counts: Partial<Record<SectionView, [number, string]>> = {
-            'wiki':        [articleCount, 'article'],
-            'dm-notes':    [noteCount, 'note'],
-            'loot-tables': [lootCount, 'table'],
-            'relations':   [relationsCount, 'web'],
-            'soundboard':  [soundboardCount, 'board'],
-          }
-          const count = counts[view]
+        {sections.map(item => {
+          const Icon = item.icon
           return (
             <NavDockCard
-              key={view} icon={<Icon size={16} />} title={label} accent={accent}
-              stat={count && count[0] > 0 ? `${count[0]} ${count[1]}${count[0] !== 1 ? 's' : ''}` : undefined}
-              onClick={() => setView(view)}
+              key={item.view} icon={<Icon size={16} />} title={item.label} accent="var(--gold)"
+              stat={countLabel(item, overview)}
+              onClick={() => setView(item.view)}
             />
           )
         })}

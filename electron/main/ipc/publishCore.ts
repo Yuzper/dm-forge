@@ -18,7 +18,7 @@
 import path from 'path'
 import fs from 'fs'
 import crypto from 'crypto'
-import { getTrackTags, trackValues, formatTrackName, defaultTrackMode } from '../../../shared/tracks'
+import { getTrackTags, trackValues, formatTrackName, defaultTrackMode, isDateTrack } from '../../../shared/tracks'
 
 export const PBKDF2_ITERATIONS = 150_000
 
@@ -244,6 +244,16 @@ function contentHash(payload: unknown): string {
   return crypto.createHash('sha256').update(JSON.stringify(payload)).digest('hex').slice(0, 16)
 }
 
+// The campaign modules that decide what an article carries. Maps is decided by
+// the caller, which simply passes no world maps.
+export interface PublishModules {
+  /** Date fields and milestones. */
+  timeline: boolean
+  /** The player's own character stat block. */
+  rules: boolean
+}
+const ALL_MODULES: PublishModules = { timeline: true, rules: true }
+
 // Build one player's bundle. `visible` is the already-resolved grant closure.
 // Side effect: records every referenced image (basename → absolute source) into
 // `imageAbs` for copying.
@@ -254,6 +264,7 @@ export function buildPlayerBundle(
   userDataPath: string,
   imageAbs: Map<string, string>,
   worldMaps: WorldMapInput[] = [],
+  modules: PublishModules = ALL_MODULES,
 ) {
   const visibleIds = visible.articles
   const visibleArticles = articles.filter(a => visibleIds.has(a.id))
@@ -277,6 +288,8 @@ export function buildPlayerBundle(
     const infoTracks: { label: string; value: string }[] = []
     for (const [key, val] of Object.entries(tracksObj)) {
       if (typeof val !== 'string' || key === 'Timeline_Milestones') continue
+      // A module that is off is left out, whatever its grants say (they're kept).
+      if (!modules.timeline && isDateTrack(key)) continue
       if (!trackVisibleTo(vis, key, playerId)) continue
       tagSource[key] = val
       const label = formatTrackName(key)
@@ -290,7 +303,7 @@ export function buildPlayerBundle(
       }
     }
     const milestones: { label: string; date: string }[] = []
-    try {
+    if (modules.timeline) try {
       const raw = JSON.parse(tracksObj.Timeline_Milestones || '[]')
       if (Array.isArray(raw)) for (const m of raw) {
         // date is an InWorldDate payload — ship its label, never the raw JSON.
@@ -311,7 +324,7 @@ export function buildPlayerBundle(
       infoTracks,
       milestones,
       // Own player-character stat block only — every other statblock is stripped.
-      statblock: a.id === player.pc_article_id ? a.statblock : undefined,
+      statblock: modules.rules && a.id === player.pc_article_id ? a.statblock : undefined,
     }
     projected.push({ ...body, updated_at: a.updated_at, hash: contentHash(body) })
   }

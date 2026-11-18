@@ -9,6 +9,7 @@ import { getPoiIcon } from '../../constants/POITypes'
 import SwatchPicker from '../SwatchPicker'
 import MapFeatureEditModal from './MapFeatureEditModal'
 import AudienceControl from '../AudienceControl'
+import { useModules } from '../../modules/useModules'
 
 // World-map pins carry their own size. The floor is the diameter below which a
 // type glyph stops reading, so smaller pins render as plain dots instead. Pins
@@ -44,6 +45,8 @@ export default function POIEditModal({
    *  instead of only the static preview swatch below. */
   onPreview?: (appearance: { color: string; size: number; opacity: number }) => void
 }) {
+  // Who sees the pin on the player site is a Player Pages control.
+  const playersOn = useModules().isOn('players')
   const [color, setColor] = useState(poi.color || '#c8a84b')
   const [size, setSize] = useState(Math.max(poi.hub_size ?? DEFAULT_HUB_POI_SIZE, MIN_HUB_POI_SIZE))
   const [opacity, setOpacity] = useState(Math.round((poi.hub_opacity ?? 1) * 100))
@@ -62,7 +65,7 @@ export default function POIEditModal({
       initialLinks={links}
       sessions={sessions}
       articles={articles}
-      audience={<AudienceControl entityType="poi" entityId={poi.id} />}
+      audience={playersOn ? <AudienceControl entityType="poi" entityId={poi.id} /> : undefined}
       floating
       singleWiki
       onClose={onClose}

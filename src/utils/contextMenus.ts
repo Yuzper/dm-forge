@@ -17,6 +17,7 @@
 //     path stays deliberate; right-click is the fast path.
 import type { Location } from '../store/location'
 import type { ArticleType, Session } from '../types'
+import type { ModuleId } from '../modules/registry'
 
 export interface MenuItem {
   label?: string
@@ -61,6 +62,8 @@ export interface MenuCtx {
   openStatBlock: (articleId: number) => void
   /** Webs this article appears in as a node. Queried lazily, per right-click. */
   websForArticle: (articleId: number) => Promise<{ id: number; name: string }[]>
+  /** Whether a module is on for the current campaign, read at right-click time. */
+  moduleOn: (id: ModuleId) => boolean
 }
 
 // ── The pair every entity menu starts with ─────────────────────────────────────
@@ -110,8 +113,10 @@ export async function buildArticleMenu(
   const loc: Location = { type: 'article', articleId: a.id }
   // One indexed lookup per right-click. Cheap enough to do eagerly, and doing it
   // here is what lets the item be a real submenu — or be absent when the article
-  // isn't in any web, rather than a dead end.
-  const webs = (await ctx.websForArticle(a.id)).filter(w => w.id !== opts.inWebId)
+  // isn't in any web, rather than a dead end. Skipped outright with Webs off.
+  const webs = ctx.moduleOn('relations')
+    ? (await ctx.websForArticle(a.id)).filter(w => w.id !== opts.inWebId)
+    : []
 
   return items(
     ...openItems(loc, ctx),
@@ -127,7 +132,7 @@ export async function buildArticleMenu(
           label: 'Show in web',
           submenu: webs.map(w => ({ label: w.name, click: () => ctx.showInWeb(w.id, a.id) })),
         },
-    a.article_type === 'creature' && {
+    a.article_type === 'creature' && ctx.moduleOn('rules') && {
       label: 'Open stat block', click: () => ctx.openStatBlock(a.id),
     },
     ...(opts.extra?.length ? [SEP, ...opts.extra] : []),

@@ -55,7 +55,7 @@ export default function SidebarRail({ inCampaign, onExpand }: {
           {nav.map(item => (
             <RailIcon
               key={item.key}
-              icon={<item.icon size={16} />} title={item.label} accent={item.accent}
+              icon={<item.icon size={16} />} title={item.label}
               active={item.active} onClick={item.onClick}
               onContextMenu={e => showMenu(e, buildLocationMenu(item.loc, menuCtx))}
             />

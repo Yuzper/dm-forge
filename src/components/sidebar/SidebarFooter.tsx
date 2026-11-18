@@ -7,6 +7,7 @@
 import { useState } from 'react'
 import { Database, Settings, PanelLeftClose, Tv } from 'lucide-react'
 import { useStore } from '../../store/store'
+import { useModules } from '../../modules/useModules'
 
 export default function SidebarFooter({ rail = false, version = '', onCollapse }: {
   /** Rail mode stacks the buttons instead of laying them out in a row. */
@@ -18,6 +19,8 @@ export default function SidebarFooter({ rail = false, version = '', onCollapse }
   const setSettingsTab = useStore(s => s.setSettingsTab)
   const setTableCastOpen = useStore(s => s.setTableCastOpen)
   const tableCastOpen = useStore(s => s.tableCastOpen)
+  // The table panel is the Table module's; isOn also needs Maps for it.
+  const tableOn = useModules().isOn('table')
 
   const buttons = (
     <>
@@ -29,11 +32,13 @@ export default function SidebarFooter({ rail = false, version = '', onCollapse }
         icon={<Database size={15} />} title="Backup & restore"
         onClick={() => setSettingsTab('data')}
       />
-      <FooterButton
-        icon={<Tv size={15} />} title="Table / player screen"
-        active={tableCastOpen}
-        onClick={() => setTableCastOpen(!tableCastOpen)}
-      />
+      {tableOn && (
+        <FooterButton
+          icon={<Tv size={15} />} title="Table / player screen"
+          active={tableCastOpen}
+          onClick={() => setTableCastOpen(!tableCastOpen)}
+        />
+      )}
     </>
   )
 

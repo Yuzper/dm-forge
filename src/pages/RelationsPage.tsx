@@ -12,7 +12,6 @@ import { useContextMenu, useMenuCtx } from '../hooks/useContextMenu'
 import { useLocalPref } from '../hooks/useLocalPref'
 import { toolbarPillStyle } from '../components/wiki/WikiToolbar'
 import SectionHeader from '../components/SectionHeader'
-import { SECTION_ACCENTS } from '../constants/sections'
 import { buildLocationMenu, truncate } from '../utils/contextMenus'
 import { formatDate } from '../utils/dates'
 
@@ -60,7 +59,6 @@ function RelationsHubView({ onOpenWeb }: { onOpenWeb: (web: RelationWeb) => void
           <SectionHeader
             icon={Network}
             title="Webs"
-            accent={SECTION_ACCENTS['relations']}
             onBack={() => { setView('campaign'); setCampaignSubView('hub') }}
             meta={`${webs.length} web${webs.length !== 1 ? 's' : ''}`}
             actions={
@@ -76,7 +74,7 @@ function RelationsHubView({ onOpenWeb }: { onOpenWeb: (web: RelationWeb) => void
             {webs.length > 1 && <button
               onClick={() => setSort(sort === 'az' ? 'recent' : 'az')}
               title="Switch between alphabetical and most-recently-updated order"
-              style={toolbarPillStyle(sort === 'az', SECTION_ACCENTS['relations'])}>
+              style={toolbarPillStyle(sort === 'az')}>
               <ArrowDownUp size={11} /> {sort === 'az' ? 'A – Z' : 'Recently updated'}
             </button>}
           </div>

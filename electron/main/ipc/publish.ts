@@ -23,7 +23,7 @@ import { getMainWindow } from '../window'
 import { copyFilesWithSkip, copyDirContentsAsync } from '../helpers'
 import {
   buildPlayerBundle, encryptBundle, bundleFileName, PBKDF2_ITERATIONS,
-  type WorldMapInput, type VisibleSets,
+  type WorldMapInput, type VisibleSets, type PublishModules,
 } from './publishCore'
 
 // ── Grant resolution ──────────────────────────────────────────────────────────
@@ -121,6 +121,20 @@ function loadWorldMaps(campaignId: number): WorldMapInput[] {
     // decide meant decluttering your screen silently unpublished a border.
     shapes: db.prepare('SELECT * FROM map_shapes WHERE map_id = ?').all(m.id) as any[],
   }))
+}
+
+// ── Campaign modules ──────────────────────────────────────────────────────────
+
+// The player site carries only what the DM can currently see in the app: a
+// module that is off is left out of every bundle. Grants stay in the database,
+// so turning the module back on publishes exactly what was shared before.
+// Same rule as src/modules/registry.ts: only an explicit `false` is off.
+function publishModules(campaignId: number): PublishModules & { maps: boolean } {
+  const row = db.prepare('SELECT modules FROM campaigns WHERE id = ?').get(campaignId) as { modules: string | null } | undefined
+  let state: Record<string, unknown> = {}
+  try { state = JSON.parse(row?.modules || '{}') ?? {} } catch { /* unreadable: everything on */ }
+  const on = (id: string) => state[id] !== false
+  return { maps: on('maps'), timeline: on('timeline'), rules: on('rules') }
 }
 
 // ── Output hygiene ────────────────────────────────────────────────────────────
@@ -275,13 +289,15 @@ export function registerPublishIPC() {
       const grants = loadGrants(campaignId, players.map(p => p.id))
 
       const visible = visibleSetsFor(player, grants, articleIds)
-      const worldMaps = loadWorldMaps(campaignId)
+      const modules = publishModules(campaignId)
+      const worldMaps = modules.maps ? loadWorldMaps(campaignId) : []
       const imageAbs = new Map<string, string>()
       const gated = gatedShapeLayers(campaignId)
       const allowed = shapeLayersFor(player, grants)
       const bundle = buildPlayerBundle(
         player, articles, visible, app.getPath('userData'), imageAbs,
         worldMaps.map(m => ({ ...m, shapes: filterShapesByLayer(m.shapes, gated, allowed) })),
+        modules,
       )
       return {
         success: true,
@@ -500,7 +516,8 @@ export function registerPublishIPC() {
       const articles = db.prepare('SELECT * FROM articles WHERE campaign_id = ?').all(campaignId) as any[]
       const articleIds = new Set<number>(articles.map(a => a.id))
       const grants = loadGrants(campaignId, players.map(p => p.id))
-      const worldMaps = loadWorldMaps(campaignId)
+      const modules = publishModules(campaignId)
+      const worldMaps = modules.maps ? loadWorldMaps(campaignId) : []
 
       const imageAbs = new Map<string, string>()
       const warnings: string[] = []
@@ -515,6 +532,7 @@ export function registerPublishIPC() {
         const bundle = buildPlayerBundle(
           player, articles, visible, userDataPath, imageAbs,
           worldMaps.map(m => ({ ...m, shapes: filterShapesByLayer(m.shapes, gated, allowed) })),
+          modules,
         )
         totalArticles += bundle.articles.length
         if (bundle.articles.length === 0) {

@@ -16,6 +16,7 @@ import { usePaneStoreApi, paneStoreFor } from '../context/PaneContext'
 import { paneIdOf, type PaneStoreApi } from '../store/paneRegistry'
 import type { Location } from '../store/location'
 import { copyText } from '../utils/clipboard'
+import { moduleOnNow } from '../modules/current'
 import { buildArticleMenu } from '../utils/contextMenus'
 import type { MenuItem, MenuCtx, ArticleRef, ArticleMenuOpts } from '../utils/contextMenus'
 
@@ -183,6 +184,7 @@ function makeCtx(pane: PaneStoreApi): MenuCtx {
     websForArticle: async (articleId) => {
       try { return await window.api.listRelationWebsForMember(articleId) } catch { return [] }
     },
+    moduleOn: moduleOnNow,
   }
 }
 

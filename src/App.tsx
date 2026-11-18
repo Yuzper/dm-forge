@@ -2,6 +2,7 @@
 import { Fragment, useEffect } from 'react'
 import type React from 'react'
 import { useStore } from './store/store'
+import { sharedStore } from './store/shared'
 import { applyAppearance, loadAppearance } from './constants/themes'
 
 // Base, accent, text palette and section colours all land in one pass, before
@@ -23,6 +24,7 @@ import { ActivePaneProvider } from './context/PaneContext'
 import PaneView from './components/PaneView'
 import PaneSplitter from './components/PaneSplitter'
 import { useTabShortcuts } from './hooks/useTabShortcuts'
+import { useModules } from './modules/useModules'
 
 const params = new URLSearchParams(window.location.search)
 // The table (VTT) window loads the same bundle with ?mode=vtt. It is checked
@@ -36,8 +38,21 @@ const nameOverride = statblockMode ? params.get('nameOverride') : null
 
 export default function App() {
   const { loadCampaigns, bgStyle, currentCampaign, soundboardOpen, statBlockOverlays, playersManagerOpen, tableCastOpen, paneIds, splitRatio, themeVersion } = useStore()
+  const { isOn } = useModules()
+  const tableOn = isOn('table')
 
   useEffect(() => { if (!statblockMode && !vttMode) loadCampaigns() }, [])
+
+  // The table panel goes with the Table module, and with it the only way to stop
+  // a cast. So, as the soundboard fades its music out, entering a campaign
+  // without Table blanks the players' screen and closes the table window.
+  useEffect(() => {
+    if (tableOn) return
+    const s = sharedStore.getState()
+    s.setTableCastOpen(false)
+    if (s.castMapId != null) s.blankTable()
+    if (s.tableStatus.open) void window.api.vttClose().then(s.setTableStatus)
+  }, [tableOn])
 
   if (vttMode) return <TablePage />
 
@@ -55,21 +70,21 @@ export default function App() {
     <ActivePaneProvider>
     <TabShortcuts />
     {/* themeVersion is here to be *read*: an appearance change bumps it, which
-        re-renders this tree so components that read section colours as plain hex
-        pick up the new values. */}
+        re-renders this tree so anything that reads theme colours as plain values
+        in JS (rather than through CSS variables) picks up the new ones. */}
     <div data-theme-version={themeVersion} style={{ display: 'flex', height: '100vh', overflow: 'hidden', ...bgStyleCSS(bgStyle) }}>
       <Sidebar />
       <UpdateBanner />
       {/* Persists across the campaign (not just the session) so music keeps
           playing when you leave a session; it auto-minimises off-session. */}
       {currentCampaign && soundboardOpen && <SoundboardWidget />}
-      {statBlockOverlays.map((o, i) => <StatBlockOverlay key={o.id} overlay={o} index={i} />)}
+      {isOn('rules') && statBlockOverlays.map((o, i) => <StatBlockOverlay key={o.id} overlay={o} index={i} />)}
       <HintsWidget />
       <GlobalSearch />
       <FindBar />
       <SettingsModal />
-      {currentCampaign && playersManagerOpen && <PlayersManager />}
-      {tableCastOpen && <TableCastPanel />}
+      {currentCampaign && playersManagerOpen && isOn('players') && <PlayersManager />}
+      {tableCastOpen && tableOn && <TableCastPanel />}
       <main className="app-main" style={{ flex: 1, overflow: 'hidden', display: 'flex', flexDirection: 'row' }}>
         {paneIds.map((id, i) => (
           <Fragment key={id}>

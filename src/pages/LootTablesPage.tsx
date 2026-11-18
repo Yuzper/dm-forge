@@ -11,13 +11,9 @@ import LootTableEditor from '../components/LootTableEditor'
 import SectionDivider from '../components/SectionDivider'
 import Modal from '../components/Modal'
 import SectionHeader from '../components/SectionHeader'
-import { SECTION_ACCENTS } from '../constants/sections'
 import { useContextMenu } from '../hooks/useContextMenu'
 import { truncate } from '../utils/contextMenus'
 
-// Section accent used for loot-table UI chrome on this page.
-// Section colours are theme-dependent and user-overridable, so they're read
-// during render rather than captured at module load.
 
 // ── Category config ────────────────────────────────────────────────────────────
 
@@ -373,7 +369,7 @@ function CategoryGroup({ category, tables, activeId, onSelect, onCreateInCategor
 // ── Loot Tables Page ───────────────────────────────────────────────────────────
 
 export default function LootTablesPage() {
-  const ACCENT = SECTION_ACCENTS['loot-tables']
+  const ACCENT = 'var(--gold)'
   const { currentCampaign, setView, setCampaignSubView, setHintContext } = useStore()
 
   useEffect(() => { setHintContext('loot-tables'); return () => setHintContext(null) }, [setHintContext])

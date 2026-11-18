@@ -5,7 +5,7 @@ import {
   Plus, Calendar, Map, MoreHorizontal, Trash2, Pencil,
   ChevronRight, ArrowUpDown, ChevronDown, ChevronUp, Layers,
   Scroll, X, Search, GripVertical,
-  PanelRight, ArrowUpToLine, Hammer, BookOpen,
+  PanelRight, ArrowUpToLine, Hammer, BookOpen, FileText,
 } from 'lucide-react'
 import type { Session, Arc } from '../../types'
 import { useConfirmDelete } from '../../hooks/useConfirmDelete'
@@ -16,25 +16,27 @@ import Modal from '../Modal'
 import EmptyState from '../EmptyState'
 import SectionHeader from '../SectionHeader'
 import { InWorldDatePicker } from '../InWorldDatePicker'
+import { getCampaignCalendar, dayToCalendarDate, formatCalendarDay } from '../../utils/timelineGeometry'
+import { useModules } from '../../modules/useModules'
 import SwatchPicker from '../SwatchPicker'
 import { STANDARD_PALETTE } from '../../constants/palettes'
 import { useContextMenu, useMenuCtx } from '../../hooks/useContextMenu'
 import { buildSessionMenu } from '../../utils/contextMenus'
 
-// Extend Session with in_world_day / in_world_day_end which exist in DB but not the shared type yet
-type SessionExt = Session & { in_world_day?: number | null; in_world_day_end?: number | null }
-
 // Tab-count label: image maps, mapless scenes and wiki-attached maps counted
 // separately, e.g. "2 maps · 1 scene · 1 linked", or "No maps" when empty.
-function mapCountLabel(session: any): string {
-  const maps = session.map_count ?? 0
+// With Maps off a session is only its text scenes, so only those are counted.
+function TabCount({ session }: { session: Session }) {
+  const mapsOn = useModules().isOn('maps')
+  const maps = mapsOn ? session.map_count ?? 0 : 0
   const scenes = session.scene_count ?? 0
-  const attached = session.attached_count ?? 0
+  const attached = mapsOn ? session.attached_count ?? 0 : 0
   const parts: string[] = []
   if (maps > 0) parts.push(`${maps} map${maps !== 1 ? 's' : ''}`)
   if (scenes > 0) parts.push(`${scenes} scene${scenes !== 1 ? 's' : ''}`)
   if (attached > 0) parts.push(`${attached} linked`)
-  return parts.length > 0 ? parts.join(' · ') : 'No maps'
+  const label = parts.length > 0 ? parts.join(' · ') : mapsOn ? 'No maps' : 'No scenes'
+  return <>{mapsOn ? <Map size={10} /> : <FileText size={10} />} {label}</>
 }
 
 // ── Constants ──────────────────────────────────────────────────────────────────
@@ -106,23 +108,20 @@ function EditArcModal({ arc, onClose }: { arc: Arc; onClose: () => void }) {
   )
 }
 
-function EditSessionModal({ session, onClose }: { session: SessionExt; onClose: () => void }) {
-  const { updateSession, sessions, arcs } = useStore()
+function EditSessionModal({ session, onClose }: { session: Session; onClose: () => void }) {
+  const { updateSession, sessions, arcs, currentCampaign } = useStore()
+  const timelineOn = useModules().isOn('timeline')
+  const cal = useMemo(() => getCampaignCalendar(currentCampaign), [currentCampaign])
+  const rawDay = (day: number) => JSON.stringify({ day, year: dayToCalendarDate(day, cal).year, label: formatCalendarDay(day, cal) })
   const [name, setName] = useState(session.name)
   const [sessionNumber, setSessionNumber] = useState(session.session_number)
   const [sessionSub, setSessionSub] = useState(session.session_sub ?? '')
   const [arcId, setArcId] = useState<number | null>(session.arc_id)
   const [date, setDate] = useState(session.date ?? '')
-  const [inWorldDayStart, setInWorldDayStart] = useState<string>(() => {
-    const d = session.in_world_day
-    return d ? JSON.stringify({ day: d, year: 1507, label: `Day ${d}, Year 1507` }) : ''
-  })
-  const [inWorldDayEnd, setInWorldDayEnd] = useState<string>(() => {
-    const d = session.in_world_day_end
-    return d ? JSON.stringify({ day: d, year: 1507, label: `Day ${d}, Year 1507` }) : ''
-  })
+  const [inWorldDayStart, setInWorldDayStart] = useState<string>(() => session.in_world_day ? rawDay(session.in_world_day) : '')
+  const [inWorldDayEnd, setInWorldDayEnd] = useState<string>(() => session.in_world_day_end ? rawDay(session.in_world_day_end) : '')
   const [saving, setSaving] = useState(false)
-  const isDraft = !!(session as any).is_draft
+  const isDraft = !!session.is_draft
   const subClean = sessionSub.trim().toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 3)
   const isDuplicate = !isDraft && sessions.some(s => s.id !== session.id && s.session_number === sessionNumber && s.session_sub === subClean)
 
@@ -138,7 +137,7 @@ function EditSessionModal({ session, onClose }: { session: SessionExt; onClose: 
         name: name.trim(), session_number: sessionNumber, session_sub: subClean,
         arc_id: arcId, date: date || null,
         in_world_day: startDay, in_world_day_end: safeEnd,
-      } as any)
+      })
       onClose()
     } catch { setSaving(false) }
   }
@@ -183,7 +182,8 @@ function EditSessionModal({ session, onClose }: { session: SessionExt; onClose: 
           <label className="input-label">Real-world date</label>
           <input className="input" type="date" value={date} onChange={e => setDate(e.target.value)} />
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+        {/* In-world dates are Timeline's. With it off they stay stored, unshown. */}
+        {timelineOn && <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
           <InWorldDatePicker value={inWorldDayStart} onChange={raw => {
             setInWorldDayStart(raw)
             const sd = parseDay(raw)
@@ -195,11 +195,13 @@ function EditSessionModal({ session, onClose }: { session: SessionExt; onClose: 
             const ed = parseDay(raw)
             setInWorldDayEnd(sd !== null && ed !== null && ed < sd ? inWorldDayStart : raw)
           }} label="In-world end (optional)" />
-        </div>
-        {(() => {
+        </div>}
+        {timelineOn && (() => {
           const s = parseDay(inWorldDayStart), e = parseDay(inWorldDayEnd)
           if (!s) return null
-          const label = e && e > s ? `Day ${s}–${e}, Year 1507 (${e - s + 1} days)` : `Day ${s}, Year 1507`
+          const label = e && e > s
+            ? `${formatCalendarDay(s, cal)} to ${formatCalendarDay(e, cal)} (${e - s + 1} days)`
+            : formatCalendarDay(s, cal)
           return <div style={{ fontSize: 11, color: 'var(--gold)', background: 'var(--bg-elevated)', borderRadius: 'var(--radius-sm)', padding: '6px 10px' }}>{label}</div>
         })()}
       </div>
@@ -256,7 +258,7 @@ function SessionRow({ session, arc }: { session: Session; arc: Arc }) {
             </div>
           )}
           <span style={{ display: 'flex', alignItems: 'center', gap: 4, color: 'var(--text-muted)' }}>
-            <Map size={10} /> {mapCountLabel(session)}
+            <TabCount session={session} />
           </span>
         </div>
 
@@ -398,6 +400,10 @@ function ArcSection({ arc, sessions, sortAsc, onAddSession, dragEnabled = false,
 
 function CreateSessionModal({ defaultArcId, onClose, draft = false }: { defaultArcId: number | null; onClose: () => void; draft?: boolean }) {
   const { createSession, arcs, lastUsedArcId, currentCampaign, sessions } = useStore()
+  const { isOn } = useModules()
+  const prepParts = isOn('maps')
+    ? ['maps', 'POIs', ...(isOn('rules') ? ['combats'] : []), 'notes']
+    : ['scenes', 'notes']
   const [name, setName] = useState('')
   const [sessionNumber, setSessionNumber] = useState(() => {
     const nums = sessions.map(s => s.session_number)
@@ -432,7 +438,7 @@ function CreateSessionModal({ defaultArcId, onClose, draft = false }: { defaultA
       <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         {draft && (
           <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-            Prep this session now — maps, POIs, combats, notes. Promote it later to drop it into the timeline with a number.
+            Prep this session now — {prepParts.join(', ')}. Promote it later to give it a number among the played sessions.
           </div>
         )}
         {draft ? (
@@ -535,7 +541,7 @@ function DraftRow({ session, index, dragId, dropIndex, onDragStart, onDragOver, 
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontSize: 13, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{session.name}</div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: 'var(--text-muted)', fontSize: 11, marginTop: 1 }}>
-            <Map size={10} /> {mapCountLabel(session)}
+            <TabCount session={session} />
             {arc && <span style={{ color }}>· {arc.name}</span>}
           </div>
         </div>
@@ -602,7 +608,7 @@ function PrepPanel({ onClose }: { onClose: () => void }) {
           </button>
         </div>
         <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 6, lineHeight: 1.5 }}>
-          Prep sessions before they're scheduled. Drag to reorder; promote one to drop it into the timeline with a number.
+          Prep sessions before they're scheduled. Drag to reorder; promote one to give it a number among the played sessions.
         </div>
       </div>
       <div style={{ flex: 1, overflowY: 'auto', padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 8 }}
@@ -643,6 +649,7 @@ function PrepPanel({ onClose }: { onClose: () => void }) {
 
 export default function SessionsView({ onBack }: { onBack: () => void }) {
   const { currentCampaign, sessions, drafts, arcs, reorderArcs } = useStore()
+  const mapsOn = useModules().isOn('maps')
   // ── Arc drag-reorder ──────────────────────────────────────────────────────────
   const [dragArcId, setDragArcId] = useState<number | null>(null)
   // The arc id we'd insert *before*; null = drop at the end of the list.
@@ -665,7 +672,9 @@ export default function SessionsView({ onBack }: { onBack: () => void }) {
   const [query, setQuery] = useState('')
   const [searchTitle, setSearchTitle] = useState(true)
   const [searchNotes, setSearchNotes] = useState(true)
-  const [searchPOIs, setSearchPOIs] = useState(true)
+  const [searchPOIsChoice, setSearchPOIs] = useState(true)
+  // Pins belong to Maps: with it off they're neither offered nor loaded.
+  const searchPOIs = searchPOIsChoice && mapsOn
   const [poiIndex, setPoiIndex] = useState<Record<number, string[]>>({})
   const [poiIndexLoaded, setPoiIndexLoaded] = useState(false)
 
@@ -789,7 +798,7 @@ export default function SessionsView({ onBack }: { onBack: () => void }) {
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 8 }}>
             <span style={{ fontSize: 11, color: 'var(--text-muted)', marginRight: 2 }}>Search in:</span>
-            {(['Title', 'Notes', 'POIs'] as const).map(label => {
+            {(['Title', 'Notes', ...(mapsOn ? ['POIs'] as const : [])] as const).map(label => {
               const active = label === 'Title' ? searchTitle : label === 'Notes' ? searchNotes : searchPOIs
               const toggle = label === 'Title' ? () => setSearchTitle(v => !v) : label === 'Notes' ? () => setSearchNotes(v => !v) : () => setSearchPOIs(v => !v)
               return (

@@ -23,6 +23,18 @@ export type Location =
   | { type: 'timeline' }
   | { type: 'soundboard' }
 
+/**
+ * Every Location type, for validating tabs and pins read back from disk. The
+ * check below fails to compile if a new type is added to the union but not here.
+ */
+export const LOCATION_TYPES = [
+  'campaign', 'session', 'article', 'wiki', 'relations',
+  'dm-notes', 'loot-tables', 'timeline', 'soundboard',
+] as const satisfies readonly Location['type'][]
+type MissingLocationType = Exclude<Location['type'], typeof LOCATION_TYPES[number]>
+const _allLocationTypesListed: [MissingLocationType] extends [never] ? true : MissingLocationType = true
+void _allLocationTypesListed
+
 /** Which pane `view` this location renders as. */
 export function locationView(loc: Location): View {
   switch (loc.type) {

@@ -37,6 +37,7 @@ import { centroidOf, parsePoints } from '../../utils/mapShapeGeometry'
 import { makeDescriptionDoc as makePoiContent, parseHubLinks, resolveHubLinks } from '../../utils/hubLinks'
 import { useContextMenu, useMenuCtx } from '../../hooks/useContextMenu'
 import { openItems, truncate, type MenuItem } from '../../utils/contextMenus'
+import { useModules } from '../../modules/useModules'
 
 // The map panel's tab strip, which every client→image coordinate conversion has
 // to subtract before the percentage maths works out.
@@ -188,7 +189,9 @@ export default function HubWorldMap({
   // ── Shapes ────────────────────────────────────────────────────────────────
   const shapeStore = useMapShapes(currentMap?.id ?? null)
   // Only for casting: the hub has no wall editor, but the table's fog needs them.
-  const wallStore = useMapWalls(currentMap?.id ?? null)
+  // Casting is the Table module's, so without it the walls aren't fetched.
+  const tableOn = useModules().isOn('table')
+  const wallStore = useMapWalls(tableOn ? currentMap?.id ?? null : null)
 
   const drawing = useShapeDrawing({
     mapId: currentMap?.id ?? null,
@@ -692,7 +695,7 @@ export default function HubWorldMap({
             </button>
           )}
           <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8, padding: '0 12px', borderLeft: '1px solid rgba(255,255,255,0.07)' }}>
-            {maps.length > 0 && (
+            {maps.length > 0 && tableOn && (
               <CastMapButton
                 map={currentMap} pois={pois}
                 shapes={shapeStore.shapes} shapeLayers={shapeStore.layers}

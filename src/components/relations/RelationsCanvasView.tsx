@@ -27,7 +27,6 @@ import { parseFrame, serializeFrame, FramePicker } from './relationsFrames'
 import { TrackFilterPanel, RankPanel, ColorByPanel, LinkedArticlePill, NodeStylePanel } from './relationsPanels'
 import { trackValues } from '../wiki/wikiConstants'
 import { genderOf, parentRole, childRole, siblingRole, unionRoleFor, UNION_ROLES } from '../../../shared/kinship'
-import { SECTION_ACCENTS } from '../../constants/sections'
 import {
   AddNodeModal, EdgeLabelModal, EditEdgeModal,
   CreateArticleModal, LinkArticleModal, EditUnionModal,
@@ -1033,7 +1032,7 @@ export default function RelationsCanvasView({ web, onBack, focusArticleId, onOpe
                   {selectedNode.article_id ? (
                     <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                       <button onClick={() => navigateToArticleByTitle(selectedNode.article_title || selectedNode.label)}
-                        style={{ display: 'flex', alignItems: 'center', gap: 5, background: 'none', border: 'none', cursor: 'pointer', color: SECTION_ACCENTS['wiki'], fontSize: 11, padding: 0 }}>
+                        style={{ display: 'flex', alignItems: 'center', gap: 5, background: 'none', border: 'none', cursor: 'pointer', color: 'var(--gold)', fontSize: 11, padding: 0 }}>
                         <ExternalLink size={11} /> Open article
                       </button>
                       {!isTerritory && (
@@ -1050,7 +1049,7 @@ export default function RelationsCanvasView({ web, onBack, focusArticleId, onOpe
                         <Plus size={11} /> Create article
                       </button>
                       <button onClick={() => setLinkingArticleFor(selectedNode)}
-                        style={{ display: 'flex', alignItems: 'center', gap: 4, background: 'none', border: 'none', cursor: 'pointer', color: SECTION_ACCENTS['wiki'], fontSize: 11, padding: 0 }}>
+                        style={{ display: 'flex', alignItems: 'center', gap: 4, background: 'none', border: 'none', cursor: 'pointer', color: 'var(--gold)', fontSize: 11, padding: 0 }}>
                         <Link2 size={11} /> Link existing
                       </button>
                     </div>

@@ -1,5 +1,5 @@
 // path: src/components/POIPanel.tsx
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useMemo } from 'react'
 import { useStore } from '../store/store'
 import { useMapContext } from '../context/MapContext'
 import { X, PackageOpen, BookOpen, Plus, Landmark, Pin } from 'lucide-react'
@@ -13,6 +13,7 @@ import { parseLootTable, generateLoot } from '../types'
 import CombatPanel from './CombatPanel'
 import SectionDivider from './SectionDivider'
 import { useConfirmDelete } from '../hooks/useConfirmDelete'
+import { useModules } from '../modules/useModules'
 
 const POI_TO_ARTICLE_TYPE: Partial<Record<string, string>> = {
   location:  'location',
@@ -24,7 +25,13 @@ const POI_TO_ARTICLE_TYPE: Partial<Record<string, string>> = {
 
 export default function POIPanel({ readMode }: { readMode?: boolean }) {
   const { selectedPOI, poiPanelOpen, selectPOI, updatePOI, deletePOI, currentMap } = useMapContext()
-  const { articles, navigateToArticleByTitle, currentCampaign } = useStore()
+  // The campaign's whole article index. (This used to read the pane's wiki list,
+  // which follows the wiki's type filter and search, so a filtered wiki hid the
+  // pin's linked article and loot links.)
+  const { allArticles: articles, navigateToArticleByTitle, currentCampaign } = useStore()
+  const { isOn } = useModules()
+  // Combat pins run the Rules & Combat tracker; pin loot is Random Tables.
+  const rulesOn = isOn('rules'), lootOn = isOn('loot-tables')
 
   const [label, setLabel] = useState('')
   const [poiType, setPoiType] = useState<POIType>('location')
@@ -36,19 +43,16 @@ export default function POIPanel({ readMode }: { readMode?: boolean }) {
   const [saving, setSaving] = useState(false)
   const { confirming: confirmDelete, trigger: triggerDelete } = useConfirmDelete()
   const [lootResult, setLootResult] = useState<LootItem[] | null>(null)
-  const [lootSuggestions, setLootSuggestions] = useState<string[]>([])
+  // Item names the loot editor offers, from the index already in memory
+  // rather than three article-list queries each time the panel opens.
+  const lootSuggestions = useMemo(() => articles
+    .filter(a => a.article_type === 'item' || a.article_type === 'artifact' || a.article_type === 'note')
+    .map(a => a.title).sort(), [articles])
 
   useEffect(() => {
-    if (!currentCampaign) return
-    Promise.all([
-      window.api.getArticlesList({ campaignId: currentCampaign.id, type: 'item' }),
-      window.api.getArticlesList({ campaignId: currentCampaign.id, type: 'artifact' }),
-      window.api.getArticlesList({ campaignId: currentCampaign.id, type: 'note' }),
-    ]).then(([items, artifacts, notes]) =>
-      setLootSuggestions([...items, ...artifacts, ...notes].map(a => a.title).sort())
-    )
+    if (!currentCampaign || !lootOn) return
     window.api.getLootTables(currentCampaign.id).then(setMasterTables)
-  }, [currentCampaign?.id])
+  }, [currentCampaign?.id, lootOn])
 
   useEffect(() => {
     if (selectedPOI) {
@@ -99,7 +103,7 @@ export default function POIPanel({ readMode }: { readMode?: boolean }) {
 
   if (!poiPanelOpen || !selectedPOI) return null
 
-  if (selectedPOI.poi_type === 'combat') {
+  if (selectedPOI.poi_type === 'combat' && rulesOn) {
     return <CombatPanel readMode={readMode} />
   }
 
@@ -170,7 +174,7 @@ export default function POIPanel({ readMode }: { readMode?: boolean }) {
       {!readMode && (
         <div style={{ padding: '10px 14px', borderBottom: '1px solid var(--border)', flexShrink: 0 }}>
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-            {POI_TYPE_LIST.map(t => {
+            {POI_TYPE_LIST.filter(t => t.value !== 'combat' || rulesOn || selectedPOI.poi_type === 'combat').map(t => {
               const Icon = t.icon
               const active = t.value === poiType
               return (
@@ -281,87 +285,89 @@ export default function POIPanel({ readMode }: { readMode?: boolean }) {
           </div>
         )}
 
-        {/* ── Loot section ── */}
-        <div style={{ padding: '0 14px 20px' }}>
-          <SectionDivider label={lootTable.name || 'Loot'} margin="8px 0 14px" />
+        {/* ── Loot section: the Random Tables module's ── */}
+        {lootOn && (
+          <div style={{ padding: '0 14px 20px' }}>
+            <SectionDivider label={lootTable.name || 'Loot'} margin="8px 0 14px" />
 
-          {readMode ? (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              {(() => {
-                if (!masterTable) return null
-                let masterItems: LootItem[] = []
-                try { masterItems = JSON.parse(masterTable.items) } catch {}
-                if (masterItems.length === 0) return null
-                return (
-                  <LootTableView
-                    label={`From ${masterTable.name}`}
-                    items={masterItems}
-                    tableBadge={masterTable.name}
-                    wikiTitles={articles.map(a => a.title)}
-                    onItemClick={name => {
-                      if (articles.some(a => a.title.toLowerCase() === name.toLowerCase()))
-                        navigateToArticleByTitle(name)
-                    }}
-                  />
-                )
-              })()}
+            {readMode ? (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                {(() => {
+                  if (!masterTable) return null
+                  let masterItems: LootItem[] = []
+                  try { masterItems = JSON.parse(masterTable.items) } catch {}
+                  if (masterItems.length === 0) return null
+                  return (
+                    <LootTableView
+                      label={`From ${masterTable.name}`}
+                      items={masterItems}
+                      tableBadge={masterTable.name}
+                      wikiTitles={articles.map(a => a.title)}
+                      onItemClick={name => {
+                        if (articles.some(a => a.title.toLowerCase() === name.toLowerCase()))
+                          navigateToArticleByTitle(name)
+                      }}
+                    />
+                  )
+                })()}
 
-              <LootTableView
-                label={masterTable ? 'Extra drops' : (lootTable.name || 'Loot')}
-                items={lootTable.items}
-                wikiTitles={articles.map(a => a.title)}
-                onItemClick={name => {
-                  if (articles.some(a => a.title.toLowerCase() === name.toLowerCase()))
-                    navigateToArticleByTitle(name)
-                }}
-                emptyMessage="No loot table — switch to Edit to add items"
-              />
+                <LootTableView
+                  label={masterTable ? 'Extra drops' : (lootTable.name || 'Loot')}
+                  items={lootTable.items}
+                  wikiTitles={articles.map(a => a.title)}
+                  onItemClick={name => {
+                    if (articles.some(a => a.title.toLowerCase() === name.toLowerCase()))
+                      navigateToArticleByTitle(name)
+                  }}
+                  emptyMessage="No loot table — switch to Edit to add items"
+                />
 
-              {hasLootItems && (
-                <button
-                  className="btn btn-sm"
-                  onClick={handleGenerateLoot}
-                  style={{ alignSelf: 'flex-start', gap: 6 }}
-                >
-                  <PackageOpen size={12} /> Generate Loot
-                </button>
-              )}
-            </div>
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <div>
-                <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 6 }}>Base table</div>
-                <select
-                  className="input"
-                  style={{ fontSize: 12, width: '100%' }}
-                  value={lootTableId ?? ''}
-                  onChange={e => { setLootTableId(e.target.value ? parseInt(e.target.value) : null); setDirty(true) }}
-                >
-                  <option value="">— None (inline items only) —</option>
-                  {(['location', 'creature', 'vendor', 'custom'] as const).map(cat => {
-                    const group = masterTables.filter(t => t.category === cat)
-                    if (group.length === 0) return null
-                    const labels: Record<string, string> = {
-                      location: 'Location', creature: 'Creature',
-                      vendor: 'Vendor', custom: 'Custom',
-                    }
-                    return (
-                      <optgroup key={cat} label={labels[cat]}>
-                        {group.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
-                      </optgroup>
-                    )
-                  })}
-                </select>
+                {hasLootItems && (
+                  <button
+                    className="btn btn-sm"
+                    onClick={handleGenerateLoot}
+                    style={{ alignSelf: 'flex-start', gap: 6 }}
+                  >
+                    <PackageOpen size={12} /> Generate Loot
+                  </button>
+                )}
               </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                <div>
+                  <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 6 }}>Base table</div>
+                  <select
+                    className="input"
+                    style={{ fontSize: 12, width: '100%' }}
+                    value={lootTableId ?? ''}
+                    onChange={e => { setLootTableId(e.target.value ? parseInt(e.target.value) : null); setDirty(true) }}
+                  >
+                    <option value="">— None (inline items only) —</option>
+                    {(['location', 'creature', 'vendor', 'custom'] as const).map(cat => {
+                      const group = masterTables.filter(t => t.category === cat)
+                      if (group.length === 0) return null
+                      const labels: Record<string, string> = {
+                        location: 'Location', creature: 'Creature',
+                        vendor: 'Vendor', custom: 'Custom',
+                      }
+                      return (
+                        <optgroup key={cat} label={labels[cat]}>
+                          {group.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
+                        </optgroup>
+                      )
+                    })}
+                  </select>
+                </div>
 
-              <LootTableEditor
-                value={lootTable}
-                onChange={t => { setLootTableJson(JSON.stringify(t)); setDirty(true) }}
-                suggestions={lootSuggestions}
-              />
-            </div>
-          )}
-        </div>
+                <LootTableEditor
+                  value={lootTable}
+                  onChange={t => { setLootTableJson(JSON.stringify(t)); setDirty(true) }}
+                  suggestions={lootSuggestions}
+                />
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Footer */}

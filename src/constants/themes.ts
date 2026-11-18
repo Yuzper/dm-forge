@@ -11,7 +11,6 @@
 // came out green in Forest and violet in Void. Semantics are now fixed per mode
 // (red is always danger, green always success) and only the accent ramp follows
 // your choice.
-import type { SectionView } from './sections'
 
 export type Mode = 'dark' | 'light'
 
@@ -586,15 +585,6 @@ export interface Appearance {
   lineHeight: number
 }
 
-/** Every section takes the accent: one colour for the whole app, so a section is
- *  told apart by its name and icon. Kept as a per-section record because pages
- *  read their colour from it (and mix alpha into the hex). */
-export function resolveSections(a: Appearance): Record<SectionView, string> {
-  const hex = normalizeHex(a.accent) ?? DEFAULT_ACCENT
-  // Listed here rather than imported: sections.ts calls into this file at load.
-  return { 'wiki': hex, 'dm-notes': hex, 'loot-tables': hex, 'relations': hex, 'timeline': hex, 'soundboard': hex }
-}
-
 /** A text palette that suits the base, falling back when the mode doesn't match. */
 export function resolveTextTheme(a: Appearance): TextThemeKey {
   const base = BASES[a.base] ?? BASES.parchment
@@ -630,11 +620,6 @@ export function applyAppearance(a: Appearance): void {
   // Same for link colours put back to automatic.
   for (const k of LINK_VAR_KEYS) if (!vars[k]) root.style.removeProperty(k)
 
-  // Section colours ride along as vars too, for stylesheets and for anything
-  // that would rather not import the record.
-  for (const [view, hex] of Object.entries(resolveSections(a))) {
-    root.style.setProperty(`--section-${view}`, hex)
-  }
   // Lets CSS (and any component that asks) branch on light vs dark.
   root.dataset.mode = base.mode
   // Lets a base carry structural styling (borders, ornaments), not just colour.

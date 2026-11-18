@@ -6,7 +6,6 @@ import type { ReactNode } from 'react'
 import { BookOpen, ExternalLink, Pencil, Scroll, X } from 'lucide-react'
 import { resolveHubLinks, sessionLinkLabel, type HubLink } from '../../utils/hubLinks'
 import { useStore } from '../../store/store'
-import { SECTION_ACCENTS } from '../../constants/sections'
 
 // Read during render — see the note in constants/sections.ts.
 
@@ -42,7 +41,7 @@ export default function MapFeaturePopup({
   onNavigateWiki: (title: string) => void
   onNavigateSession: (sessionId: number) => void
 }) {
-  const WIKI_ACCENT = SECTION_ACCENTS['wiki']
+  const WIKI_ACCENT = 'var(--gold)'
   // Links carry a snapshot of their target's name; resolve through the ids so a
   // renamed session or article reads (and navigates) correctly here.
   const allSessions = useStore(s => s.sessions)

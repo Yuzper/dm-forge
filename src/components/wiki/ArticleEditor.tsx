@@ -45,6 +45,7 @@ import { ARTICLE_TYPE_COLORS } from '../../constants/articleTypes'
 import { PreviewCropEditor } from './PreviewCropEditor'
 import { ArticleRelationsPanel, RelationWebsSection, MemberCountSection, AffiliationsSection, GeographySection } from './ArticleRelationsPanel'
 import { ClocksSection } from '../clocks/ClocksSection'
+import { useModules } from '../../modules/useModules'
 
 // Item Type/Rarity live in the item stat block; the sidebar tracks are just a
 // mirror for quick display, so reseed them from the stat block on every load
@@ -324,9 +325,11 @@ const LOOT_TYPES: ArticleType[] = ['character', 'playerCharacter']
 // ── Creature Variants Section ──────────────────────────────────────────────────
 
 function CreatureVariantsSection({
-  variants, masterTables, readMode, articleTitle: _articleTitle, lootSuggestions, onChange,
+  variants, showLoot, masterTables, readMode, articleTitle: _articleTitle, lootSuggestions, onChange,
 }: {
   variants: CreatureVariant[]
+  /** Per-variant loot needs the Random Tables module. */
+  showLoot: boolean
   masterTables: MasterLootTable[]
   readMode: boolean
   articleTitle: string
@@ -457,7 +460,7 @@ function CreatureVariantsSection({
                 </div>
 
                 {/* Loot */}
-                <div>
+                {showLoot && <div>
                   <div style={{ fontSize: 10, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 12 }}>Loot</div>
                   {/* Master table picker */}
                   <div style={{ marginBottom: 12 }}>
@@ -512,7 +515,7 @@ function CreatureVariantsSection({
                       showPriceWeight
                     />
                   )}
-                </div>
+                </div>}
               </div>
             )}
           </div>
@@ -655,6 +658,13 @@ function TimelineDatesSection({ articleType, tracks, setTracks, setDirty, readMo
 export function ArticleEditor({ article, onBack, backLabel = 'Back to Wiki' }: { article: Article; onBack: () => void; backLabel?: string }) {
   const { updateArticle, deleteArticle, navigateToArticleByTitle, getArticleBacklinks, currentCampaign, articles, allArticles, loadAllArticles, navigateTo, setRelationsFocusArticleId, setHintContext, players, loadPlayers, sessions } = useStore()
   const articleMenu = useArticleContextMenu()
+  // Sections owned by a module render only while it's on for the campaign. Their
+  // state still loads and saves with the article, so nothing is lost while off.
+  const { isOn } = useModules()
+  const rulesOn = isOn('rules'), lootOn = isOn('loot-tables'), websOn = isOn('relations')
+  const timelineOn = isOn('timeline'), clocksOn = isOn('clocks'), mapsOn = isOn('maps')
+  // Who sees what on the player site: the audience picker and the per-field eyes.
+  const playersOn = isOn('players')
 
   // Article names per type for the track dropdowns, derived from the store's
   // live list so newly created articles show up immediately. Alphabetical.
@@ -707,14 +717,14 @@ export function ArticleEditor({ article, onBack, backLabel = 'Back to Wiki' }: {
   // Master table FK
   const [lootTableId, setLootTableId] = useState<number | null>(article.loot_table_id ?? null)
   // Quest substeps
-  const [substeps, setSubsteps] = useState<Substep[]>(() => parseSubsteps((article as any).substeps))
+  const [substeps, setSubsteps] = useState<Substep[]>(() => parseSubsteps(article.substeps))
   // Quest reward — one record per quest (currency / items / information / other)
-  const [reward, setReward]     = useState<QuestReward>(() => parseReward((article as any).rewards))
+  const [reward, setReward]     = useState<QuestReward>(() => parseReward(article.rewards))
 
-  const hasStatblock = STATBLOCK_TYPES.includes(articleType)
-  const hasItemBlock = articleType === 'item'
-  const hasLoot      = LOOT_TYPES.includes(articleType)
-  const hasMap       = articleType === 'location'
+  const hasStatblock = rulesOn && STATBLOCK_TYPES.includes(articleType)
+  const hasItemBlock = rulesOn && articleType === 'item'
+  const hasLoot      = lootOn && LOOT_TYPES.includes(articleType)
+  const hasMap       = articleType === 'location' && mapsOn
   const hasQuest     = articleType === 'quest'
 
   const pendingRef = useRef({ title, content, articleType, tracks, statblock, variants, itemBlock, lootTableJson, lootTableId, tags, coverImage, portraitImage, previewCrop, dirty, id: article.id, substeps, reward })
@@ -749,8 +759,8 @@ export function ArticleEditor({ article, onBack, backLabel = 'Back to Wiki' }: {
     setPreviewCrop(article.preview_crop || '')
     setLootTableJson(article.loot_table || '{"name":"Loot","items":[]}')
     setLootTableId(article.loot_table_id ?? null)
-    setSubsteps(parseSubsteps((article as any).substeps))
-    setReward(parseReward((article as any).rewards))
+    setSubsteps(parseSubsteps(article.substeps))
+    setReward(parseReward(article.rewards))
     setDirty(false)
   }, [article.id])
 
@@ -760,10 +770,11 @@ export function ArticleEditor({ article, onBack, backLabel = 'Back to Wiki' }: {
   // Years are counted in the campaign's own calendar, so a 300-day year ages its
   // people at its own rate.
   // Memoised: the calendar is parsed from JSON, and this sits on the typing path.
-  const yearLen = useMemo(() => yearLength(getCampaignCalendar(currentCampaign as any)), [currentCampaign])
+  const yearLen = useMemo(() => yearLength(getCampaignCalendar(currentCampaign)), [currentCampaign])
   // "Now" for a living character's age: the timeline's present.
   const presentDay = useMemo(() => campaignPresentDay(sessions), [sessions])
-  const ageFromDates = derivedAge(articleType, tracks, yearLen, presentDay)
+  // Derived ages go with Timeline: while it's off, Age is a plain typed field.
+  const ageFromDates = timelineOn ? derivedAge(articleType, tracks, yearLen, presentDay) : null
   // Once the age can be derived it replaces whatever was typed before —
   // otherwise a hand-filled age would sit there contradicting the dates. Only
   // while editing: opening an article to read it shouldn't rewrite it. An age
@@ -796,7 +807,7 @@ export function ArticleEditor({ article, onBack, backLabel = 'Back to Wiki' }: {
     cur[key] = patch(cur[key] ?? { mode: effectiveTrackMode(trackVis, key, isMs) })
     persistVis({ ...trackVis, [bucket]: cur })
   }
-  const renderVis = (key: string, isMs = false) => (
+  const renderVis = (key: string, isMs = false) => playersOn && (
     <TrackVisibilityControl
       mode={effectiveTrackMode(trackVis, key, isMs)}
       players={trackModePlayers(trackVis, key, isMs)}
@@ -811,12 +822,14 @@ export function ArticleEditor({ article, onBack, backLabel = 'Back to Wiki' }: {
   )
 
   const reloadRelationWebs = useCallback(() => {
+    // Webs off: nothing to show, so don't ask.
+    if (!websOn) { setRelationWebs([]); setMemberWebs([]); setRelationWebsLoaded(true); return }
     setRelationWebsLoaded(false)
-    ;(window as any).api.listRelationWebsForArticle(article.id).then((ws: any[]) => {
+    window.api.listRelationWebsForArticle(article.id).then(ws => {
       setRelationWebs(ws || []); setRelationWebsLoaded(true)
     })
-    ;(window as any).api.listRelationWebsForMember(article.id).then((ws: any[]) => setMemberWebs(ws || []))
-  }, [article.id])
+    window.api.listRelationWebsForMember(article.id).then(ws => setMemberWebs(ws || []))
+  }, [article.id, websOn])
   useEffect(() => { reloadRelationWebs() }, [reloadRelationWebs])
 
   // Open a web with this article's node selected. Navigate first: _goto's
@@ -830,8 +843,11 @@ export function ArticleEditor({ article, onBack, backLabel = 'Back to Wiki' }: {
   useEffect(() => {
     if (!currentCampaign) return
     loadAllArticles()
-    window.api.getLootTables(currentCampaign.id).then(setMasterTables)
   }, [currentCampaign?.id])
+  // Master loot tables are for Random Tables only (the fetch also seeds defaults).
+  useEffect(() => {
+    if (currentCampaign && lootOn) window.api.getLootTables(currentCampaign.id).then(setMasterTables)
+  }, [currentCampaign?.id, lootOn])
 
   const save = useCallback(async () => {
     if (!dirty) return
@@ -916,7 +932,7 @@ export function ArticleEditor({ article, onBack, backLabel = 'Back to Wiki' }: {
             placeholder="Article title…" />
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '0 16px', borderLeft: '1px solid var(--border)', flexShrink: 0 }}>
-          <AudienceControl entityType="article" entityId={article.id} />
+          {playersOn && <AudienceControl entityType="article" entityId={article.id} />}
           {readMode ? (
             <button className="btn btn-sm" onClick={() => setReadMode(false)}>Edit</button>
           ) : (
@@ -978,7 +994,7 @@ export function ArticleEditor({ article, onBack, backLabel = 'Back to Wiki' }: {
             {/* Editor */}
             <div style={{ padding: '0 8px' }}>
               <RichEditor key={article.id} content={content} onChange={v => { setContent(v); setDirty(true) }}
-                placeholder="Start writing… Use [[ to link wiki articles, @@ for spells, \\ for sessions, %% for sounds."
+                placeholder={`Start writing… Use [[ to link wiki articles, ${rulesOn ? '@@ for spells, ' : ''}\\\\ for sessions${isOn('soundboard') ? ', %% for sounds' : ''}.`}
                 onWikiLinkClick={navigateToArticleByTitle} expandable readOnly={readMode} excludeTitle={title}
                 dropCapId={`article:${article.id}`} dropCapKind="article" />
             </div>
@@ -1043,9 +1059,10 @@ export function ArticleEditor({ article, onBack, backLabel = 'Back to Wiki' }: {
             )}
 
             {/* Creature variants section */}
-            {articleType === 'creature' && (
+            {articleType === 'creature' && rulesOn && (
               <CreatureVariantsSection
                 variants={variants}
+                showLoot={lootOn}
                 masterTables={masterTables}
                 readMode={readMode}
                 articleTitle={title}
@@ -1226,7 +1243,8 @@ export function ArticleEditor({ article, onBack, backLabel = 'Back to Wiki' }: {
                 ) : (
                   currentTypeTracks.map(([trackName, options]) => {
                     // Item Type and Rarity are owned by the Item Stats block — show them read-only here
-                    if (articleType === 'item' && (trackName === 'Type' || trackName === 'Rarity')) {
+                    // Without Rules & Combat there's no Item Stats block, so they edit like any track.
+                    if (articleType === 'item' && rulesOn && (trackName === 'Type' || trackName === 'Rarity')) {
                       const val = tracks[trackName]
                       return (
                         <div key={articleType + trackName} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
@@ -1338,25 +1356,25 @@ export function ArticleEditor({ article, onBack, backLabel = 'Back to Wiki' }: {
               </div>
             )}
 
-            <TimelineDatesSection
+            {timelineOn && <TimelineDatesSection
               articleType={articleType}
               tracks={tracks}
               setTracks={setTracks}
               setDirty={setDirty}
               readMode={readMode}
-              baseYear={(currentCampaign as any)?.timeline_base_year ?? 1507}
+              baseYear={currentCampaign?.timeline_base_year ?? 1507}
               renderVis={(key, isMs) => renderVis(key, isMs)}
-            />
+            />}
 
-            {currentCampaign && (
+            {currentCampaign && clocksOn && (
               <ClocksSection articleId={article.id} campaignId={currentCampaign.id} readMode={readMode} />
             )}
 
-            {['faction', 'religion'].includes(articleType) && (
+            {websOn && ['faction', 'religion'].includes(articleType) && (
               <MemberCountSection articleId={article.id} followerEstimate={tracks.Follower_Count} />
             )}
 
-            {['character', 'playerCharacter'].includes(articleType) && (
+            {websOn && ['character', 'playerCharacter'].includes(articleType) && (
               <AffiliationsSection articleId={article.id} />
             )}
 
@@ -1364,7 +1382,7 @@ export function ArticleEditor({ article, onBack, backLabel = 'Back to Wiki' }: {
               <GeographySection articleId={article.id} reloadKey={savedTick} />
             )}
 
-            <RelationWebsSection
+            {websOn && <RelationWebsSection
               articleId={article.id}
               articleTitle={article.title}
               articleType={articleType}
@@ -1373,12 +1391,12 @@ export function ArticleEditor({ article, onBack, backLabel = 'Back to Wiki' }: {
               loaded={relationWebsLoaded}
               onReload={reloadRelationWebs}
               onOpenWeb={openWeb}
-            />
+            />}
 
-            <ArticleRelationsPanel
+            {websOn && <ArticleRelationsPanel
               articleId={article.id}
               onOpenWeb={openWeb}
-            />
+            />}
 
             {(() => {
               const personalQuests = backlinks.filter(a => {

@@ -21,10 +21,8 @@ import SidebarPinned from './SidebarPinned'
 import SidebarPartyCard from './SidebarPartyCard'
 import SidebarRail from './SidebarRail'
 import SidebarFooter from './SidebarFooter'
-
-const IN_CAMPAIGN_VIEWS = new Set([
-  'campaign', 'session', 'wiki', 'dm-notes', 'loot-tables', 'relations', 'timeline', 'soundboard',
-])
+import { useModules } from '../../modules/useModules'
+import { keybindings, formatChord } from '../../utils/keybindings'
 
 export default function Sidebar() {
   const {
@@ -36,8 +34,13 @@ export default function Sidebar() {
   const showMenu = useContextMenu()
   const menuCtx = useMenuCtx()
   const nav = useSidebarNav()
+  // The session's pin list and the party card both come from maps.
+  const { isOn } = useModules()
+  const mapsOn = isOn('maps')
+  const searchKey = formatChord(keybindings.use().chords.search)
 
-  const inCampaignContext = IN_CAMPAIGN_VIEWS.has(view)
+  // Every view but the campaigns list lives inside a campaign.
+  const inCampaignContext = view !== 'campaigns'
   const [version, setVersion] = useState('')
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem('sidebar-collapsed') === 'true')
   const [pinnedOpen, setPinnedOpen] = useState(() => localStorage.getItem('sidebar-pinned-open') !== 'false')
@@ -60,6 +63,7 @@ export default function Sidebar() {
   }
 
   const showNav = inCampaignContext && currentCampaign
+  const sessionPois = view === 'session' && mapsOn
 
   return (
     <aside className="app-sidebar" style={{
@@ -92,7 +96,7 @@ export default function Sidebar() {
         <div style={{ padding: '0 10px 10px' }}>
           <button
             onClick={() => setSearchOpen(true)}
-            title="Search articles, sessions, notes & map pins"
+            title={`Search articles, sessions${isOn('dm-notes') ? ', notes' : ''}${mapsOn ? ' & map pins' : ''}`}
             className="hover-gold-border"
             style={{
               width: '100%', height: 30, display: 'flex', alignItems: 'center', gap: 8,
@@ -109,7 +113,7 @@ export default function Sidebar() {
               background: 'var(--bg-surface)', border: '1px solid var(--border)',
               borderRadius: 3, padding: '1px 5px', color: 'var(--text-muted)',
             }}>
-              Ctrl+K
+              {searchKey}
             </kbd>
           </button>
         </div>
@@ -148,7 +152,6 @@ export default function Sidebar() {
                 key={item.key}
                 icon={<item.icon size={14} />}
                 label={item.label}
-                accent={item.accent}
                 active={item.active}
                 onClick={item.onClick}
                 onContextMenu={e => showMenu(e, buildLocationMenu(item.loc, menuCtx))}
@@ -160,7 +163,7 @@ export default function Sidebar() {
 
       {/* In a session the map's POIs take the free space and Pinned caps itself
           below them; everywhere else Pinned has the space to itself. */}
-      {view === 'session' && (
+      {sessionPois && (
         <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
           <StoreMapProvider>
             <POIList />
@@ -176,11 +179,11 @@ export default function Sidebar() {
       {showNav
         ? (
           <>
-            <SidebarPinned grow={view !== 'session'} open={pinnedOpen} onToggleOpen={togglePinnedOpen} />
-            {view !== 'session' && <SidebarPartyCard campaign={currentCampaign} />}
+            <SidebarPinned grow={!sessionPois} open={pinnedOpen} onToggleOpen={togglePinnedOpen} />
+            {view !== 'session' && mapsOn && <SidebarPartyCard campaign={currentCampaign} />}
           </>
         )
-        : view !== 'session' && <div style={{ flex: 1 }} />}
+        : !sessionPois && <div style={{ flex: 1 }} />}
 
       {/* The collapse control lives in the footer so it doesn't move when the
           sidebar collapses — the rail's expand button is in the same corner. */}

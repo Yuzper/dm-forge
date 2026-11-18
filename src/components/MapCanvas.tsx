@@ -27,6 +27,7 @@ import { centroidOf, parsePoints } from '../utils/mapShapeGeometry'
 import { parseHubLinks, resolveHubLinks } from '../utils/hubLinks'
 import { useContextMenu, useMenuCtx } from '../hooks/useContextMenu'
 import { openItems, truncate, type MenuItem } from '../utils/contextMenus'
+import { useModules } from '../modules/useModules'
 
 // Fixed pin diameter on article and session maps.
 const POI_MARKER_SIZE = 28
@@ -138,6 +139,9 @@ function POIMarker({ poi, onSelect, onContextMenu, isSelected, editMode, scale, 
   )
 }
 
+const ALL_TOOLS: MapTool[] = ['select', 'pin', 'polygon', 'rect', 'triangle', 'ellipse', 'measure', 'wall']
+const TOOLS_WITHOUT_WALLS = ALL_TOOLS.filter(t => t !== 'wall')
+
 export default function MapCanvas({ readMode }: { readMode?: boolean }) {
   const { currentMap, pois, selectedPOI, selectPOI, createPOI, deletePOI, patchMap,
           activeLayerId, ghostLayerIds, showBaseLayer,
@@ -198,6 +202,9 @@ export default function MapCanvas({ readMode }: { readMode?: boolean }) {
   // article map, where POI placement used to be permanently armed.
   const [tool, setTool] = useState<MapTool>('select')
   const backToSelect = useCallback(() => setTool('select'), [])
+  // Walls and casting are for the table, so they come with the Table module.
+  const tableOn = useModules().isOn('table')
+  useEffect(() => { if (!tableOn && tool === 'wall') setTool('select') }, [tableOn, tool])
   // One panel lists everything on the map: pins, session visits, drawing layers.
   // Whether it's open is remembered, like its individual sections.
   const [showContents, setShowContents] = useState(() => localStorage.getItem('map-contents') === 'true')
@@ -226,7 +233,7 @@ export default function MapCanvas({ readMode }: { readMode?: boolean }) {
   }, [editingShape, currentCampaign?.id])
 
   const shapeStore = useMapShapes(currentMap?.id ?? null)
-  const wallStore = useMapWalls(currentMap?.id ?? null)
+  const wallStore = useMapWalls(tableOn ? currentMap?.id ?? null : null)
   // Walls are a single layer of the map. Hidden by default (an import brings
   // hundreds of segments); the wall tool shows them regardless.
   const [showWalls, setShowWalls] = useState(false)
@@ -628,7 +635,7 @@ export default function MapCanvas({ readMode }: { readMode?: boolean }) {
         {editMode && (
           <MapToolbar
             tool={tool}
-            available={['select', 'pin', 'polygon', 'rect', 'triangle', 'ellipse', 'measure', 'wall']}
+            available={tableOn ? ALL_TOOLS : TOOLS_WITHOUT_WALLS}
             onPick={next => {
               setTool(next)
               if (isShapeTool(next)) setContentsOpen(true)
@@ -653,14 +660,16 @@ export default function MapCanvas({ readMode }: { readMode?: boolean }) {
         </button>
         {/* What the players get is what is on screen here right now: the
             same visible set the Contents list indexes, ghosts included. */}
-        <CastMapButton
-          map={currentMap}
-          pois={visiblePois}
-          ghostIds={ghostPois.map(p => p.id)}
-          shapes={shapeStore.shapes}
-          shapeLayers={shapeStore.layers}
-          walls={wallStore.walls}
-        />
+        {tableOn && (
+          <CastMapButton
+            map={currentMap}
+            pois={visiblePois}
+            ghostIds={ghostPois.map(p => p.id)}
+            shapes={shapeStore.shapes}
+            shapeLayers={shapeStore.layers}
+            walls={wallStore.walls}
+          />
+        )}
       </div>
 
       {showContents && (

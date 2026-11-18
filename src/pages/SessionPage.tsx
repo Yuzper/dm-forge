@@ -1,5 +1,5 @@
 // path: src/pages/SessionPage.tsx
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useMemo } from 'react'
 import { useStore } from '../store/store'
 import { Map, Upload, MoreHorizontal, Trash2, Pencil, ChevronLeft, ScrollText, X, ImageIcon, Clock, ArrowRightLeft, FileText, FilePlus, BookOpen, Link2, Layers, Plus, Search, Unlink, BrickWall, Film, ChevronDown } from 'lucide-react'
 import { chooseMapAnimation, removeMapAnimation } from '../utils/mapAnimation'
@@ -14,12 +14,10 @@ import { useMenuClose } from '../hooks/useMenuClose'
 import { parseDay } from '../utils/dates'
 import { layerLabel } from '../utils/visitLayers'
 import Modal from '../components/Modal'
-import { SECTION_ACCENTS } from '../constants/sections'
 import { InfoHint } from '../components/InfoHint'
 import { VTT_IMPORT_HINT } from '../constants/hints'
-
-// The in-world date chip is timeline-flavoured, so it borrows that accent.
-// Read during render — see the note in constants/sections.ts.
+import { getCampaignCalendar, dayToCalendarDate, formatCalendarDay } from '../utils/timelineGeometry'
+import { useModules } from '../modules/useModules'
 
 function EditMapModal({ map, onClose }: { map: GameMap; onClose: () => void }) {
   const { updateMap } = useStore()
@@ -130,9 +128,9 @@ function AttachMapModal({ onClose }: { onClose: () => void }) {
 
   // "Continuing from last time" heuristic: the visit layer that the previous
   // session (highest number below this one; any for drafts) ran on this map.
-  const curNum = currentSession && !(currentSession as any).is_draft ? currentSession.session_number : Infinity
+  const curNum = currentSession && !currentSession.is_draft ? currentSession.session_number : Infinity
   const prevNum = sessions
-    .filter(s => !(s as any).is_draft && s.session_number < curNum)
+    .filter(s => !s.is_draft && s.session_number < curNum)
     .reduce((m, s) => Math.max(m, s.session_number), -Infinity)
   const suggestedLayer = (m: AttachableMap): MapLayer | undefined =>
     prevNum === -Infinity
@@ -187,7 +185,7 @@ function AttachMapModal({ onClose }: { onClose: () => void }) {
           groups.map(group => (
             <div key={group.title} style={{ border: '1px solid var(--border-light)', borderRadius: 'var(--radius-sm)', overflow: 'hidden' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px', background: 'var(--bg-elevated)', borderBottom: '1px solid var(--border)' }}>
-                <BookOpen size={12} style={{ color: SECTION_ACCENTS['wiki'], flexShrink: 0 }} />
+                <BookOpen size={12} style={{ color: 'var(--gold)', flexShrink: 0 }} />
                 <span style={{ fontSize: 13, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1 }}>
                   {group.title}
                 </span>
@@ -255,7 +253,8 @@ function ImportMapsMenu({ importing, onPlain, onWiki, onVTT }: {
   importing: boolean
   onPlain: () => void
   onWiki: () => void
-  onVTT: () => void
+  /** Omitted while the Table module is off: VTT maps are for the table. */
+  onVTT?: () => void
 }) {
   const [open, setOpen] = useState(false)
   const [pos, setPos] = useState({ top: 0, left: 0 })
@@ -319,10 +318,12 @@ function ImportMapsMenu({ importing, onPlain, onWiki, onVTT }: {
           <button onClick={pick(onWiki)} className="menu-item">
             <BookOpen size={13} /> Import From Wiki Map
           </button>
-          <button onClick={pick(onVTT)} className="menu-item">
-            <BrickWall size={13} /> Import VTT Map
-            <InfoHint text={VTT_IMPORT_HINT} stopPropagation />
-          </button>
+          {onVTT && (
+            <button onClick={pick(onVTT)} className="menu-item">
+              <BrickWall size={13} /> Import VTT Map
+              <InfoHint text={VTT_IMPORT_HINT} stopPropagation />
+            </button>
+          )}
         </div>
       )}
     </div>
@@ -462,7 +463,7 @@ function SceneView({ map, readMode }: { map: GameMap; readMode: boolean }) {
 // ── In-world date header section ──────────────────────────────────────────────
 
 function InWorldDateHeader({ session, readMode }: { session: Session; readMode: boolean }) {
-  const TIMELINE_ACCENT = SECTION_ACCENTS['timeline']
+  const TIMELINE_ACCENT = 'var(--gold)'
   const { updateSession, currentCampaign } = useStore()
   const [open, setOpen] = useState(false)
   const [startRaw, setStartRaw] = useState('')
@@ -470,16 +471,16 @@ function InWorldDateHeader({ session, readMode }: { session: Session; readMode: 
   const [saving, setSaving] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
 
-  const s = session as any
-  const startDay: number | null = s.in_world_day ?? null
-  const endDay: number | null = s.in_world_day_end ?? null
-  const year: number = (currentCampaign as any)?.timeline_base_year ?? 1507
+  const startDay = session.in_world_day ?? null
+  const endDay = session.in_world_day_end ?? null
+  const cal = useMemo(() => getCampaignCalendar(currentCampaign), [currentCampaign])
 
   useMenuClose(open, containerRef, setOpen)
 
+  const rawDay = (day: number) => JSON.stringify({ day, year: dayToCalendarDate(day, cal).year, label: formatCalendarDay(day, cal) })
   const openEditor = () => {
-    setStartRaw(startDay ? JSON.stringify({ day: startDay, year, label: '' }) : '')
-    setEndRaw(endDay ? JSON.stringify({ day: endDay, year, label: '' }) : '')
+    setStartRaw(startDay ? rawDay(startDay) : '')
+    setEndRaw(endDay ? rawDay(endDay) : '')
     setOpen(true)
   }
 
@@ -509,21 +510,23 @@ function InWorldDateHeader({ session, readMode }: { session: Session; readMode: 
     const sd = parseDay(startRaw)
     const ed = parseDay(endRaw)
     const safeEnd = sd !== null && ed !== null && ed < sd ? sd : ed
-    await updateSession(session.id, { in_world_day: sd, in_world_day_end: safeEnd } as any)
+    await updateSession(session.id, { in_world_day: sd, in_world_day_end: safeEnd })
     setSaving(false)
     setOpen(false)
   }
 
   const handleClear = async () => {
-    await updateSession(session.id, { in_world_day: null, in_world_day_end: null } as any)
+    await updateSession(session.id, { in_world_day: null, in_world_day_end: null })
     setOpen(false)
   }
 
-  // Build display label
+  // In the campaign's own calendar, the way the timeline and the party card show
+  // it. (It used to print "Day N, Year <base year>" for every day, so a session in
+  // a later year still claimed the first.)
   const dateLabel = (() => {
     if (!startDay) return null
-    if (endDay && endDay !== startDay) return `Day ${startDay}–${endDay}, Year ${year}`
-    return `Day ${startDay}, Year ${year}`
+    if (endDay && endDay !== startDay) return `${formatCalendarDay(startDay, cal)} to ${formatCalendarDay(endDay, cal)}`
+    return formatCalendarDay(startDay, cal)
   })()
 
   if (readMode) {
@@ -679,11 +682,24 @@ function SessionNotesPanel({ session, onClose }: { session: Session; onClose: ()
 export default function SessionPage() {
   const {
     currentSession, currentCampaign, setView, setCampaignSubView,
-    maps, currentMap, selectMap, importMap, importVTTMap, createScene, reorderSessionTabs, sessionReadMode, setSessionReadMode,
+    maps, currentMap, selectMap, updateMap, importMap, importVTTMap, createScene, reorderSessionTabs, sessionReadMode, setSessionReadMode,
     setHintContext,
   } = useStore()
+  const { isOn } = useModules()
+  const timelineOn = isOn('timeline')
+  const mapsOn = isOn('maps')
 
   useEffect(() => { setHintContext('session'); return () => setHintContext(null) }, [setHintContext])
+
+  // With Maps off the session is its text scenes. Image maps stay in the store
+  // (and the database) untouched; they are only left out of the tab row.
+  const tabs = mapsOn ? maps : maps.filter(m => !m.image_path)
+  const hiddenMaps = maps.length - tabs.length
+  const shownMap = mapsOn || !currentMap?.image_path ? currentMap : null
+  // Landing on a session whose first tab is a hidden map: open its first scene.
+  useEffect(() => {
+    if (!mapsOn && !shownMap && tabs[0]) selectMap(tabs[0])
+  }, [mapsOn, shownMap?.id, tabs[0]?.id])
 
   const [importing, setImporting] = useState(false)
   const [editingMap, setEditingMap] = useState<GameMap | null>(null)
@@ -695,15 +711,17 @@ export default function SessionPage() {
 
   const handleTabDrop = (targetIndex: number) => {
     if (dragId === null) { setDropIndex(null); return }
-    const from = maps.findIndex(m => m.id === dragId)
+    const from = tabs.findIndex(m => m.id === dragId)
     setDragId(null)
     setDropIndex(null)
     if (from === -1 || from === targetIndex) return
-    const next = [...maps]
+    const next = [...tabs]
     const [moved] = next.splice(from, 1)
     next.splice(targetIndex, 0, moved)
-    // Owned and attached tabs share one order — persist the whole list.
-    reorderSessionTabs(next)
+    // Owned and attached tabs share one order — persist the whole list. Tabs
+    // hidden with Maps off keep their slots; the visible ones fill the rest.
+    let i = 0
+    reorderSessionTabs(tabs === maps ? next : maps.map(m => (tabs.includes(m) ? next[i++] : m)))
   }
 
   if (!currentSession) return null
@@ -736,14 +754,11 @@ export default function SessionPage() {
     currentMap: s.currentMap?.id === updated.id ? { ...s.currentMap, ...updated } : s.currentMap,
   }))
 
+  // The store's updateMap writes the row and patches the tab list and the
+  // open map, which is all a new picture needs.
   const handleReplaceMapImage = async (map: GameMap) => {
     const result = await window.api.replaceMapImage(map.id)
-    if (!result) return
-    await window.api.updateMap(map.id, { image_path: result.path })
-    useStore.setState(s => ({
-      maps: s.maps.map(m => m.id === map.id ? { ...m, image_path: result.path } : m),
-      currentMap: s.currentMap?.id === map.id ? { ...s.currentMap, image_path: result.path } : s.currentMap,
-    }))
+    if (result) await updateMap(map.id, { image_path: result.path })
   }
 
   return (
@@ -783,18 +798,18 @@ export default function SessionPage() {
         {/* Session title */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '0 16px', borderRight: '1px solid var(--border)' }}>
           <div style={{ fontFamily: 'var(--font-display)', fontSize: 18, fontWeight: 500, color: 'var(--text-primary)', letterSpacing: '0.03em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 400 }}>
-            {(currentSession as any).is_draft
+            {currentSession.is_draft
               ? <>Future Session · {currentSession.name}</>
               : <>Session {currentSession.session_number}{currentSession.session_sub} · {currentSession.name}</>}
           </div>
         </div>
 
         {/* In-world date */}
-        <InWorldDateHeader session={currentSession} readMode={sessionReadMode} />
+        {timelineOn && <InWorldDateHeader session={currentSession} readMode={sessionReadMode} />}
 
         {/* Map tabs */}
         <div style={{ display: 'flex', alignItems: 'stretch', gap: 0, flex: 1, overflowX: 'auto', overflowY: 'visible' }}>
-          {maps.map((map, index) => (
+          {tabs.map((map, index) => (
             <div
               key={map.id}
               draggable={!sessionReadMode}
@@ -824,7 +839,7 @@ export default function SessionPage() {
             >
               {map.image_path ? <Map size={12} /> : <FileText size={12} />}
               <span style={{ maxWidth: 120, overflow: 'hidden', textOverflow: 'ellipsis' }}>{map.name}</span>
-              {!!map.attached && <Link2 size={10} style={{ color: SECTION_ACCENTS['wiki'], flexShrink: 0 }} />}
+              {!!map.attached && <Link2 size={10} style={{ color: 'var(--gold)', flexShrink: 0 }} />}
               {!sessionReadMode && (
                 <MapTabMenu
                   map={map}
@@ -839,12 +854,12 @@ export default function SessionPage() {
           ))}
 
           {/* One "Import Maps" entry, three ways in, plus a text-only scene. Edit mode only. */}
-          {!sessionReadMode && (
+          {!sessionReadMode && mapsOn && (
             <ImportMapsMenu
               importing={importing}
               onPlain={handleImportMap}
               onWiki={() => setAttachOpen(true)}
-              onVTT={handleImportVTT}
+              onVTT={isOn('table') ? handleImportVTT : undefined}
             />
           )}
 
@@ -896,27 +911,40 @@ export default function SessionPage() {
 
       {/* Main area */}
       <div style={{ flex: 1, display: 'flex', overflow: 'hidden' }}>
-        {maps.length === 0 ? (
+        {tabs.length === 0 ? (
           <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 16, color: 'var(--text-muted)' }}>
-            <Map size={52} strokeWidth={1} color="var(--border-light)" />
+            {mapsOn
+              ? <Map size={52} strokeWidth={1} color="var(--border-light)" />
+              : <FileText size={52} strokeWidth={1} color="var(--border-light)" />}
             <div style={{ textAlign: 'center' }}>
               <div style={{ fontSize: 18, fontFamily: 'var(--font-display)', color: 'var(--text-secondary)', marginBottom: 6 }}>Nothing here yet</div>
-              <div style={{ fontSize: 13 }}>Import a map image, or add a mapless scene — a plain text page</div>
+              <div style={{ fontSize: 13 }}>
+                {mapsOn
+                  ? 'Import a map image, or add a mapless scene — a plain text page'
+                  : 'Add a scene — a plain text page for read-aloud text, an encounter or a handout'}
+              </div>
+              {hiddenMaps > 0 && (
+                <div style={{ fontSize: 12, marginTop: 6 }}>
+                  This session's {hiddenMaps === 1 ? 'map is' : `${hiddenMaps} maps are`} hidden while Maps is off.
+                </div>
+              )}
             </div>
             {!sessionReadMode && (
               <div style={{ display: 'flex', gap: 10 }}>
-                <button className="btn btn-primary" onClick={handleImportMap} disabled={importing}>
-                  <Upload size={14} /> {importing ? 'Importing…' : 'Import Plain Map'}
-                </button>
-                <button className="btn" onClick={handleNewScene}>
+                {mapsOn && (
+                  <button className="btn btn-primary" onClick={handleImportMap} disabled={importing}>
+                    <Upload size={14} /> {importing ? 'Importing…' : 'Import Plain Map'}
+                  </button>
+                )}
+                <button className={mapsOn ? 'btn' : 'btn btn-primary'} onClick={handleNewScene}>
                   <FilePlus size={14} /> New Scene
                 </button>
               </div>
             )}
           </div>
-        ) : currentMap && !currentMap.image_path ? (
-          <SceneView key={currentMap.id} map={currentMap} readMode={sessionReadMode} />
-        ) : (
+        ) : shownMap && !shownMap.image_path ? (
+          <SceneView key={shownMap.id} map={shownMap} readMode={sessionReadMode} />
+        ) : !mapsOn ? null : (
           <StoreMapProvider>
             {/* Visit layers used to have their own floating control here; they
                 are a section of the canvas's Contents panel now. */}

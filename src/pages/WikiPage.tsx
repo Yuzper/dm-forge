@@ -259,7 +259,7 @@ function ArticleListView({ onOpen: onOpenProp, onSwitchToGraph }: { onOpen: (a: 
   const {
     articles, allArticles, currentCampaign, wikiFilter, wikiSearch, wikiTagFilter, wikiSearchFields, wikiShowTags, setWikiShowTags,
     loadArticles, loadAllArticles, setWikiFilter, setWikiSearch, setWikiTagFilter, setWikiSearchFields,
-    setView, setCampaignSubView,
+    setView, setCampaignSubView, wikiAttentionRequested, setWikiAttentionRequested,
   } = useStore()
   const [showCreate, setShowCreate] = useState(false)
   // Hide whole article types from the list (shared control; nothing hidden by default).
@@ -349,10 +349,17 @@ function ArticleListView({ onOpen: onOpenProp, onSwitchToGraph }: { onOpen: (a: 
     [attentionEntries, attnGroup])
   const byId = useMemo(() => new Map(allArticles.map(a => [a.id, a])), [allArticles])
 
-  // Nothing wrong with the wiki → the chip has nothing to say, so it goes away.
+  // Arriving from the hub's "needs attention" link.
   useEffect(() => {
-    if (attention && attentionEntries.length === 0) setAttention(false)
-  }, [attention, attentionEntries.length])
+    if (!wikiAttentionRequested) return
+    setAttention(true); setAttnGroup('all'); setWikiAttentionRequested(false)
+  }, [wikiAttentionRequested])
+
+  // Nothing wrong with the wiki → the chip has nothing to say, so it goes away.
+  // Only once the health check has answered: before that the list is empty too.
+  useEffect(() => {
+    if (attention && health && attentionEntries.length === 0) setAttention(false)
+  }, [attention, health, attentionEntries.length])
 
   const allTags = useMemo(() => {
     const tagSet = new Set<string>()

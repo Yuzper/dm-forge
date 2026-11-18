@@ -7,6 +7,7 @@ import { soundCategoryColor, LIBRARY_BOARD_ID, LIBRARY_BOARD } from '../constant
 import DropdownPortal from './DropdownPortal'
 import { useContextMenu } from '../hooks/useContextMenu'
 import { truncate } from '../utils/contextMenus'
+import { useModules } from '../modules/useModules'
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
 
@@ -313,6 +314,15 @@ export default function SoundboardWidget() {
     active.forEach(id => fadeOutStop(id, 600))
     setTimeout(() => { stopAll(); setSoundboardOpen(false) }, active.length > 0 ? 650 : 0)
   }
+
+  // The widget outlives a campaign switch, so music keeps playing between
+  // sessions. Switching into a campaign with Soundboard off (or turning it off
+  // here) fades it out and puts the player away, exactly as Close does —
+  // otherwise it would play on with no control left on screen to stop it.
+  const soundboardOn = useModules().isOn('soundboard')
+  const closeRef = useRef(handleClose)
+  closeRef.current = handleClose
+  useEffect(() => { if (!soundboardOn) closeRef.current() }, [soundboardOn])
 
   // ── Play / stop ───────────────────────────────────────────────────────────────
 

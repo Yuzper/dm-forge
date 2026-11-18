@@ -7,6 +7,16 @@ import { useStore } from '../store/store'
 import Modal from './Modal'
 import PlayerSitePreview from './PlayerSitePreview'
 import type { Player, ArticleSummary, PublishResult, GitSiteStatus, PushResult, ConnectRepoResult } from '../types'
+import { useModules } from '../modules/useModules'
+import type { ModuleId } from '../modules/registry'
+
+// What publishing leaves out while a module is off (publish.ts applies it). Said
+// up front, so nothing disappears from the players' site without a word.
+const LEFT_OUT: { id: ModuleId; line: string }[] = [
+  { id: 'maps',     line: 'Maps is off for this campaign, so world maps and their pins won’t be published.' },
+  { id: 'timeline', line: 'Timeline is off, so dates and milestones on pages won’t be published.' },
+  { id: 'rules',    line: 'Rules & Combat is off, so players won’t get their character’s stat block.' },
+]
 
 function PlayerRow({ player, pcOptions, onUpdate, onDelete }: {
   player: Player
@@ -59,6 +69,8 @@ export default function PlayersManager() {
   const close = () => useStore.getState().setPlayersManagerOpen(false)
 
   const currentCampaign = useStore(s => s.currentCampaign)
+  const { isOn } = useModules()
+  const leftOut = LEFT_OUT.filter(l => !isOn(l.id))
   const [newName, setNewName] = useState('')
   const [newUser, setNewUser] = useState('')
   const [newPass, setNewPass] = useState('')
@@ -222,6 +234,13 @@ export default function PlayersManager() {
         {connectResult && (
           <div style={{ fontSize: 11, marginBottom: 8, color: connectResult.success ? 'var(--gold)' : 'var(--danger, #c0432f)' }}>
             {connectResult.success ? (connectResult.cleared ? 'Repository cleared.' : connectResult.action) : connectResult.error}
+          </div>
+        )}
+
+        {/* Plain lines, not a list: the Journal design restyles <li> as body text. */}
+        {leftOut.length > 0 && (
+          <div style={{ fontSize: 11, color: 'var(--text-secondary)', margin: '0 0 10px', lineHeight: 1.5 }}>
+            {leftOut.map(l => <div key={l.id}>{l.line}</div>)}
           </div>
         )}
 

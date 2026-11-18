@@ -8,6 +8,7 @@ import { extractDescription, makeDescriptionDoc, type HubLink } from '../../util
 import SwatchPicker from '../SwatchPicker'
 import MapFeatureEditModal from './MapFeatureEditModal'
 import AudienceControl from '../AudienceControl'
+import { useModules } from '../../modules/useModules'
 
 export interface ShapeEditResult {
   label: string
@@ -38,6 +39,8 @@ export default function ShapeEditModal({
   onDelete: () => void
   onClose: () => void
 }) {
+  // Who sees the region on the player site is a Player Pages control.
+  const playersOn = useModules().isOn('players')
   const [fillColor, setFillColor] = useState(shape.fill_color)
   const [fillOpacity, setFillOpacity] = useState(Math.round(shape.fill_opacity * 100))
   const [strokeColor, setStrokeColor] = useState(shape.stroke_color)
@@ -56,7 +59,7 @@ export default function ShapeEditModal({
       initialLinks={links}
       sessions={sessions}
       articles={articles}
-      audience={<AudienceControl entityType="shape" entityId={shape.id} />}
+      audience={playersOn ? <AudienceControl entityType="shape" entityId={shape.id} /> : undefined}
       onClose={onClose}
       onDelete={onDelete}
       onSave={({ name, description, links: edited }) => onSave({

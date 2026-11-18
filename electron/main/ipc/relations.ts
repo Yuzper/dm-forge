@@ -520,45 +520,4 @@ export function registerRelationIPC() {
       ORDER BY a.article_type, a.title COLLATE NOCASE
     `).all(articleId)
   })
-
-  // Geographic containment for a location: its ancestry chain (root-first) walked
-  // up the "Within" parent-location track, plus its direct child locations.
-  ipcMain.handle('articles:get-geography', (_e, articleId: number) => {
-    const art = db.prepare(
-      `SELECT id, title, campaign_id, tracks FROM articles WHERE id = ?`
-    ).get(articleId) as any
-    if (!art) return { ancestors: [], children: [] }
-
-    const findParent = db.prepare(`
-      SELECT id, title, tracks FROM articles
-      WHERE campaign_id = ? AND article_type = 'location' AND title = ? COLLATE NOCASE
-      LIMIT 1
-    `)
-    const withinOf = (tracks: string): string => {
-      try { return (JSON.parse(tracks || '{}').Within || '').trim() } catch { return '' }
-    }
-
-    // Walk up the parent chain (cycle-guarded, depth-capped), root-first.
-    const ancestors: { id: number; title: string }[] = []
-    const seen = new Set<number>([art.id])
-    let tracks: string = art.tracks
-    for (let i = 0; i < 20; i++) {
-      const within = withinOf(tracks)
-      if (!within) break
-      const parent = findParent.get(art.campaign_id, within) as any
-      if (!parent || seen.has(parent.id)) break
-      seen.add(parent.id)
-      ancestors.unshift({ id: parent.id, title: parent.title })
-      tracks = parent.tracks
-    }
-
-    const children = db.prepare(`
-      SELECT id, title FROM articles
-      WHERE campaign_id = ? AND article_type = 'location'
-        AND json_extract(tracks, '$.Within') = ? COLLATE NOCASE
-      ORDER BY title COLLATE NOCASE
-    `).all(art.campaign_id, art.title)
-
-    return { ancestors, children }
-  })
 }

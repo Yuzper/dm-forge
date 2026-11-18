@@ -8,6 +8,7 @@ import { ARTICLE_TYPE_COLORS } from '../../constants/articleTypes'
 import { ClockList } from '../clocks/ClockWidget'
 import { CLOCKS_INFO } from '../clocks/ClocksSection'
 import { InfoHint } from '../InfoHint'
+import type { ModuleId } from '../../modules/registry'
 
 // Card chrome for the classic hub grid; `bare` panels are wrapped by the
 // map hub's floating overlay shell instead and skip background + title.
@@ -32,6 +33,26 @@ export const HUB_PANEL_DEFAULTS: Record<HubPanelKey, boolean> = {
   worldMap: true, activeQuests: true, clocks: true,
 }
 
+/** The module each panel belongs to; null for the baseline (quests are wiki articles). */
+export const HUB_PANEL_MODULE: Record<HubPanelKey, ModuleId | null> = {
+  worldMap: 'maps', activeQuests: null, clocks: 'clocks',
+}
+
+/**
+ * What a hub actually shows: the DM's Customise choices, minus panels whose
+ * module is off. The choice itself is kept, so a panel comes back with its
+ * module. `hidden` is what the Customise menu should leave out.
+ */
+export function effectiveHubPanels(
+  stored: Record<HubPanelKey, boolean>, isOn: (id: ModuleId) => boolean,
+): { panels: Record<HubPanelKey, boolean>; hidden: HubPanelKey[] } {
+  const keys = Object.keys(HUB_PANEL_DEFAULTS) as HubPanelKey[]
+  const hidden = keys.filter(k => { const m = HUB_PANEL_MODULE[k]; return m !== null && !isOn(m) })
+  const panels = { ...stored }
+  for (const k of hidden) panels[k] = false
+  return { panels, hidden }
+}
+
 export function loadHubPanels(campaignId: number): Record<HubPanelKey, boolean> {
   try {
     const stored = localStorage.getItem(`hub-panels-${campaignId}`)
@@ -50,8 +71,10 @@ const PANEL_LABELS: Record<HubPanelKey, string> = {
   clocks: 'Ticking clocks',
 }
 
-export function HubSettingsMenu({ panels, onChange }: {
+export function HubSettingsMenu({ panels, hidden = [], onChange }: {
   panels: Record<HubPanelKey, boolean>
+  /** Panels not offered at all, because their module is off for the campaign. */
+  hidden?: HubPanelKey[]
   onChange: (k: HubPanelKey, v: boolean) => void
 }) {
   const [open, setOpen] = useState(false)
@@ -71,9 +94,9 @@ export function HubSettingsMenu({ panels, onChange }: {
       </button>
       {open && (
         <div style={{ position: 'absolute', right: 0, top: '100%', marginTop: 6, background: 'var(--bg-elevated)', border: '1px solid var(--border-light)', borderRadius: 'var(--radius-md)', boxShadow: 'var(--shadow-md)', minWidth: 190, zIndex: 50, overflow: 'hidden' }}>
-          {(Object.keys(PANEL_LABELS) as HubPanelKey[]).map((key, i) => (
+          {(Object.keys(PANEL_LABELS) as HubPanelKey[]).filter(k => !hidden.includes(k)).map((key, i, shown) => (
             <div key={key}>
-              {i === 1 && <div style={{ height: 1, background: 'var(--border)', margin: '4px 0' }} />}
+              {shown[i - 1] === 'worldMap' && <div style={{ height: 1, background: 'var(--border)', margin: '4px 0' }} />}
               <button
                 onClick={() => onChange(key, !panels[key])}
                 style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 10, padding: '8px 14px', background: 'none', border: 'none', cursor: 'pointer', fontSize: 13, color: 'var(--text-secondary)', textAlign: 'left', transition: 'background 80ms' }}

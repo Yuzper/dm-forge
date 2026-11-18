@@ -18,12 +18,13 @@ import { useState } from 'react'
 import { useStore } from '../../store/store'
 import { Flag, LayoutGrid, List, Scroll, Timer, Users, X } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import type { POI } from '../../types'
+import type { CampaignOverview, POI } from '../../types'
 import HubWorldMap from './HubWorldMap'
 import { CLOCKS_INFO } from '../clocks/ClocksSection'
 import { InfoHint } from '../InfoHint'
 import { type HubPanelKey, ActiveQuestsPanel, ClocksPanel } from './HubPanels'
-import { NAV_ITEMS, type SectionView } from '../../constants/sections'
+import { countLabel } from '../../constants/sections'
+import { useModules, useNavSections } from '../../modules/useModules'
 
 // ── Panel toggle group ───────────────────────────────────────────────────────
 
@@ -82,9 +83,10 @@ const glassStyle: React.CSSProperties = {
 
 // ── Nav Dock ───────────────────────────────────────────────────────────────────
 
-function DockItem({ icon, label, stat, accent, onClick }: {
-  icon: React.ReactNode; label: string; stat?: string; accent: string; onClick: () => void
+function DockItem({ icon, label, stat, onClick }: {
+  icon: React.ReactNode; label: string; stat?: string; onClick: () => void
 }) {
+  const accent = 'var(--gold)'
   const [hovered, setHovered] = useState(false)
   return (
     <button
@@ -94,7 +96,7 @@ function DockItem({ icon, label, stat, accent, onClick }: {
       title={stat ? `${label} — ${stat}` : label}
       style={{
         display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2,
-        padding: '5px 11px', background: hovered ? `${accent}14` : 'none',
+        padding: '5px 11px', background: hovered ? `color-mix(in srgb, ${accent} 7.8%, transparent)` : 'none',
         border: 'none', borderRadius: 99, cursor: 'pointer',
         fontFamily: 'var(--font-ui)', transition: 'all 120ms ease',
       }}
@@ -105,52 +107,31 @@ function DockItem({ icon, label, stat, accent, onClick }: {
   )
 }
 
-export interface MapHubStats {
-  articleCount: number
-  noteCount: number
-  lootCount: number
-  relationsCount: number
-  soundboardCount: number
-}
-
-// Shorter than the labels NAV_ITEMS carries — the dock is a pill, not a page.
-const DOCK_LABELS: Partial<Record<SectionView, string>> = {
-  'dm-notes':    'Notes',
-  'loot-tables': 'Tables',
-  'soundboard':  'Sound',
-}
-
-// Driven by NAV_ITEMS rather than hand-listed, which is how Timeline came to be
-// missing here while the classic hub's dock had it.
-function NavDock({ stats }: { stats: MapHubStats }) {
+// Driven by the section list rather than hand-listed, which is how Timeline
+// came to be missing here while the classic hub's dock had it. Sections whose
+// module is off for the campaign drop out.
+function NavDock({ overview }: { overview: CampaignOverview | null }) {
   const { sessions, setView, setCampaignSubView } = useStore()
+  const sections = useNavSections()
   const plural = (n: number, word: string) => `${n} ${word}${n !== 1 ? 's' : ''}`
-  const counts: Partial<Record<SectionView, [number, string]>> = {
-    'wiki':        [stats.articleCount, 'article'],
-    'dm-notes':    [stats.noteCount, 'note'],
-    'loot-tables': [stats.lootCount, 'table'],
-    'relations':   [stats.relationsCount, 'web'],
-    'soundboard':  [stats.soundboardCount, 'board'],
-  }
   return (
     <div style={{
       position: 'absolute', left: '50%', bottom: 14, transform: 'translateX(-50%)',
       display: 'flex', gap: 2, padding: '4px 8px', borderRadius: 99, zIndex: 15,
       ...glassStyle,
     }}>
-      <DockItem icon={<Scroll size={15} />} label="Sessions" accent="var(--gold)"
+      <DockItem icon={<Scroll size={15} />} label="Sessions"
         stat={sessions.length > 0 ? plural(sessions.length, 'session') : undefined}
         onClick={() => setCampaignSubView('sessions')} />
-      {NAV_ITEMS.map(({ view, label, icon: Icon, accent }) => {
-        const count = counts[view]
+      {sections.map(item => {
+        const Icon = item.icon
         return (
           <DockItem
-            key={view}
+            key={item.view}
             icon={<Icon size={15} />}
-            label={DOCK_LABELS[view] ?? label}
-            accent={accent}
-            stat={count && count[0] > 0 ? plural(count[0], count[1]) : undefined}
-            onClick={() => setView(view)}
+            label={item.shortLabel}
+            stat={countLabel(item, overview)}
+            onClick={() => setView(item.view)}
           />
         )
       })}
@@ -160,14 +141,15 @@ function NavDock({ stats }: { stats: MapHubStats }) {
 
 // ── Map Hub View ───────────────────────────────────────────────────────────────
 
-export default function MapHubView({ panels, onHasMapsChange, onSwitchLayout, stats }: {
+export default function MapHubView({ panels, onHasMapsChange, onSwitchLayout, overview }: {
   panels: Record<HubPanelKey, boolean>
   onHasMapsChange: (has: boolean) => void
   onSwitchLayout: () => void
-  stats: MapHubStats
+  overview: CampaignOverview | null
 }) {
   const { currentCampaign } = useStore()
   const setPlayersManagerOpen = useStore(s => s.setPlayersManagerOpen)
+  const playersOn = useModules().isOn('players')
 
   const [openPanels, setOpenPanels] = useState<Record<PanelKey, boolean>>(() =>
     currentCampaign ? loadOpenPanels(currentCampaign.id) : { contents: false, quests: false, clocks: false }
@@ -287,10 +269,12 @@ export default function MapHubView({ panels, onHasMapsChange, onSwitchLayout, st
             style={overlayButton} className="hover-gold-border">
             <LayoutGrid size={11} /> Classic view
           </button>
-          <button onClick={() => setPlayersManagerOpen(true)} title="Manage players for the player-facing site"
-            style={overlayButton} className="hover-gold-border">
-            <Users size={11} /> Players
-          </button>
+          {playersOn && (
+            <button onClick={() => setPlayersManagerOpen(true)} title="Manage players for the player-facing site"
+              style={overlayButton} className="hover-gold-border">
+              <Users size={11} /> Players
+            </button>
+          )}
         </div>
       </div>
 
@@ -306,7 +290,9 @@ export default function MapHubView({ panels, onHasMapsChange, onSwitchLayout, st
           combination the toggle group has open shows at once instead of
           replacing each other. */}
       <div style={{ position: 'absolute', right: 14, top: 92, zIndex: 26, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 8 }}>
-        {(['quests', 'clocks'] as PanelKey[]).filter(k => openPanels[k]).map(key => {
+        {/* Only panels that are still available: one hidden through Customise
+            (or by its module being off) can still be "open" in saved state. */}
+        {(['quests', 'clocks'] as PanelKey[]).filter(k => openPanels[k] && availableKeys.includes(k)).map(key => {
           const def = PANEL_DEFS[key]
           return (
           <div key={key} style={{ width: 290, borderRadius: 'var(--radius-md)', overflow: 'hidden', ...glassStyle }}>
@@ -334,7 +320,7 @@ export default function MapHubView({ panels, onHasMapsChange, onSwitchLayout, st
         })}
       </div>
 
-      <NavDock stats={stats} />
+      <NavDock overview={overview} />
     </div>
   )
 }

@@ -12,6 +12,7 @@ import { useStore } from '../store/store'
 import type { ArticleSummary } from '../types'
 import { parseItemStatBlock } from '../types'
 import { ItemCard, type ItemCardData } from '../components/ItemCard'
+import { moduleOnNow } from '../modules/current'
 import { ArticlePreviewCard, previewFromSummary, previewExtras, type ArticlePreviewData } from '../components/ArticlePreviewCard'
 import { parseDoc } from '../components/RichPreview'
 import { parsePreviewCrop } from '../utils/previewCrop'
@@ -46,7 +47,9 @@ export function useArticleHoverCard({ openDelay = 0 }: {
 
   const showSummary = useCallback((summary: ArticleSummary, x: number, y: number) => {
     const campaign = useStore.getState().currentCampaign
-    if (summary.article_type !== 'item') {
+    // The item card is built from the Item Stats block, which is Rules & Combat;
+    // without it an item previews like any other article.
+    if (summary.article_type !== 'item' || !moduleOnNow('rules')) {
       setItem(null)
       // Already showing this one: keep it (and its fetched text) where it is.
       setArticle(prev => prev && prev.id === summary.id ? prev : { ...previewFromSummary(summary), x, y })
@@ -77,7 +80,7 @@ export function useArticleHoverCard({ openDelay = 0 }: {
     // Enrich from the full article (item stat block + lore) without blocking.
     window.api.getArticle(summary.id).then(full => {
       if (!full) return
-      const ib = parseItemStatBlock((full as any).item_block || '')
+      const ib = parseItemStatBlock(full.item_block || '')
       const attunement = ib.requiresAttunement
         ? (ib.attunementNote.trim() ? `requires attunement ${ib.attunementNote.trim()}` : 'requires attunement')
         : undefined

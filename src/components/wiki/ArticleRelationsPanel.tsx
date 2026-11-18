@@ -119,7 +119,7 @@ export function MemberCountSection({ articleId, followerEstimate }: { articleId:
   const [count, setCount] = useState<number | null>(null)
   useEffect(() => {
     if (!articleId) return
-    ;(window as any).api.getArticleMemberCount(articleId).then((c: number) => setCount(c))
+    window.api.getArticleMemberCount(articleId).then(c => setCount(c))
   }, [articleId])
   if (count === null) return null
   const est = (followerEstimate || '').trim()
@@ -144,7 +144,7 @@ export function AffiliationsSection({ articleId }: { articleId: number }) {
 
   useEffect(() => {
     if (!articleId) return
-    ;(window as any).api.getArticleAffiliations(articleId).then((a: any[]) => setItems(a || []))
+    window.api.getArticleAffiliations(articleId).then(a => setItems(a || []))
   }, [articleId])
 
   const religion = items.find(a => a.article_type === 'religion')
@@ -207,7 +207,7 @@ export function GeographySection({ articleId, reloadKey }: { articleId: number; 
 
   useEffect(() => {
     if (!articleId) return
-    ;(window as any).api.getArticleGeography(articleId).then((d: any) => setData(d || { ancestors: [], children: [] }))
+    window.api.getArticleGeography(articleId).then(d => setData(d || { ancestors: [], children: [] }))
   }, [articleId, reloadKey])
 
   const { ancestors, children } = data
@@ -278,7 +278,7 @@ export function ArticleRelationsPanel({
 
   useEffect(() => {
     if (!currentCampaign || !articleId) return
-    ;(window as any).api.getArticleRelations(articleId, currentCampaign.id).then(setRows)
+    window.api.getArticleRelations(articleId, currentCampaign.id).then(setRows)
   }, [articleId, currentCampaign?.id])
 
   if (rows.length === 0) return null

@@ -1,17 +1,52 @@
 # DM Forge 🎲
 
-A desktop companion app for Dungeon Masters — manage campaigns, sessions, interactive maps with points of interest, and a full campaign wiki.
+A desktop companion app for Dungeon Masters. Every campaign gets a wiki and a
+session log, and you switch on the rest per campaign: maps, a table screen,
+rules and combat, random tables, DM notes, webs, a timeline, clocks, a
+soundboard and a player site.
 
-## Features
+## The baseline
 
-- **Campaign Manager** — organise multiple campaigns, each with sessions
-- **Session Planner** — each session holds multiple maps (import PNG/JPEG)
-- **Interactive Maps** — place Points of Interest anywhere on a map; click to open detailed side panels
-- **POI Panels** — rich text descriptions, environment details, characters, loot, event triggers, and more
-- **Campaign Wiki** — Wikipedia-style articles for locations, characters, items, quests, factions, and lore
-- **Wiki Linking** — type `[[Article Title]]` anywhere to create links between articles
-- **Rich Text Editor** — headings, bold/italic, lists, blockquotes, images, highlights, and more
-- **Auto-save** — all content saves automatically as you type
+These are always on, in every campaign.
+
+- **Campaign Wiki**: articles for characters, locations, factions, items,
+  quests, lore and more, each with typed details (Vitality, Attitude, Leader…)
+  that also become tags.
+- **Linking as you write**: `[[Article Title]]` links an article, `\\` links a
+  session, and capitalised names you type are offered as links. Articles show
+  what links to them.
+- **Sessions**: numbered sessions in arcs, sessions you're still preparing, and
+  scenes: rich-text pages for read-aloud text, encounters, puzzles or handouts.
+  Each session keeps running notes.
+- **Campaign hub**: the campaign's front page. Without Maps it is the *Codex*:
+  the wiki's article types as chapters, the last and next session, active
+  quests and what needs attention.
+- **Search and workspace**: a search palette over the whole campaign,
+  find-on-page, tabs, split panes, pinned items, back and forward, remappable
+  shortcuts.
+- **Appearance**: bases, a free accent colour, fonts, and a Classic or Journal
+  design.
+- **Backups**: export and import a campaign, or everything.
+
+## Modules
+
+Pick them when you create a campaign (*Everything*, *No maps* or *Wiki &
+Sessions*, or tick them one by one), and change them any time from the
+campaign's Edit dialog. Turning a module off hides it; nothing is deleted, and
+turning it back on brings everything back.
+
+| Module | What it adds |
+|---|---|
+| **Maps** | Session and location maps, pins, regions and drawing layers, visit layers, travel measuring, the map-first hub and the party card |
+| **Table screen** (needs Maps) | Cast a map to a second screen for the players, with walls, fog of war and a grid; VTT map import |
+| **Rules & Combat** | 5e stat blocks, creature variants, item blocks, `@@` spell links and cards, the combat tracker and encounter balance, starter monsters |
+| **Random Tables** | Loot and random tables, loot on characters, creatures and pins, loot rolling |
+| **DM Notes** | A private notebook with folders, and a notes page for every session |
+| **Webs** | Family trees, hierarchies, flows and networks, linked back to articles |
+| **Timeline** | The campaign calendar, in-world dates on articles and sessions, and the full-history timeline |
+| **Clocks** | Progress clocks on articles and on the hub |
+| **Soundboard** | A sound library, boards linked to sessions, `%%` sound links |
+| **Player Pages** | Players, per-page and per-field visibility, DM-only text, and a published, encrypted read-only site per player |
 
 ## Tech Stack
 
@@ -55,50 +90,33 @@ The app window will open automatically.
 ### Build for Distribution
 
 ```bash
-# Build for your current platform
+# Builds the app and the player viewer, then packages for your platform
 npm run package
 ```
 
 Output will be in the `dist/` folder.
 
-## Usage Guide
+## Getting Started
 
-### Campaigns
-1. Open the app — you start on the Campaigns screen
-2. Click **New Campaign** and give it a name, system, and description
-3. Click a campaign card to open it
-
-### Sessions
-1. Inside a campaign, click **New Session**
-2. Name it (e.g. "Session 3: The Goblin Warren") and set a date
-3. Click the session to enter it
-
-### Maps & POIs
-1. Inside a session, click **Import Map** to load a PNG or JPEG
-2. Switch between maps using the tabs at the top
-3. Click **View → Editing** mode (top-left toggle on the map)
-4. In edit mode, **click anywhere on the map** to place a Point of Interest
-5. The POI panel slides in from the right — rename the POI, set its type, and write notes
-6. In view mode, **click any POI marker** to open its panel (read-only or editable)
-7. Drag POIs to reposition them in edit mode
-
-### Wiki
-1. Click **Wiki** in the sidebar
-2. Click **New** to create an article — choose a type (Location, Character, Item, etc.)
-3. Write freely in the rich text editor
-4. Type `[[Article Title]]` to create a wikilink to another article
-5. Clicking a wikilink navigates to that article (creating it if it doesn't exist yet)
-
-### Linking Wiki to POIs
-In any POI panel, you can use `[[Article Title]]` in the rich text content to link to wiki articles. Clicking the link (while viewing) will jump to the wiki.
+1. **Create a campaign.** On the Campaigns screen click **New Campaign**, give
+   it a name and system, and choose its modules.
+2. **Write the world.** Open **Wiki** and create articles. Type `[[` to link
+   them as you go.
+3. **Run sessions.** Open **Sessions**, create one, and add scenes, or, with
+   Maps on, import maps and place pins. Plan ahead with sessions in prep and
+   number them when you play them.
+4. **Find anything.** The search palette (Ctrl+K by default) searches the whole
+   campaign.
 
 ## Data Storage
 
 All your data is stored locally on your machine:
 - **Database**: `%APPDATA%/dm-forge/dmforge.db` (Windows) or `~/Library/Application Support/dm-forge/dmforge.db` (macOS) or `~/.config/dm-forge/dmforge.db` (Linux)
-- **Images**: Same directory, in an `images/` subfolder
+- **Images and sounds**: the same directory, in `images/` and `sounds/`
 
-No data is ever sent anywhere. Everything is yours, offline-first.
+Your campaigns stay on your machine. The app checks GitHub for updates, and
+Player Pages writes encrypted files only to a folder you choose (and pushes
+them only to a repository you connect).
 
 ## Development Notes
 
@@ -109,9 +127,9 @@ dm-forge/
 ├── electron/
 │   ├── main/
 │   │   ├── index.ts            # Startup: menu → window → DB → register IPC
-│   │   ├── db.ts               # SQLite schema (~27 tables) + column migrations
+│   │   ├── db.ts               # SQLite schema + column migrations
 │   │   ├── defaults.ts         # Seed creatures, loot tables, sound library
-│   │   ├── window.ts  appMenu.ts  menu.ts  contextMenu.ts  updater.ts
+│   │   ├── window.ts  appMenu.ts  menu.ts  contextMenu.ts  updater.ts  vtt.ts
 │   │   ├── relationsSync.ts    # Derives each campaign's auto "territory web"
 │   │   └── ipc/                # One module per domain, each `register*IPC()`
 │   │       ├── campaigns.ts  sessions.ts  maps.ts  articles.ts
@@ -121,9 +139,11 @@ dm-forge/
 │   │       ├── publish.ts      # Electron shell for the player-site export
 │   │       └── publishCore.ts  # Pure projection + crypto (no electron/db)
 │   └── preload/index.ts        # contextBridge → window.api
+├── shared/                     # Code used by both main and renderer (article tracks)
 ├── src/                        # Renderer (DM-facing app)
 │   ├── App.tsx                 # Pane layout, floating widgets, backgrounds
 │   ├── types/index.ts          # Shared types incl. the window.api surface
+│   ├── modules/                # The module registry and its hooks
 │   ├── store/
 │   │   ├── store.ts            # The merged `useStore` hook over both slices
 │   │   ├── shared.ts           # Campaign-wide state (campaigns, articles, …)
@@ -137,6 +157,7 @@ dm-forge/
 │   │   └── RelationsPage.tsx   TimelinePage.tsx        SoundboardPage.tsx
 │   ├── components/
 │   │   ├── PaneView.tsx  TabStrip.tsx  PaneSplitter.tsx   # Workspace shell
+│   │   ├── ModuleOffPage.tsx                              # A tab into a module that's off
 │   │   ├── RichEditor.tsx                                 # TipTap toolbar + editor
 │   │   ├── WikiLinkExtension.ts  WikiAutolinkExtension.ts
 │   │   ├── SessionLinkExtension.ts  SpellLinkExtension.tsx  DmOnlyMark.ts
@@ -146,8 +167,8 @@ dm-forge/
 │   │   ├── map/                # POI markers, shape layers, measure, travel
 │   │   ├── wiki/               # ArticleEditor, graph view, relations panel
 │   │   ├── relations/          # ReactFlow relation-web canvas + modals
-│   │   ├── campaign/           # Campaign hub, hub world map, sessions view
-│   │   ├── clocks/  sidebar/
+│   │   ├── campaign/           # Hubs (Codex, map hub), module picker, sessions view
+│   │   ├── clocks/  sidebar/  settings/  vtt/
 │   ├── constants/              # POI & article types, themes, sections, hints
 │   ├── hooks/                  # Map viewport/shapes/measure, tabs, menus
 │   ├── utils/                  # Geometry, travel, encounter budget, timeline
@@ -157,12 +178,20 @@ dm-forge/
 │   ├── src/App.tsx  MapView.tsx  GraphView.tsx  StatBlock.tsx
 │   ├── src/crypto.ts           # WebCrypto decrypt of the published bundle
 │   └── vite.config.ts          # Builds to dist-viewer/
-├── docs/                       # Design plans (player pages, tabs & menus)
+├── docs/                       # Design plans (modules, player pages, tabs & menus)
 ├── electron.vite.config.ts
 └── package.json
 ```
 
 ### Architecture Notes
+
+**Modules.** `src/modules/registry.ts` lists the modules; a campaign stores its
+choices in `campaigns.modules` (JSON, where only an explicit `false` is off).
+Read them with `useModules()` in React and `moduleOnNow()` elsewhere; section
+lists come through `useNavSections()`. Off means hidden: data, IPC handlers and
+background upkeep all keep running. Editor marks (spell, sound, DM-only links)
+stay registered whatever the modules, because TipTap drops a document holding
+an unknown mark. The plan and its decisions are in `docs/modules-feasibility.md`.
 
 **Store split.** `useStore` is one hook over two Zustand stores: `shared.ts` holds
 campaign-wide state (campaigns, sessions, arcs, the article index, players and
@@ -182,8 +211,17 @@ article-maps (optionally scoped to a visit layer) rather than owning them.
 
 **Publishing.** `publish.ts` writes a per-player static site: each player's redacted
 corpus is projected first, and tags and backlinks are derived from *that* corpus
-only — never the DM master. Bundles are encrypted PBKDF2-SHA256 → AES-256-GCM and
-decrypted in the browser by the viewer.
+only — never the DM master. Modules that are off are left out of every bundle.
+Bundles are encrypted PBKDF2-SHA256 → AES-256-GCM and decrypted in the browser by
+the viewer.
+
+### Adding a Module
+
+Add its id to `ModuleId` and an entry to `MODULES` in `src/modules/registry.ts`
+(with `section` if it has a page, and `requires` for a hard dependency). Then gate
+its entry points with `useModules().isOn(id)`: hub panels go through
+`HUB_PANEL_MODULE` in `components/campaign/HubPanels.tsx`, and hint lines through
+`needs()` in `constants/hints.tsx`.
 
 ### Adding New POI Types
 
@@ -193,18 +231,6 @@ colour) and to `TYPE_ORDER`, then add the value to the `POIType` union in
 
 ### Adding New Article Types
 
-In `src/components/wiki/wikiConstants.tsx`, add an entry to `ARTICLE_TYPES`, add the
-value to the `ArticleType` union in `src/types/index.ts`, and give it a colour in
-`src/constants/articleTypes.ts`.
-
-## Roadmap Ideas
-
-- [ ] Session notes panel alongside the map
-- [ ] Initiative tracker overlay
-- [ ] Export campaign to PDF
-- [ ] Article backlinks (see what links here)
-- [ ] Campaign cover image support
-- [ ] POI image attachments
-- [ ] Tag system for articles
-- [ ] Map fog-of-war / reveal mechanic
-- [ ] Quick-search across all POIs and articles (Cmd+K)
+In `src/components/wiki/wikiConstants.tsx`, add an entry to `ARTICLE_TYPES` (with
+its plural), add the value to the `ArticleType` union in `src/types/index.ts`, and
+give it a colour in `src/constants/articleTypes.ts`.

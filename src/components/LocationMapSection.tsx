@@ -4,6 +4,7 @@ import { chooseMapAnimation, removeMapAnimation } from '../utils/mapAnimation'
 import { mapDefaults } from '../utils/mapDefaults'
 import { InfoHint } from './InfoHint'
 import { VTT_IMPORT_HINT } from '../constants/hints'
+import { useModules } from '../modules/useModules'
 import { MapContext } from '../context/MapContext'
 import MapCanvas from '../components/MapCanvas'
 import POIPanel from '../components/POIPanel'
@@ -144,6 +145,8 @@ export default function LocationMapSection({ articleId, readMode }: { articleId:
   }, [])
 
   const editMode = !readMode
+  // VTT maps bring walls and a grid for the table, so they come with Table.
+  const tableOn = useModules().isOn('table')
 
   // ── Maps owned by this article ─────────────────────────────────────────────
   // Selecting a map reloads its pins and visit layers; the collection hook
@@ -310,7 +313,7 @@ export default function LocationMapSection({ articleId, readMode }: { articleId:
 
         {/* The wiki article is where most maps live, so the VTT route belongs
             here as much as in a session. Brings walls and a calibrated grid. */}
-        {editMode && (
+        {editMode && tableOn && (
           <button
             onClick={handleImportVTT}
             disabled={importing}

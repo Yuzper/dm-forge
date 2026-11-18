@@ -5,6 +5,7 @@ contextBridge.exposeInMainWorld('api', {
   // Campaigns
   getCampaigns:    ()              => ipcRenderer.invoke('campaigns:get-all'),
   getCampaign:     (id: number)   => ipcRenderer.invoke('campaigns:get', id),
+  getCampaignOverview: (id: number) => ipcRenderer.invoke('campaigns:get-overview', id),
   createCampaign:  (data: any)    => ipcRenderer.invoke('campaigns:create', data),
   updateCampaign:  (id: number, data: any) => ipcRenderer.invoke('campaigns:update', id, data),
   deleteCampaign:  (id: number)   => ipcRenderer.invoke('campaigns:delete', id),
@@ -89,7 +90,7 @@ contextBridge.exposeInMainWorld('api', {
                          ipcRenderer.invoke('articles:get-backlinks', title, campaignId),
   getArticlesHealth:   (campaignId: number) => ipcRenderer.invoke('articles:health', campaignId),
   getArticleLinkGraph: (campaignId: number) => ipcRenderer.invoke('articles:link-graph', campaignId),
-  globalSearch:        (campaignId: number, query: string) => ipcRenderer.invoke('search:global', campaignId, query),
+  globalSearch:        (campaignId: number, query: string, opts?: { skip?: ('notes' | 'pois')[] }) => ipcRenderer.invoke('search:global', campaignId, query, opts),
   findInPage:          (text: string, opts?: { forward?: boolean; findNext?: boolean }) => ipcRenderer.invoke('find:in-page', text, opts),
   stopFindInPage:      () => ipcRenderer.invoke('find:stop'),
   onFindResult:        (cb: (r: { matches: number; active: number }) => void) =>

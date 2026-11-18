@@ -5,8 +5,8 @@ import Modal from '../components/Modal'
 import SwatchPicker from '../components/SwatchPicker'
 import SectionHeader from '../components/SectionHeader'
 import { STANDARD_PALETTE } from '../constants/palettes'
-import { SECTION_ACCENTS } from '../constants/sections'
 import { useStore } from '../store/store'
+import { useModules } from '../modules/useModules'
 import {
   Sparkles, Plus, Trash2, MoreHorizontal, FileText, Check,
   FolderPlus, ChevronDown, ChevronUp, Pencil, ArrowUpCircle, ArrowDownCircle, GripVertical, Lock, ArrowUp, ArrowDown,
@@ -581,6 +581,7 @@ function PageEditor({ page, onDeleted, onTitleChange }: {
   onTitleChange: (id: number, title: string) => void
 }) {
   const { navigateToArticleByTitle, patchSessionInMemory } = useStore()
+  const { isOn } = useModules()
   const [title, setTitle] = useState(page.title)
   const [content, setContent] = useState(page.content)
   const [dirty, setDirty] = useState(false)
@@ -677,7 +678,7 @@ function PageEditor({ page, onDeleted, onTitleChange }: {
           key={page.id}
           content={content}
           onChange={v => { setContent(v); setDirty(true) }}
-          placeholder="Start a DM note… Use [[ to link wiki articles, @@ for spells, \\ for sessions, %% for sounds."
+          placeholder={`Start a DM note… Use [[ to link wiki articles, ${isOn('rules') ? '@@ for spells, ' : ''}\\\\ for sessions${isOn('soundboard') ? ', %% for sounds' : ''}.`}
           onWikiLinkClick={navigateToArticleByTitle}
           expandable
           dropCapId={`dmnote:${page.id}`}
@@ -991,7 +992,6 @@ export default function DMNotesPage() {
         <SectionHeader
           icon={Sparkles}
           title="DM Notes"
-          accent={SECTION_ACCENTS['dm-notes']}
           onBack={() => { setView('campaign'); setCampaignSubView('hub') }}
         />
       </div>

@@ -19,6 +19,7 @@ import { useStore } from '../../store/store'
 import { useMapCollection } from '../../hooks/useMapCollection'
 import { buildPartyTrail, lastVisit, stopLabel } from '../../utils/partyTrail'
 import { getCampaignCalendar, formatCalendarDay } from '../../utils/timelineGeometry'
+import { useModules } from '../../modules/useModules'
 import type { Campaign, POI } from '../../types'
 
 const tint = (pct: number) => `color-mix(in srgb, var(--success) ${pct}%, transparent)`
@@ -42,6 +43,8 @@ function Detail({ icon, text, hint, strong = false }: {
 export default function SidebarPartyCard({ campaign }: { campaign: Campaign }) {
   const { sessions, setView, setCampaignSubView, navigateToSessionById } = useStore()
   const requestWorldMapFocus = useStore(s => s.requestWorldMapFocus)
+  // In-world dates belong to the Timeline module, as they do on sessions.
+  const timelineOn = useModules().isOn('timeline')
 
   const [pois, setPois] = useState<POI[]>([])
   useMapCollection({
@@ -56,9 +59,9 @@ export default function SidebarPartyCard({ campaign }: { campaign: Campaign }) {
   const here = trail[trail.length - 1]
   const previous = trail.length > 1 ? trail[trail.length - 2] : null
   const cal = getCampaignCalendar(campaign)
-  const date = here.endDay != null ? formatCalendarDay(here.endDay, cal) : null
+  const date = timelineOn && here.endDay != null ? formatCalendarDay(here.endDay, cal) : null
   // Only meaningful when both ends carry an in-world day.
-  const elapsed = here.endDay != null && previous?.endDay != null ? here.endDay - previous.endDay : null
+  const elapsed = timelineOn && here.endDay != null && previous?.endDay != null ? here.endDay - previous.endDay : null
   const since = elapsed != null && elapsed > 0 && previous
     ? `${elapsed} day${elapsed !== 1 ? 's' : ''} since ${previous.label || 'the last stop'}`
     : null

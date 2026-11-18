@@ -19,11 +19,10 @@ import { castDefaults } from '../utils/castDefaults'
 import { STARTER_MONSTERS as MONSTERS_2014 } from '../data/starter_monsters_2014'
 import { STARTER_MONSTERS as MONSTERS_2024 } from '../data/starter_monsters_2024'
 import {
-  applyAppearance, loadAppearance, saveAppearance, resolveSections, DEFAULT_APPEARANCE,
+  applyAppearance, loadAppearance, saveAppearance, DEFAULT_APPEARANCE,
   hasCampaignAppearance, clearCampaignAppearance,
 } from '../constants/themes'
 import type { Appearance } from '../constants/themes'
-import { applySectionAccents } from '../constants/sections'
 import { forEachPane, setActivePaneId, ALL_PANE_IDS, type PaneId } from './paneRegistry'
 import { sameLocation, type Location } from './location'
 import { saveWorkspace, loadWorkspace, clampRatio, savePins, loadPins } from './workspacePersist'
@@ -82,7 +81,7 @@ export interface SharedSlice {
   currentCampaign: Campaign | null
   loadCampaigns: () => Promise<void>
   selectCampaign: (c: Campaign) => void
-  createCampaign: (data: { name: string; description: string; system: string }, seedMonsters?: boolean) => Promise<void>
+  createCampaign: (data: { name: string; description: string; system: string; modules?: string | null }, seedMonsters?: boolean) => Promise<void>
   updateCampaign: (id: number, data: Partial<Campaign>) => Promise<void>
   deleteCampaign: (id: number) => Promise<void>
 
@@ -319,7 +318,6 @@ export const sharedStore = createStore<SharedSlice>()((set, get) => ({
     const ownLook = hasCampaignAppearance(campaign.id)
     const appearance = loadAppearance(campaign.id)
     applyAppearance(appearance)
-    applySectionAccents(resolveSections(appearance))
     set(s => ({
       appearance,
       appearanceScope: ownLook ? 'campaign' : 'global',
@@ -867,7 +865,6 @@ export const sharedStore = createStore<SharedSlice>()((set, get) => ({
     // its own, otherwise on the app-wide one.
     saveAppearance(next, get().appearanceScope === 'campaign' ? get().currentCampaign?.id : null)
     applyAppearance(next)
-    applySectionAccents(resolveSections(next))
     // Trying colours is a back-and-forth, so the ones you passed through stay
     // one click away instead of having to be found in the wheel again.
     let recentAccents = get().recentAccents
@@ -894,7 +891,6 @@ export const sharedStore = createStore<SharedSlice>()((set, get) => ({
     clearCampaignAppearance(campaign.id)
     const global = loadAppearance()
     applyAppearance(global)
-    applySectionAccents(resolveSections(global))
     set(s => ({ appearance: global, appearanceScope: 'global', themeVersion: s.themeVersion + 1 }))
   },
 
@@ -911,7 +907,6 @@ export const sharedStore = createStore<SharedSlice>()((set, get) => ({
     const next = { ...DEFAULT_APPEARANCE, design, parchment, gloss, dropCap, dropCapLines, dropCapNotes }
     saveAppearance(next, get().appearanceScope === 'campaign' ? get().currentCampaign?.id : null)
     applyAppearance(next)
-    applySectionAccents(resolveSections(next))
     localStorage.setItem('bgStyle', 'none')
     set(s => ({ appearance: next, bgStyle: 'none', themeVersion: s.themeVersion + 1 }))
   },

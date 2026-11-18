@@ -42,9 +42,9 @@ export const WEB_TEMPLATES: { id: WebTemplate; label: string; desc: string }[] =
 // var set by applyAppearance), so they follow the theme, light or dark, and
 // any section-colour override, instead of a fixed light lavender.
 export const WEB_TAG_STYLE = {
-  background: 'color-mix(in srgb, var(--section-relations) 16%, transparent)',
-  border: '1px solid color-mix(in srgb, var(--section-relations) 45%, transparent)',
-  color: 'var(--section-relations)',
+  background: 'color-mix(in srgb, var(--gold) 16%, transparent)',
+  border: '1px solid color-mix(in srgb, var(--gold) 45%, transparent)',
+  color: 'var(--gold)',
 } as const
 
 export const TEMPLATE_CONFIG: Record<WebTemplate, TemplateConfig> = {

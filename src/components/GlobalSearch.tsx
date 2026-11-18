@@ -5,7 +5,7 @@ import { useStore } from '../store/store'
 import { Search, BookOpen, Scroll, Sparkles, MapPin } from 'lucide-react'
 import type { GlobalSearchResults } from '../types'
 import { ARTICLE_TYPE_COLORS } from '../constants/articleTypes'
-import { SECTION_ACCENTS } from '../constants/sections'
+import { useModules } from '../modules/useModules'
 
 const EMPTY: GlobalSearchResults = { articles: [], sessions: [], notes: [], pois: [] }
 
@@ -15,13 +15,11 @@ type FlatItem =
   | { kind: 'note';    item: GlobalSearchResults['notes'][number] }
   | { kind: 'poi';     item: GlobalSearchResults['pois'][number] }
 
-// `accent` is a getter: section colours change with the theme and can be
-// overridden, so this list must not freeze them at module load.
-const GROUPS: { kind: FlatItem['kind']; label: string; icon: React.ReactNode; accent: string }[] = [
-  { kind: 'article', label: 'Wiki articles', icon: <BookOpen size={11} />, get accent() { return SECTION_ACCENTS['wiki'] } },
-  { kind: 'session', label: 'Sessions',      icon: <Scroll size={11} />,   accent: 'var(--gold)' },
-  { kind: 'note',    label: 'DM notes',      icon: <Sparkles size={11} />, get accent() { return SECTION_ACCENTS['dm-notes'] } },
-  { kind: 'poi',     label: 'Map pins',      icon: <MapPin size={11} />,   get accent() { return SECTION_ACCENTS['loot-tables'] } },
+const GROUPS: { kind: FlatItem['kind']; label: string; icon: React.ReactNode }[] = [
+  { kind: 'article', label: 'Wiki articles', icon: <BookOpen size={11} /> },
+  { kind: 'session', label: 'Sessions',      icon: <Scroll size={11} /> },
+  { kind: 'note',    label: 'DM notes',      icon: <Sparkles size={11} /> },
+  { kind: 'poi',     label: 'Map pins',      icon: <MapPin size={11} /> },
 ]
 
 export default function GlobalSearch() {
@@ -31,6 +29,9 @@ export default function GlobalSearch() {
   const [activeIdx, setActiveIdx] = useState(0)
   const inputRef = useRef<HTMLInputElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
+  // Groups for modules that are off aren't searched at all.
+  const { isOn } = useModules()
+  const skipKey = [!isOn('dm-notes') && 'notes', !isOn('maps') && 'pois'].filter(Boolean).join(',')
 
   // Ctrl+K / Cmd+K toggles (the usual chord for a search palette); Esc closes.
   useEffect(() => {
@@ -63,13 +64,14 @@ export default function GlobalSearch() {
     const q = query.trim()
     if (q.length < 2) { setResults(EMPTY); return }
     const t = setTimeout(() => {
-      window.api.globalSearch(currentCampaign.id, q).then(r => {
+      const skip = (skipKey ? skipKey.split(',') : []) as ('notes' | 'pois')[]
+      window.api.globalSearch(currentCampaign.id, q, { skip }).then(r => {
         setResults(r)
         setActiveIdx(0)
       })
     }, 160)
     return () => clearTimeout(t)
-  }, [query, open, currentCampaign?.id])
+  }, [query, open, currentCampaign?.id, skipKey])
 
   const flat: FlatItem[] = useMemo(() => [
     ...results.articles.map(item => ({ kind: 'article' as const, item })),
@@ -136,7 +138,7 @@ export default function GlobalSearch() {
             value={query}
             onChange={e => setQuery(e.target.value)}
             onKeyDown={onInputKey}
-            placeholder="Search articles, sessions, notes, map pins…"
+            placeholder={`Search ${['articles', 'sessions', isOn('dm-notes') && 'notes', isOn('maps') && 'map pins'].filter(Boolean).join(', ')}…`}
             style={{ flex: 1, background: 'none', border: 'none', outline: 'none', fontSize: 14, color: 'var(--text-primary)', fontFamily: 'var(--font-ui)' }}
           />
           <span style={{ fontSize: 10, color: 'var(--text-muted)', border: '1px solid var(--border)', borderRadius: 4, padding: '1px 5px', flexShrink: 0 }}>esc</span>
@@ -150,7 +152,7 @@ export default function GlobalSearch() {
               if (entries.length === 0) return null
               return (
                 <div key={group.kind}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '7px 16px 4px', fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', color: group.accent }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '7px 16px 4px', fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--gold)' }}>
                     {group.icon} {group.label}
                   </div>
                   {entries.map(entry => {

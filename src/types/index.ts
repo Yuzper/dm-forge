@@ -17,6 +17,9 @@ export interface Campaign {
   player_site_path?: string | null
   // Git remote that folder pushes to, set once in the Players modal.
   player_site_repo?: string | null
+  // Optional feature modules, JSON { <ModuleId>: boolean }. NULL or a missing
+  // key means on. Read it through src/modules/registry.ts, never directly.
+  modules?: string | null
 }
 
 export interface Session {
@@ -31,6 +34,7 @@ export interface Session {
   created_at: string
   map_count?: number       // image maps only
   scene_count?: number     // mapless text scenes
+  attached_count?: number  // wiki maps attached to the session
   in_world_day?: number | null
   in_world_day_end?: number | null
   is_draft?: number
@@ -599,11 +603,22 @@ export interface DMNotePage {
   updated_at: string
 }
 
+/** Row counts the campaign hub shows per section (campaigns:get-overview). */
+export interface CampaignOverview {
+  articles: number
+  notes: number
+  lootTables: number
+  webs: number
+  boards: number
+  worldMaps: number
+}
+
 export interface CreateCampaignInput {
   name: string
   description: string
   system: string
   cover_image?: string | null
+  modules?: string | null
 }
 
 export interface CreateSessionInput {
@@ -745,6 +760,7 @@ export interface VisibilityGrant {
 export interface ElectronAPI {
   getCampaigns:    ()                              => Promise<Campaign[]>
   getCampaign:     (id: number)                   => Promise<Campaign | null>
+  getCampaignOverview: (id: number)               => Promise<CampaignOverview>
   createCampaign:  (data: CreateCampaignInput)    => Promise<Campaign>
   updateCampaign:  (id: number, data: Partial<CreateCampaignInput>) => Promise<Campaign>
   deleteCampaign:  (id: number)                   => Promise<void>
@@ -806,7 +822,8 @@ export interface ElectronAPI {
   getArticleBacklinks: (title: string, campaignId: number) => Promise<ArticleSummary[]>
   getArticlesHealth:   (campaignId: number) => Promise<WikiHealth>
   getArticleLinkGraph: (campaignId: number) => Promise<LinkGraph>
-  globalSearch:        (campaignId: number, query: string) => Promise<GlobalSearchResults>
+  /** `skip` leaves result groups out for modules that are off ('notes' = DM Notes, 'pois' = Maps). */
+  globalSearch:        (campaignId: number, query: string, opts?: { skip?: ('notes' | 'pois')[] }) => Promise<GlobalSearchResults>
   /** Opens a web link in the user's own browser. False = refused (not http/https/mailto). */
   openExternal:        (url: string) => Promise<boolean>
   findInPage:          (text: string, opts?: { forward?: boolean; findNext?: boolean }) => Promise<void>
@@ -882,6 +899,9 @@ export interface ElectronAPI {
   updateRelationEdge:     (id: number, data: any) => Promise<any>
   deleteRelationEdge:     (id: number) => Promise<void>
   getArticleRelations:    (articleId: number, campaignId: number) => Promise<any[]>
+  getArticleMemberCount:  (articleId: number) => Promise<number>
+  getArticleAffiliations: (articleId: number) => Promise<any[]>
+  getArticleGeography:    (articleId: number) => Promise<{ ancestors: { id: number; title: string }[]; children: { id: number; title: string }[] }>
   /** Webs whose own article_id points at this article (its hierarchy webs). */
   listRelationWebsForArticle: (articleId: number) => Promise<any[]>
   /** Webs this article appears in as a node — what "Show in web" offers. */

@@ -15,11 +15,17 @@ import LootTablesPage from '../pages/LootTablesPage'
 import RelationsPage from '../pages/RelationsPage'
 import TimelinePage from '../pages/TimelinePage'
 import SoundboardPage from '../pages/SoundboardPage'
+import ModuleOffPage from './ModuleOffPage'
+import { moduleForView } from '../modules/registry'
+import { useModules } from '../modules/useModules'
 
 function PaneBody({ paneId }: { paneId: PaneId }) {
   const { view, activeTabId, paneIds, activePaneId, focusPane } = useStore()
+  const { isOn } = useModules()
   const split = paneIds.length > 1
   const focused = activePaneId === paneId
+  const viewModule = moduleForView(view)
+  const moduleOff = viewModule && !isOn(viewModule) ? viewModule : null
 
   return (
     <div
@@ -61,15 +67,19 @@ function PaneBody({ paneId }: { paneId: PaneId }) {
           second tab's contents leak into the first. A Fragment key remounts
           without adding a DOM node, so page layout is untouched. */}
       <Fragment key={activeTabId ?? 'no-tab'}>
-        {view === 'campaigns'   && <CampaignsPage />}
-        {view === 'campaign'    && <CampaignDetailPage />}
-        {view === 'session'     && <SessionPage />}
-        {view === 'wiki'        && <WikiPage />}
-        {view === 'dm-notes'    && <DMNotesPage />}
-        {view === 'loot-tables' && <LootTablesPage />}
-        {view === 'relations'   && <RelationsPage />}
-        {view === 'timeline'    && <TimelinePage />}
-        {view === 'soundboard'  && <SoundboardPage />}
+        {/* A section whose module is off for this campaign shows a placeholder
+            in place of its page; the tab itself stays. */}
+        {moduleOff ? <ModuleOffPage moduleId={moduleOff} /> : <>
+          {view === 'campaigns'   && <CampaignsPage />}
+          {view === 'campaign'    && <CampaignDetailPage />}
+          {view === 'session'     && <SessionPage />}
+          {view === 'wiki'        && <WikiPage />}
+          {view === 'dm-notes'    && <DMNotesPage />}
+          {view === 'loot-tables' && <LootTablesPage />}
+          {view === 'relations'   && <RelationsPage />}
+          {view === 'timeline'    && <TimelinePage />}
+          {view === 'soundboard'  && <SoundboardPage />}
+        </>}
       </Fragment>
     </div>
   )

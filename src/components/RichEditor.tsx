@@ -35,6 +35,7 @@ import {
 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { InfoHint } from './InfoHint'
+import { useModules } from '../modules/useModules'
 import { formatDate } from '../utils/dates'
 import { useDropCapOverride, type DropCapKind } from '../utils/dropCapOverrides'
 import SwatchPicker from './SwatchPicker'
@@ -127,17 +128,20 @@ const CustomImage = Image.extend({
 })
 
 // Explains the typed link macros, which have no toolbar buttons of their own
-// (only articles get the link button). Shown on the toolbar (i) hover.
-const LINK_MACROS_INFO = [
-  'Link as you write — type:',
-  '',
-  '[[   link a wiki article',
-  '@@   link a spell',
-  '\\    link a session',
-  '%%   link a sound (click to play it)',
-  '',
-  'The link button to the left inserts an article link too.',
-].join('\n')
+// (only articles get the link button). Shown on the toolbar (i) hover. Spell and
+// sound links belong to modules, so they're listed only while those are on.
+function linkMacrosInfo(spells: boolean, sounds: boolean): string {
+  return [
+    'Link as you write — type:',
+    '',
+    '[[   link a wiki article',
+    ...(spells ? ['@@   link a spell'] : []),
+    '\\    link a session',
+    ...(sounds ? ['%%   link a sound (click to play it)'] : []),
+    '',
+    'The link button to the left inserts an article link too.',
+  ].join('\n')
+}
 
 // ── Toolbar Components ─────────────────────────────────────────────────────────
 
@@ -717,6 +721,14 @@ interface RichEditorProps {
 
 export default function RichEditor({ content, onChange, placeholder, onWikiLinkClick, readOnly, expandable, excludeTitle, dropCapId, dropCapKind = 'note' }: RichEditorProps) {
   const { navigateToArticleByTitle, navigateToSessionById, requestSoundLink } = useStore()
+  // Spell and sound links belong to Rules & Combat and Soundboard. Their marks
+  // stay registered whatever the modules say (TipTap would load a doc holding an
+  // unknown mark as an empty one); a module that's off just can't insert new
+  // ones, and existing ones go inert. The listeners below are bound once, so
+  // they read the live answer through a ref.
+  const { isOn } = useModules()
+  const moduleOn = useRef(isOn)
+  moduleOn.current = isOn
   // Drop cap: Journal design only. Settings say where (articles, or notes too);
   // this page's own override, if any, wins.
   const appearance = useStore(s => s.appearance)
@@ -903,7 +915,7 @@ export default function RichEditor({ content, onChange, placeholder, onWikiLinkC
       if (soundLink) {
         e.preventDefault(); e.stopPropagation()
         const soundId = parseInt(soundLink.getAttribute('data-sound-link') || '0')
-        if (soundId) requestSoundLink(soundId)
+        if (soundId && moduleOn.current('soundboard')) requestSoundLink(soundId)
         return
       }
 
@@ -1012,6 +1024,7 @@ export default function RichEditor({ content, onChange, placeholder, onWikiLinkC
     const onSessionClose = () => setSessionSearch(null)
 
     const onSpellSearch = (e: Event) => {
+      if (!moduleOn.current('rules')) return
       const { query, from, to, coords } = (e as CustomEvent).detail
       setSpellSearch({ query, from, to, coords })
       setWikiSearch(null)
@@ -1020,6 +1033,7 @@ export default function RichEditor({ content, onChange, placeholder, onWikiLinkC
     const onSpellClose = () => setSpellSearch(null)
 
     const onSoundSearch = (e: Event) => {
+      if (!moduleOn.current('soundboard')) return
       const { query, from, to, coords } = (e as CustomEvent).detail
       setSoundSearch({ query, from, to, coords })
       setWikiSearch(null)
@@ -1049,7 +1063,7 @@ export default function RichEditor({ content, onChange, placeholder, onWikiLinkC
     const onMouseOver = (e: MouseEvent) => {
       // Spell links → spell card.
       const spellTarget = (e.target as HTMLElement).closest('[data-spell-link]') as HTMLElement | null
-      if (spellTarget) {
+      if (spellTarget && moduleOn.current('rules')) {
         const spellName = spellTarget.getAttribute('data-spell-link')
         const spell = spellName ? spells.find(s => s.name === spellName) : null
         if (spell) { cancelSpellClose(); setHoveredSpell({ spell, x: e.clientX, y: e.clientY }) }
@@ -1280,7 +1294,11 @@ export default function RichEditor({ content, onChange, placeholder, onWikiLinkC
             <ToolbarButton onClick={() => editor.chain().focus().toggleUnderline().run()} active={editor.isActive('underline')} title="Underline"><UnderlineIcon size={13} /></ToolbarButton>
             <ToolbarButton onClick={() => editor.chain().focus().toggleStrike().run()} active={editor.isActive('strike')} title="Strikethrough"><Strikethrough size={13} /></ToolbarButton>
             <ToolbarButton onClick={() => editor.chain().focus().toggleHighlight().run()} active={editor.isActive('highlight')} title="Highlight"><Highlighter size={13} /></ToolbarButton>
-            <ToolbarButton onClick={() => editor.chain().focus().toggleDmOnly().run()} active={editor.isActive('dmOnly') || isDmOnlyBlockActive(editor)} title="DM-only — hidden from players on export (covers images too)"><EyeOff size={13} /></ToolbarButton>
+            {/* Only meaningful when there's a player site to hide it from. The mark
+                itself stays registered either way (see the module notes). */}
+            {isOn('players') && (
+              <ToolbarButton onClick={() => editor.chain().focus().toggleDmOnly().run()} active={editor.isActive('dmOnly') || isDmOnlyBlockActive(editor)} title="DM-only — hidden from players on export (covers images too)"><EyeOff size={13} /></ToolbarButton>
+            )}
 
             {/* Text colour */}
             <div style={{ position: 'relative', flexShrink: 0 }}>
@@ -1391,7 +1409,7 @@ export default function RichEditor({ content, onChange, placeholder, onWikiLinkC
             {/* Typed-macro discoverability: the link button only covers articles;
                 spells and sessions are typed-only, so surface all three here. */}
             <span style={{ display: 'inline-flex', alignItems: 'center', marginLeft: 2 }}>
-              <InfoHint text={LINK_MACROS_INFO} size={13} />
+              <InfoHint text={linkMacrosInfo(isOn('rules'), isOn('soundboard'))} size={13} />
             </span>
           </div>
 
