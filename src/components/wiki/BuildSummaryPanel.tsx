@@ -24,7 +24,15 @@ export function statBlockFromSheet(sheet: Sheet): Partial<StatBlock> {
   const names = (pick: (l: Sheet['spells'][number]) => { name: string }[]) =>
     [...new Set(sheet.spells.flatMap(l => pick(l).map(s => s.name)))]
   const cap = (a: string) => a[0].toUpperCase() + a.slice(1)
+  // One class: a dice formula whose average is the build's max HP (rolled HP
+  // goes into the bonus), so the sheet doesn't show "50 (5d10+24)". Several
+  // classes can't be written as one formula, so the old one is left alone.
+  const single = /^(\d+)d(\d+)$/.exec(sheet.hitDice)
+  const hpDice = single
+    ? (() => { const count = Number(single[1]), die = Number(single[2]); return { count, die, bonus: sheet.hpMax - Math.floor(count * (die + 1) / 2) } })()
+    : undefined
   return {
+    ...(hpDice ? { hpDice } : {}),
     level: sheet.level,
     classLevels: sheet.classLevels.map(c => ({ cls: c.name, level: c.level })),
     classes: sheet.classLevels.map(c => `${c.name}${c.subclass ? ` (${c.subclass.name})` : ''} ${c.level}`).join(' / '),
