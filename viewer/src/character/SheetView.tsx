@@ -1,7 +1,7 @@
 // The character as the rules engine resolves it: what to write on the paper
 // sheet, and the action cheat sheet (printable, to sit next to the sheet).
 import { useState } from 'react'
-import type { Sheet, CheatEntry, SpellRef } from '../../../shared/rules/engine'
+import type { Sheet, CheatEntry, SpellRef, SheetChange, PreviewLevel } from '../../../shared/rules/engine'
 import { ABILITY_NAMES, type Ability } from '../../../shared/rules/types'
 
 const sign = (n: number) => (n >= 0 ? `+${n}` : String(n))
@@ -134,5 +134,67 @@ export function SheetView({ sheet }: { sheet: Sheet }) {
         })}
       </section>
     </div>
+  )
+}
+
+// After a level-up: exactly what changed, to copy onto the paper sheet.
+export function WriteOnSheet({ changes, onDone }: { changes: SheetChange[]; onDone: () => void }) {
+  const groups: { key: SheetChange['group']; title: string }[] = [
+    { key: 'level', title: 'Level' }, { key: 'numbers', title: 'Numbers' },
+    { key: 'features', title: 'Features' }, { key: 'spells', title: 'Spells' }, { key: 'skills', title: 'Proficiencies' },
+  ]
+  return (
+    <section className="write-sheet">
+      <div className="sh-head">Write this on your sheet</div>
+      {groups.map(g => {
+        const lines = changes.filter(c => c.group === g.key)
+        if (!lines.length) return null
+        return (
+          <div key={g.key} className="ws-group">
+            <div className="ws-title">{g.title}</div>
+            <ul>{lines.map((c, i) => <li key={i}>{c.text}</li>)}</ul>
+          </div>
+        )
+      })}
+      {changes.length === 0 && <div className="bf-info">Nothing to change on your sheet.</div>}
+      <button className="notes-edit" onClick={onDone}>Done</button>
+    </section>
+  )
+}
+
+// Level by level: what each level gave, and what the next few bring.
+export function Timeline({ sheet, preview }: { sheet: Sheet; preview: PreviewLevel[] }) {
+  return (
+    <section className="sh-block">
+      <div className="sh-head">Level by level</div>
+      {sheet.timeline.map(t => {
+        const picked = t.choices.filter(c => c.selected.length).map(c => {
+          const names = c.selected.map(id => c.options.find(o => o.id === id)?.name ?? id.replace(/^feat:[^:]+:/, ''))
+          return `${c.title}: ${names.join(', ')}`
+        })
+        const got = t.gained.map(f => f.name)
+        return (
+          <div key={t.level} className="tl-row">
+            <span className="tl-n">{t.level}</span>
+            <span className="tl-body">
+              <b>{t.className} {t.classLevel}</b> <span className="bf-count">+{t.hpGained} HP</span>
+              {got.length > 0 && <span> · {got.join(' · ')}</span>}
+              {picked.length > 0 && <span className="tl-picked"> · {picked.join(' · ')}</span>}
+            </span>
+          </div>
+        )
+      })}
+      {preview.length > 0 && <>
+        <div className="sh-head" style={{ marginTop: 14 }}>Coming up</div>
+        {preview.map(p => (
+          <div key={`${p.classId}-${p.classLevel}`} className="tl-row tl-future">
+            <span className="tl-n">·</span>
+            <span className="tl-body"><b>{p.className} {p.classLevel}</b>{' '}
+              {p.features.length ? p.features.map(f => (f.choice ? `${f.name} (${f.choice.toLowerCase()})` : f.name)).join(' · ') : <span className="bf-count">hit points only</span>}
+            </span>
+          </div>
+        ))}
+      </>}
+    </section>
   )
 }

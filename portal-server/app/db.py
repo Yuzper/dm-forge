@@ -84,6 +84,17 @@ CREATE TABLE IF NOT EXISTS builds (
   version    INTEGER NOT NULL,
   updated_at TEXT    NOT NULL
 );
+-- The DM's comments on a build ("check your fighting style"). The DM only
+-- comments; the player changes the build (docs/player-portal-plan.md §8).
+CREATE TABLE IF NOT EXISTS build_comments (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  account_id    INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+  build_version INTEGER NOT NULL,
+  text          TEXT    NOT NULL,
+  created_at    TEXT    NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_build_comments_account ON build_comments(account_id);
+
 CREATE TABLE IF NOT EXISTS build_history (
   account_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
   version    INTEGER NOT NULL,

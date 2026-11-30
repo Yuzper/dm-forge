@@ -415,6 +415,15 @@ export function initDatabase() {
       pulled_at  TEXT    NOT NULL DEFAULT (datetime('now'))
     );
   `)
+  // Stage 4: the DM's comments on a build (a copy of what's on the server) and
+  // the build as it was when the DM last marked it reviewed, so DM Forge can
+  // show "changes since you last looked".
+  {
+    const cols = db.pragma('table_info(player_builds)') as { name: string }[]
+    if (!cols.some(c => c.name === 'comments')) db.exec(`ALTER TABLE player_builds ADD COLUMN comments TEXT NOT NULL DEFAULT '[]'`)
+    if (!cols.some(c => c.name === 'reviewed_build')) db.exec(`ALTER TABLE player_builds ADD COLUMN reviewed_build TEXT`)
+    if (!cols.some(c => c.name === 'reviewed_version')) db.exec(`ALTER TABLE player_builds ADD COLUMN reviewed_version INTEGER`)
+  }
 
   // ── Migrations for existing databases ────────────────────────────────────────
   const articleCols = db.pragma('table_info(articles)') as { name: string }[]

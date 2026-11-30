@@ -282,6 +282,11 @@ contextBridge.exposeInMainWorld('api', {
   removeInventoryItem: (id: number) => ipcRenderer.invoke('inventory:remove', id),
   getPlayerNotesForArticle: (articleId: number) => ipcRenderer.invoke('players:notes-for-article', articleId),
   getPlayerBuildForArticle: (articleId: number) => ipcRenderer.invoke('players:build-for-article', articleId),
+  markBuildReviewed:   (playerId: number) => ipcRenderer.invoke('players:mark-build-reviewed', playerId),
+  addBuildComment:     (campaignId: number, playerId: number, text: string) =>
+                         ipcRenderer.invoke('portal:add-comment', campaignId, playerId, text),
+  deleteBuildComment:  (campaignId: number, playerId: number, commentId: number) =>
+                         ipcRenderer.invoke('portal:delete-comment', campaignId, playerId, commentId),
 
   // Rules: the DM's private rule packs (userData/rule-packs) and the party level
   getRulePacks:        (campaignId?: number) => ipcRenderer.invoke('rules:get-packs', campaignId),

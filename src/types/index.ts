@@ -964,6 +964,9 @@ export interface ElectronAPI {
   removeInventoryItem:   (id: number) => Promise<void>
   getPlayerNotesForArticle: (articleId: number) => Promise<PlayerNotesRow | null>
   getPlayerBuildForArticle: (articleId: number) => Promise<PlayerBuildRow | null>
+  markBuildReviewed:     (playerId: number) => Promise<void>
+  addBuildComment:       (campaignId: number, playerId: number, text: string) => Promise<{ success: boolean; comments?: BuildComment[]; error?: string }>
+  deleteBuildComment:    (campaignId: number, playerId: number, commentId: number) => Promise<{ success: boolean; comments?: BuildComment[]; error?: string }>
 
   // Rules: the DM's private rule packs (userData/rule-packs) and the party level
   getRulePacks:          (campaignId?: number) => Promise<RulePacksInfo>
@@ -1145,7 +1148,13 @@ export interface PlayerBuildRow {
   version: number
   updated_at: string | null
   pulled_at: string
+  comments: string                 // JSON BuildComment[]
+  reviewed_build: string | null    // the build when the DM last marked it reviewed
+  reviewed_version: number | null
 }
+
+// A DM comment on a player's build, as stored on the portal server.
+export interface BuildComment { id: number; build_version: number; text: string; created_at: string }
 
 export interface RulePacksInfo {
   dir: string

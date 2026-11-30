@@ -112,9 +112,16 @@ export function registerRulesIPC() {
   // The build of whichever player has this article as their character.
   ipcMain.handle('players:build-for-article', (_e, articleId: number) => {
     return db.prepare(`
-      SELECT p.id AS player_id, p.campaign_id, p.display_name, p.username, b.build, b.version, b.updated_at, b.pulled_at
+      SELECT p.id AS player_id, p.campaign_id, p.display_name, p.username, b.build, b.version, b.updated_at,
+             b.pulled_at, b.comments, b.reviewed_build, b.reviewed_version
       FROM players p JOIN player_builds b ON b.player_id = p.id
       WHERE p.pc_article_id = ?
     `).get(articleId) ?? null
+  })
+
+  // "I've looked at this": remembers the build as it is now, so the next
+  // changes show up as changes since this review.
+  ipcMain.handle('players:mark-build-reviewed', (_e, playerId: number) => {
+    db.prepare('UPDATE player_builds SET reviewed_build = build, reviewed_version = version WHERE player_id = ?').run(playerId)
   })
 }

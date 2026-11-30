@@ -354,7 +354,8 @@ username_key, display_name, pw_hash, password_set_by, password_changed_at, disab
 last_login_at)`, `sessions` (only a hash of the cookie value), `bundles (account_id,
 json, format, published_at)`, `images (name, sha256, size)`, `bundle_images
 (account_id, name)`, `notes (account_id, json, version, updated_at)` (Stage 2).
-`builds` + `build_history` (every saved version; Stage 3).
+`builds` + `build_history` (every saved version; Stage 3), `build_comments` (the DM's
+comments on a build; Stage 4).
 
 Identity link: `players.id` from DM Forge. One portal serves one campaign: the first
 roster sync claims it by `campaigns.uuid`, and a push from another campaign is refused.
@@ -364,7 +365,8 @@ roster sync claims it by `campaigns.uuid`, and a push from another campaign is r
 that player's bundle), `GET /site.json` (`mode: 'portal'`), `GET /manifest.webmanifest`,
 and the web app DM Forge uploaded. Stage 2: `GET /api/me/notes`, `PUT /api/me/notes`
 (with the version the edit started from; 409 plus the current notes when another device
-saved first). Stage 3: `GET /api/me/build`, `PUT /api/me/build` (same version check).
+saved first). Stage 3: `GET /api/me/build`, `PUT /api/me/build` (same version check;
+from Stage 4 both also return the DM's comments).
 
 **DM API:** `GET /dm/status`, `PUT /dm/players` (roster sync: usernames, display
 names, removals; a password only for accounts it creates),
@@ -372,7 +374,8 @@ names, removals; a password only for accounts it creates),
 skip unchanged images), `PUT /dm/images/{name}?sha256=`, `PUT /dm/site` (the viewer
 build, swapped in whole), `PUT /dm/bundles` (all players at once; drops anyone left
 out and prunes images no bundle uses). Stage 2: `GET /dm/notes`. *(later)*
-Stage 3: `GET /dm/builds`. Packs and the party level need no endpoints: they travel
+Stage 3: `GET /dm/builds` (with comments from Stage 4). Stage 4:
+`POST /dm/builds/{player_id}/comments`, `DELETE /dm/builds/{player_id}/comments/{id}`. Packs and the party level need no endpoints: they travel
 inside each player's bundle (`bundle.rules = {ruleset, partyLevel, packs}`), so they are
 behind the login and cached offline with everything else. *(later)* `GET /dm/build-log?since=`.
 
@@ -551,6 +554,31 @@ their non-SRD subclasses, Owlin, feats and backgrounds, because the builder is e
 ### Stage 4: Guided builder
 
 Goal: level-ups happen in the portal between sessions.
+
+**Status (2026-11-30): built and tested locally, not deployed.** Engine probe 63/63
+(adds the per-level timeline, previews of the next levels, and the before/after diff);
+server builds probe 20/20 (adds comments: token, needs a build, per player, delete);
+end to end 16/16 (a DM comment reaches the player at once and survives a sync; "Update
+PC sheet from build" values); browser: Level up to 5 from a level-4 build, Extra Attack
+under "You get", Finish blocked until the new spell is picked, "Write this on your sheet"
+listing level, HP, proficiency, spell DC, slots, the new feature and spell, the button
+gone at the party level, DM comments and the timeline on the Character page.
+
+As built:
+- Portal: a **Level up to N** button when the party level is above the build and the
+  build is complete; a one-level guided page (class, HP roll, You get, You choose, new
+  spells, Coming up); after saving, **Write this on your sheet** (engine `diffSheets`).
+  The Character page also shows **Level by level** with a look at the next three levels,
+  and **From your DM** comments.
+- DM Forge, on the PC page: **Changes since you last reviewed** (the build is diffed
+  against the copy kept when you press Mark reviewed; local `player_builds.reviewed_build`),
+  **Comments** (sent straight to the server), and **Update PC sheet from build** (fills the
+  stat block through the article editor's own save, so it behaves like a hand edit; AC and
+  anything the build doesn't know stay).
+- The "change log" is the server's `build_history`; DM Forge doesn't show versions in
+  between, only the difference since your last review.
+
+Not verified: the DM Forge parts inside Electron (type-checked and built only).
 
 1. Level timeline: each level split into "you get" (automatic) and "you choose".
 2. Choice pickers for subclass, ASI or feat, fighting style, spells, expertise,

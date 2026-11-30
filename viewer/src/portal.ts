@@ -113,6 +113,7 @@ export interface SavedBuild {
   build: any | null     // shared/rules Build, or null before the first save
   version: number
   updated_at: string | null
+  comments?: { id: number; build_version: number; text: string; created_at: string }[]   // from the DM
 }
 
 export class BuildConflict extends Error {

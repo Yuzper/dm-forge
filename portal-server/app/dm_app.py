@@ -229,16 +229,57 @@ def all_notes(conn: sqlite3.Connection = Depends(db.get_db)):
 
 # ── Player builds (read-only for the DM: comment only, docs/player-portal-plan.md §8) ──
 
+def _comments_for(conn: sqlite3.Connection, account_id: int) -> list[dict]:
+    return [dict(r) for r in conn.execute(
+        "SELECT id, build_version, text, created_at FROM build_comments WHERE account_id = ? ORDER BY id",
+        (account_id,))]
+
+
 @app.get("/dm/builds", dependencies=[Depends(require_dm)])
 def all_builds(conn: sqlite3.Connection = Depends(db.get_db)):
     rows = conn.execute(
-        "SELECT a.player_id, b.json, b.version, b.updated_at FROM builds b "
+        "SELECT a.id AS account_id, a.player_id, b.json, b.version, b.updated_at FROM builds b "
         "JOIN accounts a ON a.id = b.account_id WHERE a.disabled = 0"
     ).fetchall()
     return {"builds": [
-        {"player_id": r["player_id"], "build": json.loads(r["json"]), "version": r["version"], "updated_at": r["updated_at"]}
+        {"player_id": r["player_id"], "build": json.loads(r["json"]), "version": r["version"],
+         "updated_at": r["updated_at"], "comments": _comments_for(conn, r["account_id"])}
         for r in rows
     ]}
+
+
+class CommentBody(BaseModel):
+    text: str
+
+
+def _build_account(conn: sqlite3.Connection, player_id: int):
+    return conn.execute(
+        "SELECT a.id, b.version FROM accounts a JOIN builds b ON b.account_id = a.id "
+        "WHERE a.player_id = ? AND a.disabled = 0", (player_id,)).fetchone()
+
+
+@app.post("/dm/builds/{player_id}/comments", dependencies=[Depends(require_dm)])
+def add_comment(player_id: int, body: CommentBody, conn: sqlite3.Connection = Depends(db.get_db)):
+    text = body.text.strip()
+    if not text or len(text) > 2000:
+        return _err("A comment needs 1–2000 characters.", 400)
+    with db.tx(conn):
+        acc = _build_account(conn, player_id)
+        if acc is None:
+            return _err("That player hasn't saved a build yet.", 404)
+        conn.execute("INSERT INTO build_comments (account_id, build_version, text, created_at) VALUES (?, ?, ?, ?)",
+                     (acc["id"], acc["version"], text, db.now()))
+    return {"comments": _comments_for(conn, acc["id"])}
+
+
+@app.delete("/dm/builds/{player_id}/comments/{comment_id}", dependencies=[Depends(require_dm)])
+def delete_comment(player_id: int, comment_id: int, conn: sqlite3.Connection = Depends(db.get_db)):
+    with db.tx(conn):
+        acc = _build_account(conn, player_id)
+        if acc is None:
+            return _err("That player hasn't saved a build yet.", 404)
+        conn.execute("DELETE FROM build_comments WHERE id = ? AND account_id = ?", (comment_id, acc["id"]))
+    return {"comments": _comments_for(conn, acc["id"])}
 
 
 # ── Images ────────────────────────────────────────────────────────────────────

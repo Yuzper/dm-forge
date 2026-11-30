@@ -1007,7 +1007,12 @@ export function ArticleEditor({ article, onBack, backLabel = 'Back to Wiki' }: {
             )}
 
             {/* What the player wrote about their character in the portal */}
-            {articleType === 'playerCharacter' && <BuildSummaryPanel articleId={article.id} />}
+            {articleType === 'playerCharacter' && (
+              <BuildSummaryPanel articleId={article.id}
+                // Goes through the editor's own stat block state, so it saves (and
+                // can be undone by editing) like any change typed by hand.
+                onApplyToSheet={patch => { setStatblock(sb => ({ ...sb, ...patch })); setDirty(true) }} />
+            )}
             {articleType === 'playerCharacter' && <PlayerNotesPanel articleId={article.id} />}
 
             {/* Item stat block — magic-item "Wondrous item, uncommon" block */}

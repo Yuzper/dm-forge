@@ -169,10 +169,10 @@ async function pullNotes(campaignId: number, entry: PortalEntry) {
     (db.prepare('SELECT player_id, version FROM player_builds').all() as { player_id: number; version: number }[])
       .map(r => [r.player_id, r.version]))
   const upsertBuild = db.prepare(`
-    INSERT INTO player_builds (player_id, build, version, updated_at, pulled_at)
-    VALUES (@player_id, @build, @version, @updated_at, datetime('now'))
+    INSERT INTO player_builds (player_id, build, version, updated_at, comments, pulled_at)
+    VALUES (@player_id, @build, @version, @updated_at, @comments, datetime('now'))
     ON CONFLICT(player_id) DO UPDATE SET build = excluded.build, version = excluded.version,
-      updated_at = excluded.updated_at, pulled_at = excluded.pulled_at
+      updated_at = excluded.updated_at, comments = excluded.comments, pulled_at = excluded.pulled_at
   `)
   let buildCount = 0, buildsChanged = 0
   db.transaction((rows: any[]) => {
@@ -180,7 +180,10 @@ async function pullNotes(campaignId: number, entry: PortalEntry) {
       if (!ours.has(b.player_id) || !b.build) continue
       buildCount++
       if (existingBuilds.get(b.player_id) !== b.version) buildsChanged++
-      upsertBuild.run({ player_id: b.player_id, build: JSON.stringify(b.build), version: b.version, updated_at: b.updated_at })
+      upsertBuild.run({
+        player_id: b.player_id, build: JSON.stringify(b.build), version: b.version, updated_at: b.updated_at,
+        comments: JSON.stringify(b.comments ?? []),
+      })
     }
   })(builds.builds ?? [])
 
@@ -244,6 +247,34 @@ export function registerPortalIPC() {
       if (!player.password) throw new PortalError('Type a password for this player first.')
       const status = await call(entry, 'POST', `dm/players/${playerId}/password`, { password: player.password })
       return { success: true, status }
+    } catch (err: any) {
+      return fail(err)
+    }
+  })
+
+  // Comments on a player's build: the DM only comments, the player edits.
+  // Sent straight to the server (players see them at once), with the local
+  // copy updated from the server's answer.
+  const saveComments = (playerId: number, comments: unknown) =>
+    db.prepare('UPDATE player_builds SET comments = ? WHERE player_id = ?').run(JSON.stringify(comments ?? []), playerId)
+
+  ipcMain.handle('portal:add-comment', async (_e, campaignId: number, playerId: number, text: string) => {
+    try {
+      const { entry } = entryFor(campaignId)
+      const res = await call(entry, 'POST', `dm/builds/${playerId}/comments`, { text })
+      saveComments(playerId, res.comments)
+      return { success: true, comments: res.comments }
+    } catch (err: any) {
+      return fail(err)
+    }
+  })
+
+  ipcMain.handle('portal:delete-comment', async (_e, campaignId: number, playerId: number, commentId: number) => {
+    try {
+      const { entry } = entryFor(campaignId)
+      const res = await call(entry, 'DELETE', `dm/builds/${playerId}/comments/${commentId}`)
+      saveComments(playerId, res.comments)
+      return { success: true, comments: res.comments }
     } catch (err: any) {
       return fail(err)
     }

@@ -230,13 +230,20 @@ def save_notes(body: NotesBody, request: Request, conn: sqlite3.Connection = Dep
 MAX_BUILD_BYTES = 300_000
 
 
+def _comments(conn: sqlite3.Connection, account_id: int) -> list[dict]:
+    return [dict(r) for r in conn.execute(
+        "SELECT id, build_version, text, created_at FROM build_comments WHERE account_id = ? ORDER BY id",
+        (account_id,))]
+
+
 @app.get("/api/me/build")
 def my_build(request: Request, conn: sqlite3.Connection = Depends(db.get_db)):
     row = _current(request, conn)
     b = conn.execute("SELECT json, version, updated_at FROM builds WHERE account_id = ?", (row["id"],)).fetchone()
+    comments = _comments(conn, row["id"])
     if b is None:
-        return {"build": None, "version": 0, "updated_at": None}
-    return {"build": json.loads(b["json"]), "version": b["version"], "updated_at": b["updated_at"]}
+        return {"build": None, "version": 0, "updated_at": None, "comments": comments}
+    return {"build": json.loads(b["json"]), "version": b["version"], "updated_at": b["updated_at"], "comments": comments}
 
 
 class BuildBody(BaseModel):
@@ -270,7 +277,7 @@ def save_build(body: BuildBody, request: Request, conn: sqlite3.Connection = Dep
         )
         conn.execute("INSERT INTO build_history (account_id, version, json, saved_at) VALUES (?, ?, ?, ?)",
                      (row["id"], current + 1, text, t))
-    return {"build": body.build, "version": current + 1, "updated_at": t}
+    return {"build": body.build, "version": current + 1, "updated_at": t, "comments": _comments(conn, row["id"])}
 
 
 @app.get("/images/{name}")

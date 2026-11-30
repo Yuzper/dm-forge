@@ -10,7 +10,7 @@ const ordinal = (n: number) => (n === 1 ? '1st' : n === 2 ? '2nd' : n === 3 ? '3
 
 // ── One choice ───────────────────────────────────────────────────────────────
 
-function ChoicePicker({ choice, onChange }: { choice: PendingChoice; onChange: (sel: string[]) => void }) {
+export function ChoicePicker({ choice, onChange }: { choice: PendingChoice; onChange: (sel: string[]) => void }) {
   const [filter, setFilter] = useState('')
   const [showInfo, setShowInfo] = useState<string | null>(null)
 
@@ -94,7 +94,7 @@ function ChoicePicker({ choice, onChange }: { choice: PendingChoice; onChange: (
 
 // ── Spells for one class ─────────────────────────────────────────────────────
 
-function SpellPicker({ title, options, selected, max, onChange }: {
+export function SpellPicker({ title, options, selected, max, onChange }: {
   title: string; options: SpellRef[]; selected: string[]; max: number | null; onChange: (ids: string[]) => void
 }) {
   const [filter, setFilter] = useState('')

@@ -216,6 +216,18 @@ export interface Sheet {
   choices: PendingChoice[]
   problems: string[]
   complete: boolean
+  // Level by level: what each level gave and asked for (the builder's timeline).
+  timeline: TimelineLevel[]
+}
+
+export interface TimelineLevel {
+  level: number
+  classId: string
+  className: string
+  classLevel: number
+  hpGained: number
+  gained: ResolvedFeature[]
+  choices: PendingChoice[]
 }
 
 const mod = (score: number) => Math.floor((score - 10) / 2)
@@ -426,10 +438,12 @@ export function resolve(build: Build, rules: Rules, opts: ResolveOptions = {}): 
     return all && any
   }
 
+  const timelineRaw: { level: number; cls: ClassDef; classLevel: number; hpRaw: number; f0: number; f1: number; c0: number; c1: number }[] = []
   levels.forEach((lv, i) => {
     const charLevel = i + 1
     const cls = rules.classes.get(lv.class)
     if (!cls) { problems.push(`Level ${charLevel}: unknown class "${lv.class}".`); return }
+    const f0 = features.length, c0 = choices.length, hp0 = hpRolls
     const n = (classLevel.get(cls.id) ?? 0) + 1
     if (i > 0 && n === 1) {
       // Multiclassing: the new class's prerequisites and every current class's.
@@ -515,6 +529,7 @@ export function resolve(build: Build, rules: Rules, opts: ResolveOptions = {}): 
         if (f.choice) handleChoice(f, f.choice, 'level', fid, stored, `${sub.name} ${n}`, ctx)
       }
     }
+    timelineRaw.push({ level: charLevel, cls, classLevel: n, hpRaw: hpRolls - hp0, f0, f1: features.length, c0, c1: choices.length })
   })
 
   // ── Totals ──
@@ -730,6 +745,17 @@ export function resolve(build: Build, rules: Rules, opts: ResolveOptions = {}): 
       : c.selected.length >= c.pick)
 
   void firstClass
+  const timeline: TimelineLevel[] = timelineRaw.map(t => ({
+    level: t.level,
+    classId: t.cls.id,
+    className: t.cls.name,
+    classLevel: t.classLevel,
+    hpGained: t.hpRaw + conMod + hpPerLevel,
+    // Everything gained at that level, including what later levels replaced
+    // (the timeline is history; the sheet shows only what's current).
+    gained: features.slice(t.f0, t.f1),
+    choices: choices.slice(t.c0, t.c1),
+  }))
   return {
     level: total,
     classLevels: [...classLevel].map(([id, level]) => {
@@ -755,7 +781,114 @@ export function resolve(build: Build, rules: Rules, opts: ResolveOptions = {}): 
     choices,
     problems,
     complete,
+    timeline,
   }
+}
+
+// ── Looking ahead ────────────────────────────────────────────────────────────
+
+export interface PreviewLevel {
+  classId: string
+  className: string
+  classLevel: number
+  features: { name: string; desc: string; choice?: string }[]
+}
+
+// The next few levels of each class the character has (read-only preview).
+// Subclass features show once the subclass is chosen; before that the level
+// that picks it says so.
+export function previewLevels(sheet: Sheet, rules: Rules, count = 4): PreviewLevel[] {
+  const out: PreviewLevel[] = []
+  for (const cl of sheet.classLevels) {
+    const cls = rules.classes.get(cl.id)
+    if (!cls) continue
+    const sub = cl.subclass ? rules.subclasses.get(cl.subclass.id) : undefined
+    for (let n = cl.level + 1; n <= Math.min(20, cl.level + count); n++) {
+      const list: PreviewLevel['features'] = []
+      for (const fid of cls.levels[String(n)] ?? []) {
+        const f = cls.features[fid]
+        if (!f || f.hidden) continue
+        const isSubclass = fid === rules.ruleset.subclassChoiceFeatures[cls.id]
+        list.push({
+          name: f.name, desc: f.desc,
+          choice: isSubclass ? `Choose your ${cls.subclassTitle.toLowerCase()}` : f.choice?.kind === 'asi' ? 'Ability scores or a feat' : f.choice ? 'You choose' : undefined,
+        })
+      }
+      for (const fid of sub?.levels[String(n)] ?? []) {
+        const f = sub!.features[fid]
+        if (f && !f.hidden) list.push({ name: f.name, desc: f.desc, choice: f.choice ? 'You choose' : undefined })
+      }
+      const sc = cls.spellcasting
+      if (sc) {
+        const before = sc.slots?.[n - 2] ?? [], after = sc.slots?.[n - 1] ?? []
+        const newLevel = after.findIndex((c, i) => c > 0 && !(before[i] > 0))
+        if (newLevel >= 0) list.push({ name: `${ordinalWord(newLevel + 1)}-level spells`, desc: 'You can now learn and cast spells of this level.' })
+        if (sc.pact && sc.pact[n - 1]?.level > (sc.pact[n - 2]?.level ?? 0)) list.push({ name: `${ordinalWord(sc.pact[n - 1].level)}-level pact slots`, desc: 'Your pact slots are now this level.' })
+      }
+      out.push({ classId: cls.id, className: cls.name, classLevel: n, features: list })
+    }
+  }
+  return out
+}
+
+const ordinalWord = (n: number) => (n === 1 ? '1st' : n === 2 ? '2nd' : n === 3 ? '3rd' : `${n}th`)
+
+// ── What changed ─────────────────────────────────────────────────────────────
+
+export interface SheetChange { group: 'level' | 'numbers' | 'features' | 'spells' | 'skills'; text: string }
+
+// Before and after, as lines a player can copy onto the paper sheet (after a
+// level-up) or the DM can skim (changes since their last review).
+export function diffSheets(before: Sheet | null, after: Sheet): SheetChange[] {
+  const out: SheetChange[] = []
+  const b = before
+  const classText = (s: Sheet) => s.classLevels.map(c => `${c.name} ${c.level}${c.subclass ? ` (${c.subclass.name})` : ''}`).join(' / ')
+  if (!b || b.level !== after.level || classText(b) !== classText(after)) {
+    out.push({ group: 'level', text: b ? `Level ${b.level} → ${after.level}: ${classText(after)}` : `Level ${after.level}: ${classText(after)}` })
+  }
+  const num = (label: string, x: number | undefined, y: number, fmt = (n: number) => String(n)) => {
+    if (x === undefined || x !== y) out.push({ group: 'numbers', text: x === undefined ? `${label}: ${fmt(y)}` : `${label}: ${fmt(x)} → ${fmt(y)}` })
+  }
+  const sign = (n: number) => (n >= 0 ? `+${n}` : String(n))
+  num('Max HP', b?.hpMax, after.hpMax)
+  if (!b || b.hitDice !== after.hitDice) out.push({ group: 'numbers', text: `Hit dice: ${after.hitDice}` })
+  num('Proficiency bonus', b?.profBonus, after.profBonus, sign)
+  for (const a of ABILITIES) {
+    const x = b?.abilities[a].score, y = after.abilities[a].score
+    if (x !== y) out.push({ group: 'numbers', text: `${ABILITY_NAMES[a]}: ${x ?? '—'} → ${y} (${sign(after.abilities[a].mod)})` })
+  }
+  for (const sc of after.spellcasting) {
+    const old = b?.spellcasting.find(x => x.classId === sc.classId)
+    if (!old || old.saveDc !== sc.saveDc || old.attackBonus !== sc.attackBonus) {
+      out.push({ group: 'numbers', text: `${sc.className} spell save DC ${sc.saveDc}, spell attack ${sign(sc.attackBonus)}` })
+    }
+  }
+  const slots = (s: Sheet | null) => s ? s.slots.map((n, i) => (n ? `${ordinalWord(i + 1)} ${n}` : '')).filter(Boolean).join(', ') : ''
+  if (slots(b) !== slots(after) && slots(after)) out.push({ group: 'numbers', text: `Spell slots: ${slots(after)}` })
+  const pact = (s: Sheet | null) => (s?.pact ? `${s.pact.count} × ${ordinalWord(s.pact.level)}` : '')
+  if (pact(b) !== pact(after) && pact(after)) out.push({ group: 'numbers', text: `Pact slots: ${pact(after)}` })
+
+  const fkey = (f: ResolvedFeature) => `${f.name}|${(f.chosen ?? []).join(',')}`
+  const oldF = new Set((b?.features ?? []).map(fkey))
+  const newF = new Set(after.features.map(fkey))
+  for (const f of after.features) if (!oldF.has(fkey(f))) out.push({ group: 'features', text: `New: ${f.name}${f.chosen?.length ? ` (${f.chosen.join(', ')})` : ''} — ${f.source}` })
+  for (const f of b?.features ?? []) if (!newF.has(fkey(f))) out.push({ group: 'features', text: `Gone: ${f.name}${f.chosen?.length ? ` (${f.chosen.join(', ')})` : ''}` })
+
+  const spellSet = (s: Sheet | null) => new Map((s?.spells ?? []).flatMap(l => [...l.cantrips, ...l.spells, ...l.always]).map(x => [x.id, x]))
+  const oldS = spellSet(b), newS = spellSet(after)
+  for (const [id, s] of newS) if (!oldS.has(id)) out.push({ group: 'spells', text: `New spell: ${s.name}${s.level ? ` (${ordinalWord(s.level)})` : ' (cantrip)'}` })
+  for (const [id, s] of oldS) if (!newS.has(id)) out.push({ group: 'spells', text: `Dropped spell: ${s.name}` })
+
+  for (const s of after.skills) {
+    const was = b?.skills.find(x => x.id === s.id)
+    if (was && was.proficiency !== s.proficiency && (s.proficiency === 'proficient' || s.proficiency === 'expertise')) {
+      out.push({ group: 'skills', text: `${s.name}: ${s.proficiency === 'expertise' ? 'expertise' : 'proficient'} (${sign(s.bonus)})` })
+    }
+  }
+  for (const a of ABILITIES) {
+    if (b && b.savingThrows[a].proficient !== after.savingThrows[a].proficient) out.push({ group: 'skills', text: `${ABILITY_NAMES[a]} saving throw: proficient` })
+  }
+  return out
 }
 
 // New picks at class level n for a choice driven by a counter.
