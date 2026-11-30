@@ -18,6 +18,12 @@
       "runtimeExecutable": "npx",
       "runtimeArgs": ["vite", "--config", "viewer/vite.config.ts"],
       "port": 5177
+    },
+    {
+      "name": "portal-server",
+      "runtimeExecutable": "portal-server/.venv/Scripts/python.exe",
+      "runtimeArgs": ["portal-server/dev.py"],
+      "port": 8000
     }
   ]
 }

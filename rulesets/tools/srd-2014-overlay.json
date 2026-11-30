@@ -1,0 +1,118 @@
+{
+  "$comment": "Hand-written additions to the SRD 5.1 import (import-srd-2014.mjs): what each feature does at the table (action economy + a one-line summary), mechanics the source data has no field for, and features to hide because they only say 'you get a subclass feature'. Summaries paraphrase the SRD 5.1 (CC-BY-4.0).",
+
+  "baseActions": [
+    { "economy": "action", "name": "Attack", "summary": "Make one weapon attack (more with Extra Attack). Grapple or shove replaces one attack." },
+    { "economy": "action", "name": "Cast a Spell", "summary": "Cast a spell with a casting time of 1 action.", "requires": "spellcasting" },
+    { "economy": "action", "name": "Dash", "summary": "Gain extra movement equal to your speed this turn." },
+    { "economy": "action", "name": "Disengage", "summary": "Your movement doesn't provoke opportunity attacks this turn." },
+    { "economy": "action", "name": "Dodge", "summary": "Attacks against you have disadvantage; advantage on DEX saves, until your next turn." },
+    { "economy": "action", "name": "Help", "summary": "Give an ally advantage on their next check, or on an attack against a creature next to you." },
+    { "economy": "action", "name": "Hide", "summary": "Make a Dexterity (Stealth) check to hide." },
+    { "economy": "action", "name": "Ready", "summary": "Choose a trigger and an action (or spell) to take as a reaction when it happens." },
+    { "economy": "action", "name": "Search", "summary": "Make a Wisdom (Perception) or Intelligence (Investigation) check to find something." },
+    { "economy": "action", "name": "Use an Object", "summary": "Interact with a second object, or use one that needs an action." },
+    { "economy": "bonus", "name": "Off-hand attack", "summary": "After attacking with a light melee weapon, attack with another light weapon in your other hand (no ability modifier to damage)." },
+    { "economy": "reaction", "name": "Opportunity Attack", "summary": "One melee attack when a hostile creature you can see leaves your reach." }
+  ],
+
+  "counterFixes": {
+    "$comment": "Corrections to 5e-database's per-level class tables, checked against the SRD 5.1 class tables.",
+    "warlock": { "invocations_known": [0, 2, 2, 2, 3, 3, 4, 4, 5, 5, 5, 6, 6, 6, 7, 7, 7, 8, 8, 8] },
+    "druid": { "wild_shape_max_cr": [0, 0.25, 0.25, 0.5, 0.5, 0.5, 0.5, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] }
+  },
+
+  "hide": [
+    "primal-path-improvement-1", "primal-path-improvement-2", "primal-path-improvement-3", "primal-path-improvement-4",
+    "bard-college-improvement-1", "bard-college-improvement-2", "bard-college-improvement-3",
+    "divine-domain-improvement-1", "divine-domain-improvement-2", "divine-domain-improvement-3", "divine-domain-improvement-4",
+    "domain-spells-1", "domain-spells-2", "domain-spells-3", "domain-spells-4", "domain-spells-5",
+    "druid-circle-improvement-1", "druid-circle-improvement-2", "druid-circle-improvement-3", "druid-circle-improvement-4",
+    "martial-archetype-improvement-1", "martial-archetype-improvement-2", "martial-archetype-improvement-3", "martial-archetype-improvement-4", "martial-archetype-improvement-5",
+    "monastic-tradition-improvement-1", "monastic-tradition-improvement-2", "monastic-tradition-improvement-3",
+    "sacred-oath-improvement-1", "sacred-oath-improvement-2", "sacred-oath-improvement-3",
+    "ranger-archetype-improvement-1", "ranger-archetype-improvement-2", "ranger-archetype-improvement-3",
+    "roguish-archetype-improvement-1", "roguish-archetype-improvement-2", "roguish-archetype-improvement-3",
+    "sorcerous-origin-improvement-1", "sorcerous-origin-improvement-2", "sorcerous-origin-improvement-3",
+    "otherworldly-patron-improvement-1", "otherworldly-patron-improvement-2", "otherworldly-patron-improvement-3",
+    "arcane-tradition-improvement-1", "arcane-tradition-improvement-2", "arcane-tradition-improvement-3"
+  ],
+
+  "features": {
+    "rage": { "grants": [{ "type": "action", "economy": "bonus", "summary": "Rage for 1 minute: advantage on STR checks and saves, +{counter:rage_damage_bonus} damage on STR melee hits, resistance to bludgeoning, piercing and slashing. No spellcasting.", "uses": "{counter:rage_count}/long rest" }] },
+    "reckless-attack": { "grants": [{ "type": "action", "economy": "other", "summary": "On your first attack of a turn: advantage on STR melee attacks this turn, but attacks against you have advantage until your next turn." }] },
+    "barbarian-extra-attack": { "grants": [{ "type": "extraAttack", "attacks": 2 }] },
+    "frenzy": { "grants": [{ "type": "action", "economy": "bonus", "name": "Frenzy attack", "summary": "While in a frenzied rage, make one melee weapon attack. One level of exhaustion when the rage ends." }] },
+    "intimidating-presence": { "grants": [{ "type": "action", "economy": "action", "summary": "Frighten one creature within 30 ft (WIS save) until the end of your next turn." }] },
+
+    "bardic-inspiration-d6": { "grants": [{ "type": "action", "economy": "bonus", "name": "Bardic Inspiration", "summary": "Give one creature within 60 ft a d{counter:bardic_inspiration_die} to add to one check, attack or save in the next 10 minutes.", "uses": "{mod:cha}/long rest" }] },
+    "bardic-inspiration-d8": { "replaces": ["bardic-inspiration-d6"], "grants": [{ "type": "action", "economy": "bonus", "name": "Bardic Inspiration", "summary": "Give one creature within 60 ft a d{counter:bardic_inspiration_die} to add to one check, attack or save in the next 10 minutes.", "uses": "{mod:cha}/short rest" }] },
+    "bardic-inspiration-d10": { "replaces": ["bardic-inspiration-d6", "bardic-inspiration-d8"], "grants": [{ "type": "action", "economy": "bonus", "name": "Bardic Inspiration", "summary": "Give one creature within 60 ft a d{counter:bardic_inspiration_die} to add to one check, attack or save in the next 10 minutes.", "uses": "{mod:cha}/short rest" }] },
+    "bardic-inspiration-d12": { "replaces": ["bardic-inspiration-d6", "bardic-inspiration-d8", "bardic-inspiration-d10"], "grants": [{ "type": "action", "economy": "bonus", "name": "Bardic Inspiration", "summary": "Give one creature within 60 ft a d{counter:bardic_inspiration_die} to add to one check, attack or save in the next 10 minutes.", "uses": "{mod:cha}/short rest" }] },
+    "jack-of-all-trades": { "grants": [{ "type": "halfProficiency" }] },
+    "song-of-rest-d6": { "grants": [{ "type": "action", "economy": "other", "name": "Song of Rest", "summary": "During a short rest, allies who spend Hit Dice regain an extra 1d{counter:song_of_rest_die} HP." }] },
+    "song-of-rest-d8": { "replaces": ["song-of-rest-d6"], "grants": [{ "type": "action", "economy": "other", "name": "Song of Rest", "summary": "During a short rest, allies who spend Hit Dice regain an extra 1d{counter:song_of_rest_die} HP." }] },
+    "song-of-rest-d10": { "replaces": ["song-of-rest-d6", "song-of-rest-d8"], "grants": [{ "type": "action", "economy": "other", "name": "Song of Rest", "summary": "During a short rest, allies who spend Hit Dice regain an extra 1d{counter:song_of_rest_die} HP." }] },
+    "song-of-rest-d12": { "replaces": ["song-of-rest-d6", "song-of-rest-d8", "song-of-rest-d10"], "grants": [{ "type": "action", "economy": "other", "name": "Song of Rest", "summary": "During a short rest, allies who spend Hit Dice regain an extra 1d{counter:song_of_rest_die} HP." }] },
+    "countercharm": { "grants": [{ "type": "action", "economy": "action", "summary": "Perform until the end of your next turn: you and friends within 30 ft have advantage on saves against being frightened or charmed." }] },
+    "cutting-words": { "grants": [{ "type": "action", "economy": "reaction", "summary": "When a creature within 60 ft makes an attack roll, ability check or damage roll, spend a Bardic Inspiration die and subtract it from the roll." }] },
+    "bonus-proficiencies": { "choice": { "kind": "skill", "pick": 3, "from": [] } },
+
+    "channel-divinity-1-rest": { "hidden": true },
+    "channel-divinity-2-rest": { "hidden": true },
+    "channel-divinity-3-rest": { "hidden": true },
+    "channel-divinity-turn-undead": { "grants": [{ "type": "action", "economy": "action", "name": "Channel Divinity: Turn Undead", "summary": "Undead within 30 ft that can see or hear you make a WIS save or are turned for 1 minute.", "uses": "{counter:channel_divinity_charges}/short rest (shared)" }] },
+    "channel-divinity-preserve-life": { "grants": [{ "type": "action", "economy": "action", "name": "Channel Divinity: Preserve Life", "summary": "Restore {level:cleric}×5 HP, split among creatures within 30 ft (each up to half its maximum).", "uses": "{counter:channel_divinity_charges}/short rest (shared)" }] },
+    "bonus-proficiency": { "grants": [{ "type": "proficiency", "value": "armor:heavy" }] },
+    "divine-intervention": { "grants": [{ "type": "action", "economy": "action", "summary": "Call on your deity; succeeds if you roll d100 at or under your cleric level." }] },
+
+    "wild-shape-cr-1-4-or-below-no-flying-or-swim-speed": { "grants": [{ "type": "action", "economy": "action", "name": "Wild Shape", "summary": "Turn into a beast you have seen (max CR {counter:wild_shape_max_cr}; no flying or swimming speed).", "uses": "2/short rest" }] },
+    "wild-shape-cr-1-2-or-below-no-flying-speed": { "replaces": ["wild-shape-cr-1-4-or-below-no-flying-or-swim-speed"], "grants": [{ "type": "action", "economy": "action", "name": "Wild Shape", "summary": "Turn into a beast you have seen (max CR {counter:wild_shape_max_cr}; no flying speed).", "uses": "2/short rest" }] },
+    "wild-shape-cr-1-or-below": { "replaces": ["wild-shape-cr-1-4-or-below-no-flying-or-swim-speed", "wild-shape-cr-1-2-or-below-no-flying-speed"], "grants": [{ "type": "action", "economy": "action", "name": "Wild Shape", "summary": "Turn into a beast you have seen (max CR {counter:wild_shape_max_cr}).", "uses": "2/short rest" }] },
+    "bonus-cantrip": { "choice": { "kind": "spell", "pick": 1, "filter": { "class": "druid", "level": 0 } } },
+    "natural-recovery": { "grants": [{ "type": "action", "economy": "other", "summary": "Once per long rest, during a short rest, recover spell slots totalling up to half your druid level (rounded up), none 6th level or higher." }] },
+
+    "second-wind": { "grants": [{ "type": "action", "economy": "bonus", "summary": "Regain 1d10 + {level:fighter} hit points.", "uses": "1/short rest" }] },
+    "action-surge-1-use": { "grants": [{ "type": "action", "economy": "other", "name": "Action Surge", "summary": "Take one additional action on your turn.", "uses": "1/short rest" }] },
+    "action-surge-2-uses": { "replaces": ["action-surge-1-use"], "grants": [{ "type": "action", "economy": "other", "name": "Action Surge", "summary": "Take one additional action on your turn (once per turn).", "uses": "2/short rest" }] },
+    "extra-attack-1": { "grants": [{ "type": "extraAttack", "attacks": 2 }] },
+    "extra-attack-2": { "replaces": ["extra-attack-1"], "grants": [{ "type": "extraAttack", "attacks": 3 }] },
+    "extra-attack-3": { "replaces": ["extra-attack-1", "extra-attack-2"], "grants": [{ "type": "extraAttack", "attacks": 4 }] },
+    "indomitable-1-use": { "grants": [{ "type": "action", "economy": "other", "name": "Indomitable", "summary": "Reroll a failed saving throw.", "uses": "1/long rest" }] },
+    "fighter-fighting-style-protection": { "grants": [{ "type": "action", "economy": "reaction", "name": "Protection", "summary": "With a shield: impose disadvantage on an attack against a creature within 5 ft of you." }] },
+    "fighting-style-protection": { "grants": [{ "type": "action", "economy": "reaction", "name": "Protection", "summary": "With a shield: impose disadvantage on an attack against a creature within 5 ft of you." }] },
+    "fighter-fighting-style-two-weapon-fighting": { "grants": [{ "type": "action", "economy": "other", "name": "Two-Weapon Fighting style", "summary": "Add your ability modifier to the damage of your off-hand attack." }] },
+    "ranger-fighting-style-two-weapon-fighting": { "grants": [{ "type": "action", "economy": "other", "name": "Two-Weapon Fighting style", "summary": "Add your ability modifier to the damage of your off-hand attack." }] },
+
+    "ranger-extra-attack": { "grants": [{ "type": "extraAttack", "attacks": 2 }] },
+    "primeval-awareness": { "grants": [{ "type": "action", "economy": "action", "summary": "Spend a spell slot: sense aberrations, celestials, dragons, elementals, fey, fiends and undead within 1 mile (6 in favored terrain) for 1 minute per slot level." }] },
+    "favored-enemy-2-types": { "replaces": ["favored-enemy-1-type"] },
+    "favored-enemy-3-enemies": { "replaces": ["favored-enemy-1-type", "favored-enemy-2-types"] },
+    "natural-explorer-2-terrain-types": { "replaces": ["natural-explorer-1-terrain-type"] },
+    "natural-explorer-3-terrain-types": { "replaces": ["natural-explorer-1-terrain-type", "natural-explorer-2-terrain-types"] },
+    "hunters-prey-giant-killer": { "grants": [{ "type": "action", "economy": "reaction", "name": "Giant Killer", "summary": "When a Large or larger creature within 5 ft hits or misses you, attack it." }] },
+
+    "dark-ones-blessing": { "grants": [{ "type": "action", "economy": "other", "name": "Dark One's Blessing", "summary": "When you reduce a hostile creature to 0 HP, gain {mod:cha} + {level:warlock} temporary HP (min 1)." }] },
+    "dark-ones-own-luck": { "grants": [{ "type": "action", "economy": "other", "name": "Dark One's Own Luck", "summary": "Add a d10 to an ability check or saving throw, after seeing the roll.", "uses": "1/short rest" }] },
+    "pact-of-the-blade": { "grants": [{ "type": "action", "economy": "action", "name": "Create Pact Weapon", "summary": "Create a pact weapon in your empty hand; you are proficient with it." }] },
+    "pact-of-the-chain": { "grants": [{ "type": "action", "economy": "other", "name": "Pact familiar", "summary": "When you take the Attack action, forgo one attack to let your familiar attack with its reaction." }] },
+
+    "arcane-recovery": { "grants": [{ "type": "action", "economy": "other", "summary": "Once per day during a short rest, recover spell slots totalling up to {counter:arcane_recovery_levels} levels (none 6th or higher)." }] },
+    "sculpt-spells": { "grants": [{ "type": "action", "economy": "other", "summary": "Casting an evocation spell: choose 1 + the spell's level creatures; they automatically succeed on its save and take no damage." }] },
+
+    "improved-critical": {},
+    "hunters-prey": {}
+  },
+
+  "traits": {
+    "dwarven-toughness": { "grants": [{ "type": "hpPerLevel", "value": 1 }] },
+    "infernal-legacy": { "grants": [
+      { "type": "spell", "spell": "thaumaturgy" },
+      { "type": "action", "economy": "reaction", "name": "Hellish Rebuke (Infernal Legacy)", "summary": "When a creature within 60 ft you can see damages you: 2d10 fire, DEX save for half. Cast as a 2nd-level spell, CHA.", "uses": "1/long rest", "minLevel": 3 },
+      { "type": "action", "economy": "action", "name": "Darkness (Infernal Legacy)", "summary": "Cast darkness without a slot (CHA).", "uses": "1/long rest", "minLevel": 5 }
+    ] },
+    "breath-weapon": { "grants": [{ "type": "action", "economy": "action", "summary": "Exhale your ancestry's damage in a line or cone (DC 8 + CON + proficiency).", "uses": "1/short rest" }] },
+    "relentless-endurance": { "grants": [{ "type": "action", "economy": "other", "summary": "When reduced to 0 HP but not killed, drop to 1 HP instead.", "uses": "1/long rest" }] },
+    "lucky": { "grants": [{ "type": "action", "economy": "other", "summary": "Reroll a natural 1 on an attack roll, ability check or saving throw." }] }
+  }
+}

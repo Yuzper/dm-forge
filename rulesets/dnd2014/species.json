@@ -1,0 +1,618 @@
+[
+ {
+  "id": "dnd2014:dwarf",
+  "name": "Dwarf",
+  "speed": 25,
+  "size": "Medium",
+  "abilityBonuses": {
+   "con": 2
+  },
+  "languages": [
+   "language:common",
+   "language:dwarvish"
+  ],
+  "features": [
+   {
+    "id": "dnd2014:darkvision",
+    "name": "Darkvision",
+    "desc": "You have superior vision in dark and dim conditions. You can see in dim light within 60 feet of you as if it were bright light, and in darkness as if it were dim light. You cannot discern color in darkness, only shades of gray."
+   },
+   {
+    "id": "dnd2014:dwarven-resilience",
+    "name": "Dwarven Resilience",
+    "desc": "You have advantage on saving throws against poison, and you have resistance against poison damage."
+   },
+   {
+    "id": "dnd2014:stonecunning",
+    "name": "Stonecunning",
+    "desc": "Whenever you make an Intelligence (History) check related to the origin of stonework, you are considered proficient in the History skill and add double your proficiency bonus to the check, instead of your normal proficiency bonus."
+   },
+   {
+    "id": "dnd2014:dwarven-combat-training",
+    "name": "Dwarven Combat Training",
+    "desc": "You have proficiency with the battleaxe, handaxe, light hammer, and warhammer.",
+    "grants": [
+     {
+      "type": "proficiency",
+      "value": "weapon:battleaxes"
+     },
+     {
+      "type": "proficiency",
+      "value": "weapon:handaxes"
+     },
+     {
+      "type": "proficiency",
+      "value": "weapon:light-hammers"
+     },
+     {
+      "type": "proficiency",
+      "value": "weapon:warhammers"
+     }
+    ]
+   },
+   {
+    "id": "dnd2014:tool-proficiency",
+    "name": "Tool Proficiency",
+    "desc": "You gain proficiency with the artisan's tools of your choice: smith's tools, brewer's supplies, or mason's tools.",
+    "choice": {
+     "kind": "proficiency",
+     "pick": 1,
+     "from": [
+      "tool:smiths-tools",
+      "tool:brewers-supplies",
+      "tool:masons-tools"
+     ]
+    }
+   }
+  ],
+  "desc": "Dwarves mature at the same rate as humans, but they're considered young until they reach the age of 50. On average, they live about 350 years.\n\nDwarves stand between 4 and 5 feet tall and average about 150 pounds. Your size is Medium.\n\nYou can speak, read, and write Common and Dwarvish. Dwarvish is full of hard consonants and guttural sounds, and those characteristics spill over into whatever other language a dwarf might speak."
+ },
+ {
+  "id": "dnd2014:elf",
+  "name": "Elf",
+  "speed": 30,
+  "size": "Medium",
+  "abilityBonuses": {
+   "dex": 2
+  },
+  "languages": [
+   "language:common",
+   "language:elvish"
+  ],
+  "features": [
+   {
+    "id": "dnd2014:darkvision",
+    "name": "Darkvision",
+    "desc": "You have superior vision in dark and dim conditions. You can see in dim light within 60 feet of you as if it were bright light, and in darkness as if it were dim light. You cannot discern color in darkness, only shades of gray."
+   },
+   {
+    "id": "dnd2014:fey-ancestry",
+    "name": "Fey Ancestry",
+    "desc": "You have advantage on saving throws against being charmed, and magic cannot put you to sleep."
+   },
+   {
+    "id": "dnd2014:trance",
+    "name": "Trance",
+    "desc": "Elves do not need to sleep. Instead, they meditate deeply, remaining semiconscious, for 4 hours a day. (The Common word for such meditation is \"trance.\") While meditating, you can dream after a fashion; such dreams are actually mental exercises that have become reflexive through years of practice. After resting this way, you gain the same benefit that a human does from 8 hours of sleep."
+   },
+   {
+    "id": "dnd2014:keen-senses",
+    "name": "Keen Senses",
+    "desc": "You have proficiency in the Perception skill.",
+    "grants": [
+     {
+      "type": "proficiency",
+      "value": "skill:perception"
+     }
+    ]
+   }
+  ],
+  "desc": "Although elves reach physical maturity at about the same age as humans, the elven understanding of adulthood goes beyond physical growth to encompass worldly experience. An elf typically claims adulthood and an adult name around the age of 100 and can live to be 750 years old.\n\nElves range from under 5 to over 6 feet tall and have slender builds. Your size is Medium.\n\nYou can speak, read, and write Common and Elvish. Elvish is fluid, with subtle intonations and intricate grammar. Elven literature is rich and varied, and their songs and poems are famous among other races. Many bards learn their language so they can add Elvish ballads to their repertoires."
+ },
+ {
+  "id": "dnd2014:halfling",
+  "name": "Halfling",
+  "speed": 25,
+  "size": "Small",
+  "abilityBonuses": {
+   "dex": 2
+  },
+  "languages": [
+   "language:common",
+   "language:halfling"
+  ],
+  "features": [
+   {
+    "id": "dnd2014:brave",
+    "name": "Brave",
+    "desc": "You have advantage on saving throw against being frightened."
+   },
+   {
+    "id": "dnd2014:halfling-nimbleness",
+    "name": "Halfling Nimbleness",
+    "desc": "You can move through the space of any creature that is of a size larger than yours."
+   },
+   {
+    "id": "dnd2014:lucky",
+    "name": "Lucky",
+    "desc": "When you roll a 1 on the d20 for an attack roll, ability check, or saving throw, you can reroll the die and must use the new roll.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "other",
+      "summary": "Reroll a natural 1 on an attack roll, ability check or saving throw."
+     }
+    ]
+   }
+  ],
+  "desc": "A halfling reaches adulthood at the age of 20 and generally lives into the middle of his or her second century.\n\nHalflings average about 3 feet tall and weigh about 40 pounds. Your size is Small.\n\nYou can speak, read, and write Common and Halfling. The Halfling language isn't secret, but halflings are loath to share it with others. They write very little, so they don't have a rich body of literature. Their oral tradition, however, is very strong. Almost all halflings speak Common to converse with the people in whose lands they dwell or through which they are traveling."
+ },
+ {
+  "id": "dnd2014:human",
+  "name": "Human",
+  "speed": 30,
+  "size": "Medium",
+  "abilityBonuses": {
+   "str": 1,
+   "dex": 1,
+   "con": 1,
+   "int": 1,
+   "wis": 1,
+   "cha": 1
+  },
+  "languages": [
+   "language:common"
+  ],
+  "features": [
+   {
+    "id": "dnd2014:human-extra-language",
+    "name": "Extra Language",
+    "desc": "You can speak, read, and write Common and one extra language of your choice. Humans typically learn the languages of other peoples they deal with, including obscure dialects. They are fond of sprinkling their speech with words borrowed from other tongues: Orc curses, Elvish musical expressions, Dwarvish military phrases, and so on.",
+    "choice": {
+     "kind": "proficiency",
+     "pick": 1,
+     "from": []
+    }
+   }
+  ],
+  "desc": "Humans reach adulthood in their late teens and live less than a century.\n\nHumans vary widely in height and build, from barely 5 feet to well over 6 feet tall. Regardless of your position in that range, your size is Medium.\n\nYou can speak, read, and write Common and one extra language of your choice. Humans typically learn the languages of other peoples they deal with, including obscure dialects. They are fond of sprinkling their speech with words borrowed from other tongues: Orc curses, Elvish musical expressions, Dwarvish military phrases, and so on."
+ },
+ {
+  "id": "dnd2014:dragonborn",
+  "name": "Dragonborn",
+  "speed": 30,
+  "size": "Medium",
+  "abilityBonuses": {
+   "str": 2,
+   "cha": 1
+  },
+  "languages": [
+   "language:common",
+   "language:draconic"
+  ],
+  "features": [
+   {
+    "id": "dnd2014:draconic-ancestry",
+    "name": "Draconic Ancestry",
+    "desc": "You have draconic ancestry. Choose one type of dragon from the Draconic Ancestry table. Your breath weapon and damage resistance are determined by the dragon type, as shown in the table.",
+    "choice": {
+     "kind": "option",
+     "pick": 1,
+     "options": [
+      {
+       "id": "dnd2014:draconic-ancestry-black",
+       "name": "Draconic Ancestry (Black)",
+       "desc": "You have draconic ancestry. Choose one type of dragon from the Draconic Ancestry table. Your breath weapon and damage resistance are determined by the dragon type, as shown in the table."
+      },
+      {
+       "id": "dnd2014:draconic-ancestry-blue",
+       "name": "Draconic Ancestry (Blue)",
+       "desc": "You have draconic ancestry. Choose one type of dragon from the Draconic Ancestry table. Your breath weapon and damage resistance are determined by the dragon type, as shown in the table."
+      },
+      {
+       "id": "dnd2014:draconic-ancestry-brass",
+       "name": "Draconic Ancestry (Brass)",
+       "desc": "You have draconic ancestry. Choose one type of dragon from the Draconic Ancestry table. Your breath weapon and damage resistance are determined by the dragon type, as shown in the table."
+      },
+      {
+       "id": "dnd2014:draconic-ancestry-bronze",
+       "name": "Draconic Ancestry (Bronze)",
+       "desc": "You have draconic ancestry. Choose one type of dragon from the Draconic Ancestry table. Your breath weapon and damage resistance are determined by the dragon type, as shown in the table."
+      },
+      {
+       "id": "dnd2014:draconic-ancestry-copper",
+       "name": "Draconic Ancestry (Copper)",
+       "desc": "You have draconic ancestry. Choose one type of dragon from the Draconic Ancestry table. Your breath weapon and damage resistance are determined by the dragon type, as shown in the table."
+      },
+      {
+       "id": "dnd2014:draconic-ancestry-gold",
+       "name": "Draconic Ancestry (Gold)",
+       "desc": "You have draconic ancestry. Choose one type of dragon from the Draconic Ancestry table. Your breath weapon and damage resistance are determined by the dragon type, as shown in the table."
+      },
+      {
+       "id": "dnd2014:draconic-ancestry-green",
+       "name": "Draconic Ancestry (Green)",
+       "desc": "You have draconic ancestry. Choose one type of dragon from the Draconic Ancestry table. Your breath weapon and damage resistance are determined by the dragon type, as shown in the table."
+      },
+      {
+       "id": "dnd2014:draconic-ancestry-red",
+       "name": "Draconic Ancestry (Red)",
+       "desc": "You have draconic ancestry. Choose one type of dragon from the Draconic Ancestry table. Your breath weapon and damage resistance are determined by the dragon type, as shown in the table."
+      },
+      {
+       "id": "dnd2014:draconic-ancestry-silver",
+       "name": "Draconic Ancestry (Silver)",
+       "desc": "You have draconic ancestry. Choose one type of dragon from the Draconic Ancestry table. Your breath weapon and damage resistance are determined by the dragon type, as shown in the table."
+      },
+      {
+       "id": "dnd2014:draconic-ancestry-white",
+       "name": "Draconic Ancestry (White)",
+       "desc": "You have draconic ancestry. Choose one type of dragon from the Draconic Ancestry table. Your breath weapon and damage resistance are determined by the dragon type, as shown in the table."
+      }
+     ]
+    }
+   },
+   {
+    "id": "dnd2014:breath-weapon",
+    "name": "Breath Weapon",
+    "desc": "You can use your action to exhale destructive energy. Your draconic ancestry determines the size, shape, and damage type of the exhalation.\n\nWhen you use your breath weapon, each creature in the area of the exhalation must make a saving throw, the type of which is determined by your draconic ancestry. The DC for this saving throw equals 8 + your Constitution modifier + your proficiency bonus. A creature takes 2d6 damage on a failed save, and half as much damage on a successful one. The damage increases to 3d6 at 6th level, 4d6 at 11th level, and 5d6 at 16th level.\n\nAfter you use your breath weapon, you cannot use it again until you complete a short or long rest.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "action",
+      "summary": "Exhale your ancestry's damage in a line or cone (DC 8 + CON + proficiency).",
+      "uses": "1/short rest"
+     }
+    ]
+   },
+   {
+    "id": "dnd2014:damage-resistance",
+    "name": "Damage Resistance",
+    "desc": "You have resistance to the damage type associated with your draconic ancestry."
+   }
+  ],
+  "desc": "Young dragonborn grow quickly. They walk hours after hatching, attain the size and development of a 10-year-old human child by the age of 3, and reach adulthood by 15. They live to be around 80.\n\nDragonborn are taller and heavier than humans, standing well over 6 feet tall and averaging almost 250 pounds. Your size is Medium.\n\nYou can speak, read, and write Common and Draconic. Draconic is thought to be one of the oldest languages and is often used in the study of magic. The language sounds harsh to most other creatures and includes numerous hard consonants and sibilants."
+ },
+ {
+  "id": "dnd2014:gnome",
+  "name": "Gnome",
+  "speed": 25,
+  "size": "Small",
+  "abilityBonuses": {
+   "int": 2
+  },
+  "languages": [
+   "language:common",
+   "language:gnomish"
+  ],
+  "features": [
+   {
+    "id": "dnd2014:darkvision",
+    "name": "Darkvision",
+    "desc": "You have superior vision in dark and dim conditions. You can see in dim light within 60 feet of you as if it were bright light, and in darkness as if it were dim light. You cannot discern color in darkness, only shades of gray."
+   },
+   {
+    "id": "dnd2014:gnome-cunning",
+    "name": "Gnome Cunning",
+    "desc": "You have advantage on all Intelligence, Wisdom, and Charisma saving throws against magic."
+   }
+  ],
+  "desc": "Gnomes mature at the same rate humans do, and most are expected to settle down into an adult life by around age 40. They can live 350 to almost 500 years.\n\nGnomes are between 3 and 4 feet tall and average about 40 pounds. Your size is Small.\n\nYou can speak, read, and write Common and Gnomish. The Gnomish language, which uses the Dwarvish script, is renowned for its technical treatises and its catalogs of knowledge about the natural world."
+ },
+ {
+  "id": "dnd2014:half-elf",
+  "name": "Half-Elf",
+  "speed": 30,
+  "size": "Medium",
+  "abilityBonuses": {
+   "cha": 2
+  },
+  "languages": [
+   "language:common",
+   "language:elvish"
+  ],
+  "features": [
+   {
+    "id": "dnd2014:half-elf-ability-score-increase",
+    "name": "Ability Score Increase",
+    "desc": "Increase 2 different ability scores of your choice by 1.",
+    "choice": {
+     "kind": "abilityBonus",
+     "pick": 2,
+     "amount": 1,
+     "from": [
+      "str",
+      "dex",
+      "con",
+      "int",
+      "wis"
+     ]
+    }
+   },
+   {
+    "id": "dnd2014:darkvision",
+    "name": "Darkvision",
+    "desc": "You have superior vision in dark and dim conditions. You can see in dim light within 60 feet of you as if it were bright light, and in darkness as if it were dim light. You cannot discern color in darkness, only shades of gray."
+   },
+   {
+    "id": "dnd2014:fey-ancestry",
+    "name": "Fey Ancestry",
+    "desc": "You have advantage on saving throws against being charmed, and magic cannot put you to sleep."
+   },
+   {
+    "id": "dnd2014:skill-versatility",
+    "name": "Skill Versatility",
+    "desc": "You gain proficiency in two skills of your choice.",
+    "choice": {
+     "kind": "skill",
+     "pick": 2,
+     "from": [
+      "acrobatics",
+      "animal-handling",
+      "arcana",
+      "athletics",
+      "deception",
+      "history",
+      "insight",
+      "intimidation",
+      "investigation",
+      "medicine",
+      "nature",
+      "perception",
+      "performance",
+      "persuasion",
+      "religion",
+      "sleight-of-hand",
+      "stealth",
+      "survival"
+     ]
+    }
+   },
+   {
+    "id": "dnd2014:half-elf-extra-language",
+    "name": "Extra Language",
+    "desc": "You can speak, read, and write Common, Elvish, and one extra language of your choice.",
+    "choice": {
+     "kind": "proficiency",
+     "pick": 1,
+     "from": []
+    }
+   }
+  ],
+  "desc": "Half-elves mature at the same rate humans do and reach adulthood around the age of 20. They live much longer than humans, however, often exceeding 180 years.\n\nHalf-elves are about the same size as humans, ranging from 5 to 6 feet tall. Your size is Medium.\n\nYou can speak, read, and write Common, Elvish, and one extra language of your choice."
+ },
+ {
+  "id": "dnd2014:half-orc",
+  "name": "Half-Orc",
+  "speed": 30,
+  "size": "Medium",
+  "abilityBonuses": {
+   "str": 2,
+   "con": 1
+  },
+  "languages": [
+   "language:common",
+   "language:orc"
+  ],
+  "features": [
+   {
+    "id": "dnd2014:darkvision",
+    "name": "Darkvision",
+    "desc": "You have superior vision in dark and dim conditions. You can see in dim light within 60 feet of you as if it were bright light, and in darkness as if it were dim light. You cannot discern color in darkness, only shades of gray."
+   },
+   {
+    "id": "dnd2014:savage-attacks",
+    "name": "Savage Attacks",
+    "desc": "When you score a critical hit with a melee weapon attack, you can roll one of the weapon's damage dice one additional time and add it to the extra damage of the critical hit."
+   },
+   {
+    "id": "dnd2014:relentless-endurance",
+    "name": "Relentless Endurance",
+    "desc": "When you are reduced to 0 hit points but not killed outright, you can drop to 1 hit point instead. you cannot use this feature again until you finish a long rest.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "other",
+      "summary": "When reduced to 0 HP but not killed, drop to 1 HP instead.",
+      "uses": "1/long rest"
+     }
+    ]
+   },
+   {
+    "id": "dnd2014:menacing",
+    "name": "Menacing",
+    "desc": "You gain proficiency in the Intimidation skill.",
+    "grants": [
+     {
+      "type": "proficiency",
+      "value": "skill:intimidation"
+     }
+    ]
+   }
+  ],
+  "desc": "Half-orcs mature a little faster than humans, reaching adulthood around age 14. They age noticeably faster and rarely live longer than 75 years.\n\nHalf-orcs are somewhat larger and bulkier than humans, and they range from 5 to well over 6 feet tall. Your size is Medium.\n\nYou can speak, read, and write Common and Orc. Orc is a harsh, grating language with hard consonants. It has no script of its own but is written in the Dwarvish script."
+ },
+ {
+  "id": "dnd2014:tiefling",
+  "name": "Tiefling",
+  "speed": 30,
+  "size": "Medium",
+  "abilityBonuses": {
+   "int": 1,
+   "cha": 2
+  },
+  "languages": [
+   "language:common",
+   "language:infernal"
+  ],
+  "features": [
+   {
+    "id": "dnd2014:darkvision",
+    "name": "Darkvision",
+    "desc": "You have superior vision in dark and dim conditions. You can see in dim light within 60 feet of you as if it were bright light, and in darkness as if it were dim light. You cannot discern color in darkness, only shades of gray."
+   },
+   {
+    "id": "dnd2014:hellish-resistance",
+    "name": "Hellish Resistance",
+    "desc": "You have resistance to fire damage."
+   },
+   {
+    "id": "dnd2014:infernal-legacy",
+    "name": "Infernal Legacy",
+    "desc": "You know the thaumaturgy cantrip. When you reach 3rd level, you can cast the hellish rebuke spell as a 2nd-level spell once with this trait and regain the ability to do so when you finish a long rest. When you reach 5th level, you can cast the darkness spell once with this trait and regain the ability to do so when you finish a long rest. Charisma is your spellcasting ability for these spells.",
+    "grants": [
+     {
+      "type": "spell",
+      "spell": "dnd2014:thaumaturgy"
+     },
+     {
+      "type": "action",
+      "economy": "reaction",
+      "name": "Hellish Rebuke (Infernal Legacy)",
+      "summary": "When a creature within 60 ft you can see damages you: 2d10 fire, DEX save for half. Cast as a 2nd-level spell, CHA.",
+      "uses": "1/long rest",
+      "minLevel": 3
+     },
+     {
+      "type": "action",
+      "economy": "action",
+      "name": "Darkness (Infernal Legacy)",
+      "summary": "Cast darkness without a slot (CHA).",
+      "uses": "1/long rest",
+      "minLevel": 5
+     }
+    ]
+   }
+  ],
+  "desc": "Tieflings mature at the same rate as humans but live a few years longer.\n\nTieflings are about the same size and build as humans. Your size is Medium.\n\nYou can speak, read, and write Common and Infernal."
+ },
+ {
+  "id": "dnd2014:hill-dwarf",
+  "name": "Hill Dwarf",
+  "parent": "dnd2014:dwarf",
+  "abilityBonuses": {
+   "wis": 1
+  },
+  "features": [
+   {
+    "id": "dnd2014:dwarven-toughness",
+    "name": "Dwarven Toughness",
+    "desc": "Your hit point maximum increases by 1, and it increases by 1 every time you gain a level.",
+    "grants": [
+     {
+      "type": "hpPerLevel",
+      "value": 1
+     }
+    ]
+   }
+  ],
+  "desc": "As a hill dwarf, you have keen senses, deep intuition, and remarkable resilience."
+ },
+ {
+  "id": "dnd2014:high-elf",
+  "name": "High Elf",
+  "parent": "dnd2014:elf",
+  "abilityBonuses": {
+   "int": 1
+  },
+  "features": [
+   {
+    "id": "dnd2014:elf-weapon-training",
+    "name": "Elf Weapon Training",
+    "desc": "You have proficiency with the longsword, shortsword, shortbow, and longbow.",
+    "grants": [
+     {
+      "type": "proficiency",
+      "value": "weapon:longswords"
+     },
+     {
+      "type": "proficiency",
+      "value": "weapon:shortswords"
+     },
+     {
+      "type": "proficiency",
+      "value": "weapon:shortbows"
+     },
+     {
+      "type": "proficiency",
+      "value": "weapon:longbows"
+     }
+    ]
+   },
+   {
+    "id": "dnd2014:high-elf-cantrip",
+    "name": "High Elf Cantrip",
+    "desc": "You know one cantrip of your choice form the wizard spell list. Intelligence is your spellcasting ability for it.",
+    "choice": {
+     "kind": "spell",
+     "pick": 1,
+     "from": [
+      "dnd2014:light",
+      "dnd2014:mage-hand",
+      "dnd2014:mending",
+      "dnd2014:message",
+      "dnd2014:minor-illusion",
+      "dnd2014:acid-splash",
+      "dnd2014:prestidigitation",
+      "dnd2014:ray-of-frost",
+      "dnd2014:shocking-grasp",
+      "dnd2014:true-strike",
+      "dnd2014:chill-touch",
+      "dnd2014:dancing-lights",
+      "dnd2014:fire-bolt",
+      "dnd2014:poison-spray"
+     ]
+    }
+   },
+   {
+    "id": "dnd2014:extra-language",
+    "name": "Extra Language",
+    "desc": "You can speak, read, and write one extra language of your choice."
+   }
+  ],
+  "desc": "As a high elf, you have a keen mind and a mastery of at least the basics of magic. In many fantasy gaming worlds, there are two kinds of high elves. One type is haughty and reclusive, believing themselves to be superior to non-elves and even other elves. The other type is more common and more friendly, and often encountered among humans and other races."
+ },
+ {
+  "id": "dnd2014:lightfoot-halfling",
+  "name": "Lightfoot Halfling",
+  "parent": "dnd2014:halfling",
+  "abilityBonuses": {
+   "cha": 1
+  },
+  "features": [
+   {
+    "id": "dnd2014:naturally-stealthy",
+    "name": "Naturally Stealthy",
+    "desc": "You can attempt to hide even when you are obscured only by a creature that is at least one size larger than you."
+   }
+  ],
+  "desc": "As a lightfoot halfling, you can easily hide from notice, even using other people as cover. You're inclined to be affable and get along well with others. Lightfoots are more prone to wanderlust than other halflings, and often dwell alongside other races or take up a nomadic life."
+ },
+ {
+  "id": "dnd2014:rock-gnome",
+  "name": "Rock Gnome",
+  "parent": "dnd2014:gnome",
+  "abilityBonuses": {
+   "con": 1
+  },
+  "features": [
+   {
+    "id": "dnd2014:artificers-lore",
+    "name": "Artificer's Lore",
+    "desc": "Whenever you make an Intelligence (History) check related to magic items, alchemical objects, or technological devices, you can add twice your proficiency bonus, instead of any proficiency bonus you normally apply."
+   },
+   {
+    "id": "dnd2014:tinker",
+    "name": "Tinker",
+    "desc": "You have proficiency with artisan's tools (tinker's tools). Using those tools, you can spend 1 hour and 10 gp worth of materials to construct a Tiny clockwork device (AC 5, 1 hp). The device ceases to function after 24 hours (unless you spend 1 hour repairing it to keep the device functioning), or when you use your action to dismantle it; at that time, you can reclaim the materials used to create it. You can have up to three such devices active at a time.\n\nWhen you create a device, choose one of the following options:\n\nClockwork Toy: This toy is a clockwork animal, monster, or person, such as a frog, mouse, bird, dragon, or soldier. When placed on the ground, the toy moves 5 feet across the ground on each of your turns in a random direction. It makes noises as appropriate to the creature it represents.\n\nFire Starter: The device produces a miniature flame, which you can use to light a candle, torch, or campfire. Using the device requires your action.\n\nMusic Box: When opened, this music box plays a single song at a moderate volume. The box stops playing when it reaches the song's end or when it is closed.",
+    "grants": [
+     {
+      "type": "proficiency",
+      "value": "tool:tinkers-tools"
+     }
+    ]
+   }
+  ],
+  "desc": "As a rock gnome, you have a natural inventiveness and hardiness beyond that of other gnomes."
+ }
+]

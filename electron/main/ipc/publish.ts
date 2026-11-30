@@ -21,9 +21,10 @@ import log from 'electron-log'
 import { db } from '../db'
 import { getMainWindow } from '../window'
 import { copyFilesWithSkip, copyDirContentsAsync } from '../helpers'
+import { bundleRulesFor, type BundleRules } from './rules'
 import {
   buildPlayerBundle, encryptBundle, bundleFileName, PBKDF2_ITERATIONS,
-  type WorldMapInput, type VisibleSets,
+  type WorldMapInput, type VisibleSets, type InventoryInput,
 } from './publishCore'
 
 // ── Grant resolution ──────────────────────────────────────────────────────────
@@ -56,7 +57,7 @@ function loadGrants(campaignId: number, playerIds: number[]): GrantIndex {
   return { party, perPlayer }
 }
 
-function visibleSetsFor(player: any, grants: GrantIndex, articleIds: Set<number>): VisibleSets {
+function visibleSetsFor(player: any, grants: GrantIndex, articleIds: Set<number>, owned: InventoryInput[] = []): VisibleSets {
   const mine = grants.perPlayer.get(player.id) ?? emptyByType()
   const union = (type: string) => new Set<number>([...grants.party[type], ...mine[type]])
   const sets: VisibleSets = {
@@ -67,10 +68,27 @@ function visibleSetsFor(player: any, grants: GrantIndex, articleIds: Set<number>
     // POI visit-layers and shape drawing-layers live in different tables with
     // overlapping ids, so they are granted under separate entity types.
     layers: union('layer'),
+    partyArticles: new Set(grants.party.article),
   }
   // A player always sees their own character sheet.
   if (player.pc_article_id && articleIds.has(player.pc_article_id)) sets.articles.add(player.pc_article_id)
+  // ...and the pages of items they hold.
+  for (const item of owned) if (articleIds.has(item.article_id)) sets.articles.add(item.article_id)
   return sets
+}
+
+// Everything the DM has handed out in this campaign, per player.
+function loadInventory(campaignId: number): Map<number, InventoryInput[]> {
+  const rows = db.prepare(
+    'SELECT player_id, article_id, quantity, attuned, note FROM inventory WHERE campaign_id = ?'
+  ).all(campaignId) as (InventoryInput & { player_id: number })[]
+  const byPlayer = new Map<number, InventoryInput[]>()
+  for (const r of rows) {
+    const list = byPlayer.get(r.player_id) ?? []
+    list.push({ article_id: r.article_id, quantity: r.quantity, attuned: r.attuned, note: r.note })
+    byPlayer.set(r.player_id, list)
+  }
+  return byPlayer
 }
 
 // Layers are gated differently on purpose, and the asymmetry is deliberate:
@@ -121,6 +139,51 @@ function loadWorldMaps(campaignId: number): WorldMapInput[] {
     // decide meant decluttering your screen silently unpublished a border.
     shapes: db.prepare('SELECT * FROM map_shapes WHERE map_id = ?').all(m.id) as any[],
   }))
+}
+
+// ── Projection for every player ───────────────────────────────────────────────
+
+export interface ProjectedPlayer {
+  player: any
+  // `rules` is what the player app's builder needs: the ruleset, the party
+  // level, and the DM's private packs (which only ever travel inside a bundle).
+  bundle: ReturnType<typeof buildPlayerBundle> & { rules: BundleRules | null }
+  // Basename → absolute file for every image THIS player's bundle references.
+  // Per player so the portal can serve each image only to players who have it.
+  images: Map<string, string>
+}
+
+// One bundle per player. Shared by the static export and the portal push, so
+// both ship exactly what preview-as-player shows.
+export function projectPlayers(campaignId: number, players: any[]): ProjectedPlayer[] {
+  const articles = db.prepare('SELECT * FROM articles WHERE campaign_id = ?').all(campaignId) as any[]
+  const articleIds = new Set<number>(articles.map(a => a.id))
+  const grants = loadGrants(campaignId, players.map(p => p.id))
+  const worldMaps = loadWorldMaps(campaignId)
+  const gated = gatedShapeLayers(campaignId)
+  const inventory = loadInventory(campaignId)
+  const rules = bundleRulesFor(campaignId)
+  const userDataPath = app.getPath('userData')
+  return players.map(player => {
+    const owned = inventory.get(player.id) ?? []
+    const visible = visibleSetsFor(player, grants, articleIds, owned)
+    const allowed = shapeLayersFor(player, grants)
+    const images = new Map<string, string>()
+    const bundle = buildPlayerBundle(
+      player, articles, visible, userDataPath, images,
+      worldMaps.map(m => ({ ...m, shapes: filterShapesByLayer(m.shapes, gated, allowed) })),
+      owned,
+    )
+    return { player, bundle: { ...bundle, rules }, images }
+  })
+}
+
+// The player web app this build of DM Forge ships with. Packaged: an
+// extraResource; dev: dist-viewer built by `npm run build:viewer`.
+export function viewerDistPath(): string {
+  return app.isPackaged
+    ? path.join(process.resourcesPath, 'player-viewer')
+    : path.join(app.getAppPath(), 'dist-viewer')
 }
 
 // ── Output hygiene ────────────────────────────────────────────────────────────
@@ -269,27 +332,19 @@ export function registerPublishIPC() {
         .get(playerId, campaignId) as any
       if (!player) return { success: false, error: 'Player not found' }
 
-      const players = db.prepare('SELECT id FROM players WHERE campaign_id = ?').all(campaignId) as any[]
-      const articles = db.prepare('SELECT * FROM articles WHERE campaign_id = ?').all(campaignId) as any[]
-      const articleIds = new Set<number>(articles.map(a => a.id))
-      const grants = loadGrants(campaignId, players.map(p => p.id))
-
-      const visible = visibleSetsFor(player, grants, articleIds)
-      const worldMaps = loadWorldMaps(campaignId)
-      const imageAbs = new Map<string, string>()
-      const gated = gatedShapeLayers(campaignId)
-      const allowed = shapeLayersFor(player, grants)
-      const bundle = buildPlayerBundle(
-        player, articles, visible, app.getPath('userData'), imageAbs,
-        worldMaps.map(m => ({ ...m, shapes: filterShapesByLayer(m.shapes, gated, allowed) })),
-      )
+      // The same projection publish and the portal push run, for one player.
+      const [{ bundle, images }] = projectPlayers(campaignId, [player])
+      const count = (sql: string) => (db.prepare(sql).get(campaignId) as { n: number }).n
       return {
         success: true,
         bundle,
         // Absolute paths so the preview can render images straight off disk —
         // the published site rewrites these to relative images/ copies instead.
-        imagePaths: Object.fromEntries(imageAbs),
-        totals: { articles: articles.length, maps: worldMaps.length },
+        imagePaths: Object.fromEntries(images),
+        totals: {
+          articles: count('SELECT COUNT(*) AS n FROM articles WHERE campaign_id = ?'),
+          maps: count(`SELECT COUNT(*) AS n FROM maps WHERE campaign_id = ? AND image_path != ''`),
+        },
       }
     } catch (err: any) {
       log.error(`Player preview failed: ${err?.message ?? err}`)
@@ -487,7 +542,6 @@ export function registerPublishIPC() {
     }
 
     try {
-      const userDataPath = app.getPath('userData')
       // targetRoot IS the output folder. It is expected to be a subfolder of a
       // repo the DM keeps (see the git section), so the export owns everything
       // under it and nothing above it.
@@ -497,25 +551,14 @@ export function registerPublishIPC() {
       fs.mkdirSync(dataDir, { recursive: true })
       fs.mkdirSync(imagesOutDir, { recursive: true })
 
-      const articles = db.prepare('SELECT * FROM articles WHERE campaign_id = ?').all(campaignId) as any[]
-      const articleIds = new Set<number>(articles.map(a => a.id))
-      const grants = loadGrants(campaignId, players.map(p => p.id))
-      const worldMaps = loadWorldMaps(campaignId)
-
+      // The static site pools images: one images/ folder for everyone.
       const imageAbs = new Map<string, string>()
       const warnings: string[] = []
       const bundleFiles = new Set<string>()
       let totalArticles = 0
 
-      const gated = gatedShapeLayers(campaignId)
-
-      for (const player of players) {
-        const visible = visibleSetsFor(player, grants, articleIds)
-        const allowed = shapeLayersFor(player, grants)
-        const bundle = buildPlayerBundle(
-          player, articles, visible, userDataPath, imageAbs,
-          worldMaps.map(m => ({ ...m, shapes: filterShapesByLayer(m.shapes, gated, allowed) })),
-        )
+      for (const { player, bundle, images } of projectPlayers(campaignId, players)) {
+        for (const [base, src] of images) imageAbs.set(base, src)
         totalArticles += bundle.articles.length
         if (bundle.articles.length === 0) {
           warnings.push(`"${player.username}" can see nothing yet — share a page with them or the party.`)
@@ -546,9 +589,7 @@ export function registerPublishIPC() {
       // usual same-size/newer-destination skip can leave a stale one in place
       // (a git checkout can bump its mtime past a same-length rebuild) —
       // pairing it with the wrong content-hashed chunk and blanking the site.
-      const viewerDist = app.isPackaged
-        ? path.join(process.resourcesPath, 'player-viewer')
-        : path.join(app.getAppPath(), 'dist-viewer')
+      const viewerDist = viewerDistPath()
       if (fs.existsSync(path.join(viewerDist, 'index.html'))) {
         fs.rmSync(path.join(outDir, 'assets'), { recursive: true, force: true })
         await copyDirContentsAsync(viewerDist, outDir, undefined, true)

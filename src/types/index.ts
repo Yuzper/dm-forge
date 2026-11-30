@@ -352,6 +352,9 @@ export interface MasterLootTable {
 export interface StatBlockEntry {
   name: string
   desc: string
+  // Item properties only: where the ability sits on the player's action cheat
+  // sheet. Absent = not an action (a passive property).
+  economy?: 'action' | 'bonus' | 'reaction' | 'other'
 }
 
 export interface StatBlock {
@@ -946,6 +949,27 @@ export interface ElectronAPI {
   pushPlayerSite:        (campaignId: number) => Promise<PushResult>
   connectPlayerSiteRepo: (campaignId: number, url: string) => Promise<ConnectRepoResult>
 
+  // The player portal (portal-server/). The token is write-only from here.
+  getPortalConfig:       (campaignId: number) => Promise<{ url: string; hasToken: boolean }>
+  setPortalConfig:       (campaignId: number, data: { url: string; token?: string }) => Promise<{ success: boolean; url?: string; hasToken?: boolean; error?: string }>
+  portalStatus:          (campaignId: number) => Promise<{ success: boolean; status?: PortalStatus; error?: string }>
+  pushToPortal:          (campaignId: number) => Promise<PortalPushResult>
+  resetPortalPassword:   (campaignId: number, playerId: number) => Promise<{ success: boolean; status?: PortalStatus; error?: string }>
+  pullFromPortal:        (campaignId: number) => Promise<PortalPullResult>
+
+  // Items the DM has given players, and the players' own notes (read-only copy)
+  getInventory:          (campaignId: number) => Promise<InventoryEntry[]>
+  setItemHolders:        (campaignId: number, articleId: number, playerIds: number[]) => Promise<InventoryEntry[]>
+  updateInventoryItem:   (id: number, data: { quantity?: number; attuned?: boolean; note?: string }) => Promise<InventoryEntry | null>
+  removeInventoryItem:   (id: number) => Promise<void>
+  getPlayerNotesForArticle: (articleId: number) => Promise<PlayerNotesRow | null>
+  getPlayerBuildForArticle: (articleId: number) => Promise<PlayerBuildRow | null>
+
+  // Rules: the DM's private rule packs (userData/rule-packs) and the party level
+  getRulePacks:          (campaignId?: number) => Promise<RulePacksInfo>
+  openRulePacksFolder:   () => Promise<string>
+  setPartyLevel:         (campaignId: number, level: number | null) => Promise<number | null>
+
   // Native context menus — see src/hooks/useContextMenu.ts for the caller side.
   popupMenu:             (template: MenuTemplateItem[]) => Promise<string | null>
 
@@ -1055,6 +1079,99 @@ export interface PushResult {
   hint?: string
 }
 
+// ── Player portal ─────────────────────────────────────────────────────────────
+
+// One account on the portal server. `password_set_by` turns to 'player' once
+// they change it, after which the password DM Forge holds no longer works.
+export interface PortalAccount {
+  player_id: number
+  username: string
+  display_name: string
+  password_set_by: 'dm' | 'player'
+  password_changed_at: string
+  last_login_at: string | null
+  disabled: boolean
+  has_bundle: boolean
+}
+
+export interface PortalStatus {
+  campaign: { uuid: string; name: string | null } | null
+  public_url: string
+  published_at: string | null
+  accounts: PortalAccount[]
+}
+
+// One special item a player holds. `note` is shown to the player.
+export interface InventoryEntry {
+  id: number
+  campaign_id: number
+  player_id: number
+  article_id: number
+  quantity: number
+  attuned: number
+  note: string
+  created_at: string
+  article_title: string
+  article_type: string
+}
+
+// A player's own notes as last pulled from the portal (TipTap JSON).
+export interface PlayerNotesRow {
+  player_id: number
+  display_name: string
+  username: string
+  content: string
+  version: number
+  updated_at: string | null
+  pulled_at: string
+}
+
+export interface PortalPullResult {
+  success: boolean
+  error?: string
+  notes?: number      // players with notes on the server
+  changed?: number    // of those, how many changed since the last pull
+  builds?: number
+  buildsChanged?: number
+}
+
+// A player's character build as last pulled from the portal (shared/rules Build JSON).
+export interface PlayerBuildRow {
+  player_id: number
+  campaign_id: number
+  display_name: string
+  username: string
+  build: string
+  version: number
+  updated_at: string | null
+  pulled_at: string
+}
+
+export interface RulePacksInfo {
+  dir: string
+  files: { file: string; id?: string; name?: string; error?: string }[]
+  packs: any[]
+  ruleset: string | null
+  partyLevel: number | null
+  partyLevelSet: boolean
+}
+
+export interface PortalPushResult {
+  success: boolean
+  error?: string
+  warnings?: string[]
+  stats?: {
+    players: number
+    articles: number
+    images: number
+    imagesUploaded: number
+    uploadedBytes: number
+    imagesRemoved: number
+  }
+  notes?: { notes: number; changed: number; builds: number; buildsChanged: number }   // pulled at the end of the push
+  status?: PortalStatus
+}
+
 // One player's bundle exactly as publish would build it, handed back
 // unencrypted for preview-as-player. `imagePaths` maps the bundle's relative
 // "images/x.png" basenames to absolute files on disk so the preview can render
@@ -1078,8 +1195,11 @@ export interface PlayerBundleArticle {
   infoTracks: { label: string; value: string }[]
   milestones: { label: string; date: string }[]
   statblock?: string
+  // Present only on items this player holds (whitelisted ItemStatBlock fields).
+  itemBlock?: ItemStatBlock
   updated_at: string
   hash: string
+  audience?: 'party' | 'you'
 }
 
 export interface PlayerBundle {
@@ -1092,6 +1212,7 @@ export interface PlayerBundle {
     pois: any[]
     shapes: any[]
   }[]
+  inventory: { articleId: number; quantity: number; attuned: boolean; note: string }[]
 }
 
 

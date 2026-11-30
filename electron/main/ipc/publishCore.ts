@@ -209,6 +209,11 @@ export interface VisibleSets {
   pois: Set<number>
   shapes: Set<number>
   layers: Set<number>
+  // Articles shared with the whole party. Anything else in `articles` reached
+  // this player alone (a personal grant, or their own character page), which is
+  // what the viewer's "For you" shelf shows. Optional so callers that don't
+  // care (tests, older probes) can leave it out; the bundle then has no audience.
+  partyArticles?: Set<number>
 }
 
 // Deny-by-default with an explicit inherit fallback: a map feature with no grant
@@ -236,6 +241,40 @@ function featureVisible(
   return { visible: articleId != null, articleId }
 }
 
+// One special item a player holds (a row of the inventory table).
+export interface InventoryInput {
+  article_id: number
+  quantity: number
+  attuned: number | boolean
+  note: string
+}
+
+// The item block of an item the player holds, field by field — the same
+// whitelist rule as articles, so a field added to the editor later can't ride
+// along by accident. Null when there is nothing in it.
+export function projectItemBlock(json: string | null | undefined) {
+  let ib: any
+  try { ib = JSON.parse(json || '') } catch { return null }
+  if (!ib || typeof ib !== 'object') return null
+  const str = (v: unknown) => (typeof v === 'string' ? v : '')
+  const out = {
+    category: str(ib.category),
+    rarity: str(ib.rarity),
+    requiresAttunement: ib.requiresAttunement === true,
+    attunementNote: str(ib.attunementNote),
+    description: str(ib.description),
+    properties: (Array.isArray(ib.properties) ? ib.properties : [])
+      .map((p: any) => ({
+        name: str(p?.name), desc: str(p?.desc),
+        // Where it goes on the holder's cheat sheet; anything else is dropped.
+        ...(['action', 'bonus', 'reaction', 'other'].includes(p?.economy) ? { economy: p.economy } : {}),
+      }))
+      .filter((p: { name: string; desc: string }) => p.name || p.desc),
+  }
+  const empty = !out.category && !out.rarity && !out.requiresAttunement && !out.description.trim() && out.properties.length === 0
+  return empty ? null : out
+}
+
 // Stable fingerprint of what a player actually receives for one article. The
 // viewer diffs this to show "what changed since your last visit"; `updated_at`
 // can't do that job, because editing a DM-only paragraph bumps it without
@@ -254,8 +293,12 @@ export function buildPlayerBundle(
   userDataPath: string,
   imageAbs: Map<string, string>,
   worldMaps: WorldMapInput[] = [],
+  // Items this player holds. Their pages must already be in `visible.articles`
+  // (publish.ts adds them); this only decides which item blocks ship.
+  inventory: InventoryInput[] = [],
 ) {
   const visibleIds = visible.articles
+  const ownedIds = new Set(inventory.map(i => i.article_id))
   const visibleArticles = articles.filter(a => visibleIds.has(a.id))
   const visibleTitlesLower = new Set(visibleArticles.map(a => a.title.toLowerCase()))
   const titleToId = new Map<string, number>(visibleArticles.map(a => [a.title.toLowerCase(), a.id]))
@@ -312,8 +355,16 @@ export function buildPlayerBundle(
       milestones,
       // Own player-character stat block only — every other statblock is stripped.
       statblock: a.id === player.pc_article_id ? a.statblock : undefined,
+      // Item stats only for items this player holds; everyone else gets the page
+      // (if shared with them) but never the item block.
+      itemBlock: ownedIds.has(a.id) ? projectItemBlock(a.item_block) ?? undefined : undefined,
     }
-    projected.push({ ...body, updated_at: a.updated_at, hash: contentHash(body) })
+    // Audience sits outside the hash: moving a page from one player to the whole
+    // party changes nothing on it, so it shouldn't show up as "Updated".
+    const audience = visible.partyArticles
+      ? { audience: visible.partyArticles.has(a.id) ? 'party' : 'you' }
+      : {}
+    projected.push({ ...body, updated_at: a.updated_at, hash: contentHash(body), ...audience })
   }
 
   // Backlinks from the SCRUBBED link sets: target id → [{id,title}] of linkers.
@@ -401,6 +452,15 @@ export function buildPlayerBundle(
     backlinks,
     tagIndex,
     maps,
+    // What the player holds, pointing at item pages in `articles`.
+    inventory: inventory
+      .filter(i => visibleIds.has(i.article_id))
+      .map(i => ({
+        articleId: i.article_id,
+        quantity: Math.max(1, Number(i.quantity) || 1),
+        attuned: !!i.attuned,
+        note: i.note || '',
+      })),
   }
 }
 

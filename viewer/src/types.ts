@@ -16,6 +16,28 @@ export interface PArticle {
   // "since your last visit" diff; absent in bundles published before format 2,
   // where the code falls back to updated_at.
   hash?: string
+  // 'you' = shared with this player alone (a personal grant, or their own
+  // character). Absent in bundles published before the portal.
+  audience?: 'party' | 'you'
+  // Only on items this player holds.
+  itemBlock?: PItemBlock
+}
+
+export interface PItemBlock {
+  category: string
+  rarity: string
+  requiresAttunement: boolean
+  attunementNote: string
+  description: string
+  properties: { name: string; desc: string; economy?: 'action' | 'bonus' | 'reaction' | 'other' }[]
+}
+
+// A special item the DM gave this player; `articleId` is its page.
+export interface PInventoryItem {
+  articleId: number
+  quantity: number
+  attuned: boolean
+  note: string
 }
 
 export interface PPoi {
@@ -62,6 +84,10 @@ export interface Bundle {
   backlinks: Record<number, { id: number; title: string }[]>
   tagIndex: Record<string, number[]>
   maps?: PMap[]
+  inventory?: PInventoryItem[]
+  // What the character builder needs (absent when the campaign has no rules
+  // data): the ruleset id, the party level, and the DM's private rule packs.
+  rules?: { ruleset: string | null; partyLevel: number | null; packs: any[] } | null
 }
 
 export interface EncryptedBundle {
@@ -71,10 +97,14 @@ export interface EncryptedBundle {
   ct: string     // base64 (ciphertext || 16-byte GCM tag)
 }
 
+// site.json. The static export writes one with the encryption parameters; the
+// portal server answers with mode 'portal' and no crypto at all (the server
+// does the gatekeeping there).
 export interface SiteInfo {
   format: number
   campaign: string
-  generatedAt: string
-  kdf: { name: string; hash: string; iterations: number; keyLen: number }
-  cipher: string
+  mode?: 'portal'
+  generatedAt?: string
+  kdf?: { name: string; hash: string; iterations: number; keyLen: number }
+  cipher?: string
 }

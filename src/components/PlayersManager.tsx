@@ -6,7 +6,14 @@ import { Trash2, Plus, X, Upload, Loader2, Eye, FolderOpen, GitBranch, CloudUplo
 import { useStore } from '../store/store'
 import Modal from './Modal'
 import PlayerSitePreview from './PlayerSitePreview'
+import PortalPanel from './PortalPanel'
+import InventoryManager from './InventoryManager'
 import type { Player, ArticleSummary, PublishResult, GitSiteStatus, PushResult, ConnectRepoResult } from '../types'
+
+// Where this DM publishes to. The static site keeps working alongside the
+// portal until it is retired (docs/player-portal-plan.md §8).
+type PublishTarget = 'portal' | 'static'
+const TARGET_KEY = 'players-publish-target'
 
 function PlayerRow({ player, pcOptions, onUpdate, onDelete }: {
   player: Player
@@ -75,6 +82,9 @@ export default function PlayersManager() {
   const [connectResult, setConnectResult] = useState<ConnectRepoResult | null>(null)
   const [pushing, setPushing] = useState(false)
   const [pushResult, setPushResult] = useState<PushResult | null>(null)
+  const [target, setTargetState] = useState<PublishTarget>(
+    () => localStorage.getItem(TARGET_KEY) === 'portal' ? 'portal' : 'static')
+  const setTarget = (t: PublishTarget) => { setTargetState(t); localStorage.setItem(TARGET_KEY, t) }
 
   // Git state is read, never cached across actions — the DM may commit or push
   // from their own terminal while this modal is open, and a stale "12 changes"
@@ -164,9 +174,9 @@ export default function PlayersManager() {
   return (
     <Modal title="Players" onClose={close} style={{ width: 720, maxWidth: '92vw' }}>
       <p style={{ fontSize: 12, color: 'var(--text-muted)', margin: '0 0 14px' }}>
-        Each player logs into the published player site with their username and password.
-        Link a player-character article to auto-share it (and its stat block) with them.
-        The password is stored locally so it can be re-used when you publish.
+        Each player logs in with their username and password. Link a player-character
+        article to auto-share it (and its stat block) with them. On the portal this is the
+        password their account starts with; they can change it there.
       </p>
 
       {players.length > 0 && (
@@ -193,8 +203,24 @@ export default function PlayersManager() {
         {error && <div style={{ fontSize: 11, color: 'var(--danger, #c0432f)', marginTop: 6 }}>{error}</div>}
       </div>
 
+      <InventoryManager players={players} />
+
       {/* Publish */}
       <div style={{ marginTop: 18, paddingTop: 14, borderTop: '1px solid var(--border)' }}>
+        <div style={{ display: 'flex', gap: 4, marginBottom: 12 }}>
+          {([['portal', 'Portal'], ['static', 'Static site']] as const).map(([t, label]) => (
+            <button key={t} className={'btn btn-sm' + (target === t ? '' : ' btn-ghost')} onClick={() => setTarget(t)}
+              style={target === t ? { borderColor: 'var(--gold-dim)', color: 'var(--gold)' } : undefined}>
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {target === 'portal' && currentCampaign && (
+          <PortalPanel campaignId={currentCampaign.id} players={players} onPreview={() => setPreviewOpen(true)} />
+        )}
+
+        {target === 'static' && <>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10, flexWrap: 'wrap' }}>
           <FolderOpen size={12} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
           <span style={{
@@ -307,6 +333,7 @@ export default function PlayersManager() {
             {result.warnings.map((w, i) => <li key={i}>{w}</li>)}
           </ul>
         )}
+        </>}
       </div>
 
       {previewOpen && <PlayerSitePreview onClose={() => setPreviewOpen(false)} />}

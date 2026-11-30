@@ -1,0 +1,35 @@
+# /opt/stacks/dm-portal/compose.yaml
+#
+# Two processes from one image, on two ports, both bound to localhost only:
+#   player  127.0.0.1:8000  ->  tailscale funnel (public, the players' address)
+#   dm      127.0.0.1:8001  ->  tailscale serve  (tailnet only, DM Forge talks to it)
+# Only the dm container gets .env, so the internet-facing process never holds
+# the DM token.
+
+x-hardening: &hardening
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  restart: unless-stopped
+  volumes:
+    - ./data:/data
+
+services:
+  player:
+    <<: *hardening
+    build: .
+    image: dm-portal:latest
+    command: ["uvicorn", "app.player_app:app", "--host", "0.0.0.0", "--port", "8000",
+              "--proxy-headers", "--forwarded-allow-ips", "*", "--no-server-header"]
+    ports: ["127.0.0.1:8000:8000"]
+    environment:
+      PORTAL_COOKIE_SECURE: "1"
+
+  dm:
+    <<: *hardening
+    image: dm-portal:latest
+    depends_on: [player]
+    command: ["uvicorn", "app.dm_app:app", "--host", "0.0.0.0", "--port", "8001", "--no-server-header"]
+    ports: ["127.0.0.1:8001:8001"]
+    env_file: .env

@@ -28,6 +28,9 @@ import {
 import { campaignPresentDay, getCampaignCalendar, yearLength } from '../../utils/timelineGeometry'
 import LocationMapSection from '../LocationMapSection'
 import AudienceControl from '../AudienceControl'
+import ItemHoldersControl from '../ItemHoldersControl'
+import PlayerNotesPanel from './PlayerNotesPanel'
+import BuildSummaryPanel from './BuildSummaryPanel'
 import { useArticleContextMenu } from '../../hooks/useContextMenu'
 import TrackVisibilityControl, { effectiveTrackMode, trackModePlayers } from './TrackVisibilityControl'
 import type { TrackVisibility, TrackVisMode } from '../../types'
@@ -917,6 +920,7 @@ export function ArticleEditor({ article, onBack, backLabel = 'Back to Wiki' }: {
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '0 16px', borderLeft: '1px solid var(--border)', flexShrink: 0 }}>
           <AudienceControl entityType="article" entityId={article.id} />
+          {(articleType === 'item' || articleType === 'artifact') && <ItemHoldersControl articleId={article.id} />}
           {readMode ? (
             <button className="btn btn-sm" onClick={() => setReadMode(false)}>Edit</button>
           ) : (
@@ -1001,6 +1005,10 @@ export function ArticleEditor({ article, onBack, backLabel = 'Back to Wiki' }: {
                 ) : <StatBlockEditor value={statblock} onChange={sb => { setStatblock(sb); setDirty(true) }} showLevel={articleType === 'playerCharacter' || articleType === 'character'} showCR={articleType === 'character'} />}
               </div>
             )}
+
+            {/* What the player wrote about their character in the portal */}
+            {articleType === 'playerCharacter' && <BuildSummaryPanel articleId={article.id} />}
+            {articleType === 'playerCharacter' && <PlayerNotesPanel articleId={article.id} />}
 
             {/* Item stat block — magic-item "Wondrous item, uncommon" block */}
             {hasItemBlock && (

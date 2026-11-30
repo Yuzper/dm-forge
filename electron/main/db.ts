@@ -375,6 +375,47 @@ export function initDatabase() {
     CREATE INDEX IF NOT EXISTS idx_shapes_map ON map_shapes(map_id);
   `)
 
+  // Player portal (docs/player-portal-plan.md, Stage 2).
+  //   inventory     — special items the DM has given a player. Owning is not a
+  //                   visibility grant: it is its own fact, but an owned item's
+  //                   page and item block always reach its owner.
+  //   player_notes  — each player's own notes, written in the portal and pulled
+  //                   down on sync. The server is where they're edited; this is
+  //                   the DM's read-only copy.
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS inventory (
+      id          INTEGER PRIMARY KEY AUTOINCREMENT,
+      campaign_id INTEGER NOT NULL REFERENCES campaigns(id) ON DELETE CASCADE,
+      player_id   INTEGER NOT NULL REFERENCES players(id)   ON DELETE CASCADE,
+      article_id  INTEGER NOT NULL REFERENCES articles(id)  ON DELETE CASCADE,
+      quantity    INTEGER NOT NULL DEFAULT 1,
+      attuned     INTEGER NOT NULL DEFAULT 0,
+      note        TEXT    NOT NULL DEFAULT '',   -- shown to the player
+      created_at  TEXT    NOT NULL DEFAULT (datetime('now')),
+      UNIQUE(player_id, article_id)
+    );
+    CREATE INDEX IF NOT EXISTS idx_inventory_campaign ON inventory(campaign_id);
+    CREATE INDEX IF NOT EXISTS idx_inventory_article ON inventory(article_id);
+
+    CREATE TABLE IF NOT EXISTS player_notes (
+      player_id  INTEGER PRIMARY KEY REFERENCES players(id) ON DELETE CASCADE,
+      content    TEXT    NOT NULL DEFAULT '',    -- TipTap JSON, sanitised by the server
+      version    INTEGER NOT NULL DEFAULT 0,
+      updated_at TEXT,
+      pulled_at  TEXT    NOT NULL DEFAULT (datetime('now'))
+    );
+
+    -- Each player's character build from the portal (shared/rules Build). The
+    -- DM's read-only copy: the player is the only one who edits it.
+    CREATE TABLE IF NOT EXISTS player_builds (
+      player_id  INTEGER PRIMARY KEY REFERENCES players(id) ON DELETE CASCADE,
+      build      TEXT    NOT NULL,
+      version    INTEGER NOT NULL DEFAULT 0,
+      updated_at TEXT,
+      pulled_at  TEXT    NOT NULL DEFAULT (datetime('now'))
+    );
+  `)
+
   // ── Migrations for existing databases ────────────────────────────────────────
   const articleCols = db.pragma('table_info(articles)') as { name: string }[]
   if (!articleCols.some(c => c.name === 'tracks')) {
@@ -550,6 +591,11 @@ export function initDatabase() {
   // is a git operation, and doing them would mean holding an API token.
   if (!campaignCols.some(c => c.name === 'player_site_repo')) {
     db.exec(`ALTER TABLE campaigns ADD COLUMN player_site_repo TEXT`)
+  }
+  // The level the party may reach in the portal's builder. NULL = derived from
+  // the player-character stat blocks at push time (the highest level there).
+  if (!campaignCols.some(c => c.name === 'party_level')) {
+    db.exec(`ALTER TABLE campaigns ADD COLUMN party_level INTEGER`)
   }
   // Calendar definition (JSON: unitName, spans[], campaign start date). NULL
   // falls back to a single 365-day span anchored to timeline_base_year.

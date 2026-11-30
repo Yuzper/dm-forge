@@ -8,3 +8,9 @@ dist-viewer/
 *.dmg
 *.exe
 *.AppImage
+# Player portal server (local dev)
+portal-server/.venv/
+portal-server/.dev-data/
+portal-server/data/
+portal-server/.env
+__pycache__/

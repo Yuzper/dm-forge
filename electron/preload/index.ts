@@ -263,6 +263,31 @@ contextBridge.exposeInMainWorld('api', {
   connectPlayerSiteRepo: (campaignId: number, url: string) =>
                          ipcRenderer.invoke('publish:connect-repo', campaignId, url),
 
+  // The player portal (portal-server/). The DM token stays in the main process.
+  getPortalConfig:     (campaignId: number) => ipcRenderer.invoke('portal:get-config', campaignId),
+  setPortalConfig:     (campaignId: number, data: { url: string; token?: string }) =>
+                         ipcRenderer.invoke('portal:set-config', campaignId, data),
+  portalStatus:        (campaignId: number) => ipcRenderer.invoke('portal:status', campaignId),
+  pushToPortal:        (campaignId: number) => ipcRenderer.invoke('portal:push', campaignId),
+  resetPortalPassword: (campaignId: number, playerId: number) =>
+                         ipcRenderer.invoke('portal:reset-password', campaignId, playerId),
+  pullFromPortal:      (campaignId: number) => ipcRenderer.invoke('portal:pull', campaignId),
+
+  // Items the DM has given players, and the players' own notes (read-only copy)
+  getInventory:        (campaignId: number) => ipcRenderer.invoke('inventory:get-all', campaignId),
+  setItemHolders:      (campaignId: number, articleId: number, playerIds: number[]) =>
+                         ipcRenderer.invoke('inventory:set-holders', campaignId, articleId, playerIds),
+  updateInventoryItem: (id: number, data: { quantity?: number; attuned?: boolean; note?: string }) =>
+                         ipcRenderer.invoke('inventory:update', id, data),
+  removeInventoryItem: (id: number) => ipcRenderer.invoke('inventory:remove', id),
+  getPlayerNotesForArticle: (articleId: number) => ipcRenderer.invoke('players:notes-for-article', articleId),
+  getPlayerBuildForArticle: (articleId: number) => ipcRenderer.invoke('players:build-for-article', articleId),
+
+  // Rules: the DM's private rule packs (userData/rule-packs) and the party level
+  getRulePacks:        (campaignId?: number) => ipcRenderer.invoke('rules:get-packs', campaignId),
+  openRulePacksFolder: () => ipcRenderer.invoke('rules:open-packs-folder'),
+  setPartyLevel:       (campaignId: number, level: number | null) => ipcRenderer.invoke('rules:set-party-level', campaignId, level),
+
   // Native context menus. The template is data only; the renderer keeps the
   // behaviour and dispatches on the id that comes back (null = dismissed).
   popupMenu:           (template: any[]) => ipcRenderer.invoke('menu:popup', template),

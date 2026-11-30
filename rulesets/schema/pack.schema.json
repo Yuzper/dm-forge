@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dm-forge.local/schema/pack.schema.json",
+  "title": "DM Forge rule pack",
+  "description": "Extra rules content on top of a ruleset (homebrew, other books). Same entry shapes as the ruleset; ids must start with \"<pack id>:\". Text is required (use \"\" while you're still typing it in); mechanics are optional. See shared/rules/types.ts for the reference.",
+  "type": "object",
+  "required": ["id", "name", "extends", "version"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "$comment": { "type": "string" },
+    "id": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Short id; every entry id starts with it, e.g. \"table:owlin\"." },
+    "name": { "type": "string" },
+    "extends": { "const": "dnd2014", "description": "The ruleset this pack adds to." },
+    "version": { "type": "string" },
+    "classes": { "type": "array", "items": { "$ref": "#/$defs/class" } },
+    "subclasses": { "type": "array", "items": { "$ref": "#/$defs/subclass" } },
+    "species": { "type": "array", "items": { "$ref": "#/$defs/species" } },
+    "backgrounds": { "type": "array", "items": { "$ref": "#/$defs/background" } },
+    "feats": { "type": "array", "items": { "$ref": "#/$defs/feat" } },
+    "spells": { "type": "array", "items": { "$ref": "#/$defs/spell" } }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "ability": { "enum": ["str", "dex", "con", "int", "wis", "cha"] },
+    "economy": { "enum": ["action", "bonus", "reaction", "other"], "description": "Where it shows on the cheat sheet. 'other' = free or special timing." },
+    "abilityMap": { "type": "object", "propertyNames": { "$ref": "#/$defs/ability" }, "additionalProperties": { "type": "integer" } },
+    "grant": {
+      "description": "What a feature does mechanically. Templates in summary/uses: {counter:name}, {mod:cha}, {prof}, {level:fighter}, {level}.",
+      "oneOf": [
+        { "type": "object", "required": ["type", "economy"], "properties": {
+          "type": { "const": "action" }, "economy": { "$ref": "#/$defs/economy" }, "name": { "type": "string" },
+          "summary": { "type": "string", "description": "One line for the cheat sheet. Defaults to the first sentence of desc." },
+          "uses": { "type": "string", "description": "e.g. \"1/short rest\" or \"{mod:wis}/long rest\"" },
+          "minLevel": { "type": "integer", "minimum": 1, "maximum": 20 } }, "additionalProperties": false },
+        { "type": "object", "required": ["type", "value"], "properties": { "type": { "const": "proficiency" }, "value": { "type": "string", "description": "skill:x, armor:heavy, weapon:martial, tool:x, language:x" } }, "additionalProperties": false },
+        { "type": "object", "required": ["type", "value"], "properties": { "type": { "const": "hpPerLevel" }, "value": { "type": "integer" } }, "additionalProperties": false },
+        { "type": "object", "required": ["type", "attacks"], "properties": { "type": { "const": "extraAttack" }, "attacks": { "type": "integer" } }, "additionalProperties": false },
+        { "type": "object", "required": ["type"], "properties": { "type": { "const": "halfProficiency" } }, "additionalProperties": false },
+        { "type": "object", "required": ["type", "spell"], "properties": { "type": { "const": "spell" }, "spell": { "type": "string" }, "minLevel": { "type": "integer" }, "note": { "type": "string" } }, "additionalProperties": false }
+      ]
+    },
+    "option": {
+      "type": "object", "required": ["id", "name", "desc"],
+      "properties": {
+        "id": { "type": "string" }, "name": { "type": "string" }, "desc": { "type": "string" },
+        "grants": { "type": "array", "items": { "$ref": "#/$defs/grant" } },
+        "prereq": { "type": "object", "properties": { "level": { "type": "integer" }, "spell": { "type": "string" }, "option": { "type": "string" } }, "additionalProperties": false },
+        "$comment": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "choice": {
+      "type": "object", "required": ["kind"],
+      "properties": {
+        "kind": { "enum": ["option", "asi", "skill", "expertise", "spell", "abilityBonus", "proficiency"] },
+        "pick": { "type": "integer", "minimum": 0 },
+        "options": { "type": "array", "items": { "$ref": "#/$defs/option" } },
+        "from": { "type": "array", "items": { "type": "string" }, "description": "Allowed ids. Empty = any of that kind." },
+        "amount": { "type": "integer", "description": "abilityBonus: how much each pick adds." },
+        "filter": { "type": "object", "properties": { "class": { "type": "string" }, "level": { "type": "integer" } }, "additionalProperties": false },
+        "pickFromCounter": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "feature": {
+      "type": "object", "required": ["id", "name", "desc"],
+      "properties": {
+        "id": { "type": "string" }, "name": { "type": "string" },
+        "desc": { "type": "string", "description": "The rules text, as written in your book." },
+        "grants": { "type": "array", "items": { "$ref": "#/$defs/grant" } },
+        "choice": { "$ref": "#/$defs/choice" },
+        "hidden": { "type": "boolean" },
+        "replaces": { "type": "array", "items": { "type": "string" } },
+        "$comment": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "levels": { "type": "object", "propertyNames": { "pattern": "^([1-9]|1[0-9]|20)$" }, "additionalProperties": { "type": "array", "items": { "type": "string" } }, "description": "Class level -> feature ids gained at that level." },
+    "features": { "type": "object", "additionalProperties": { "$ref": "#/$defs/feature" } },
+    "class": {
+      "type": "object", "required": ["id", "name", "hitDie", "subclassLevel", "subclassTitle", "savingThrows", "proficiencies", "skillChoice", "multiclass", "levels", "features"],
+      "properties": {
+        "id": { "type": "string" }, "name": { "type": "string" }, "hitDie": { "enum": [6, 8, 10, 12] },
+        "subclassLevel": { "type": "integer" }, "subclassTitle": { "type": "string" },
+        "savingThrows": { "type": "array", "items": { "$ref": "#/$defs/ability" } },
+        "proficiencies": { "type": "array", "items": { "type": "string" } },
+        "skillChoice": { "type": "object" }, "multiclass": { "type": "object" }, "spellcasting": { "type": "object" },
+        "levels": { "$ref": "#/$defs/levels" }, "counters": { "type": "object" }, "features": { "$ref": "#/$defs/features" },
+        "$comment": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "subclass": {
+      "type": "object", "required": ["id", "name", "class", "levels", "features"],
+      "properties": {
+        "id": { "type": "string" }, "name": { "type": "string" },
+        "class": { "type": "string", "description": "e.g. dnd2014:fighter" },
+        "levels": { "$ref": "#/$defs/levels" }, "features": { "$ref": "#/$defs/features" },
+        "spells": { "type": "array", "items": { "type": "object", "required": ["classLevel", "spell", "mode"], "properties": {
+          "classLevel": { "type": "integer" }, "spell": { "type": "string" },
+          "mode": { "enum": ["always", "expanded"], "description": "always = always prepared (domains, circles); expanded = added to the class list (warlock patrons)." },
+          "requires": { "type": "string" } }, "additionalProperties": false } },
+        "$comment": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "species": {
+      "type": "object", "required": ["id", "name", "features"],
+      "properties": {
+        "id": { "type": "string" }, "name": { "type": "string" },
+        "parent": { "type": "string", "description": "For a subspecies: its species id." },
+        "speed": { "type": "integer" }, "size": { "type": "string" },
+        "abilityBonuses": { "$ref": "#/$defs/abilityMap" },
+        "languages": { "type": "array", "items": { "type": "string" } },
+        "features": { "type": "array", "items": { "$ref": "#/$defs/feature" } },
+        "desc": { "type": "string" }, "$comment": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "background": {
+      "type": "object", "required": ["id", "name", "proficiencies", "feature"],
+      "properties": {
+        "id": { "type": "string" }, "name": { "type": "string" },
+        "proficiencies": { "type": "array", "items": { "type": "string" } },
+        "feature": { "type": "object", "required": ["name", "desc"], "properties": { "name": { "type": "string" }, "desc": { "type": "string" } }, "additionalProperties": false },
+        "choices": { "type": "array", "items": { "allOf": [{ "$ref": "#/$defs/choice" }], "required": ["id", "name", "kind", "pick"] } },
+        "desc": { "type": "string" }, "$comment": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "feat": {
+      "type": "object", "required": ["id", "name", "desc"],
+      "properties": {
+        "id": { "type": "string" }, "name": { "type": "string" }, "desc": { "type": "string" },
+        "prereq": { "type": "object", "properties": { "abilities": { "$ref": "#/$defs/abilityMap" }, "text": { "type": "string" } }, "additionalProperties": false },
+        "grants": { "type": "array", "items": { "$ref": "#/$defs/grant" } },
+        "choice": { "$ref": "#/$defs/choice" }, "$comment": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "spell": {
+      "type": "object", "required": ["id", "name", "level", "school", "castingTime", "range", "components", "duration", "ritual", "concentration", "desc", "classes"],
+      "properties": {
+        "id": { "type": "string" }, "name": { "type": "string" }, "level": { "type": "integer", "minimum": 0, "maximum": 9 },
+        "school": { "type": "string" }, "castingTime": { "type": "string" }, "range": { "type": "string" },
+        "components": { "type": "string" }, "duration": { "type": "string" },
+        "ritual": { "type": "boolean" }, "concentration": { "type": "boolean" },
+        "desc": { "type": "string" }, "higherLevels": { "type": "string" },
+        "classes": { "type": "array", "items": { "type": "string" } },
+        "subclasses": { "type": "array", "items": { "type": "string" } }, "$comment": { "type": "string" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

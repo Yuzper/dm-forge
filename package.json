@@ -76,6 +76,10 @@
       {
         "from": "dist-viewer",
         "to": "player-viewer"
+      },
+      {
+        "from": "rulesets/schema/pack.schema.json",
+        "to": "pack.schema.json"
       }
     ],
     "publish": {

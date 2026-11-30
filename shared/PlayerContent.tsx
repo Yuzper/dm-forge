@@ -49,8 +49,13 @@ function applyMarks(text: ReactNode, marks: Node['marks'], onWikiLink: (title: s
       // The editor's own web-link mark. Here it is an ordinary anchor: the
       // player site is a static page in a real browser, so the browser opens it.
       case 'webLink': {
-        const href = m.attrs?.href
-        el = <a href={href} target="_blank" rel="noreferrer noopener">{el}</a>
+        // Only web and mail addresses become links. This renderer also shows
+        // text players wrote (their notes, inside DM Forge), so a javascript:
+        // or file: href must never make it into an anchor.
+        const href = String(m.attrs?.href ?? '')
+        el = /^(https?:|mailto:)/i.test(href)
+          ? <a href={href} target="_blank" rel="noreferrer noopener">{el}</a>
+          : el
         break
       }
       case 'wikiLink': {
