@@ -1,6 +1,6 @@
 // path: src/components/CombatPanel.tsx
 import { useState, useEffect, useRef, useCallback } from 'react'
-import { useStore } from '../store/store'
+import { useStore, useStorePick } from '../store/store'
 import { useMapContext } from '../context/MapContext'
 import { X, Plus, Search, Save, Dices, Swords, ScrollText, ChevronDown, Scale } from 'lucide-react'
 import RichEditor from './RichEditor'
@@ -20,7 +20,9 @@ export default function CombatPanel({ readMode }: { readMode?: boolean }) {
   // Map state + actions come from context
   const { selectedPOI, poiPanelOpen, selectPOI, updatePOI, deletePOI } = useMapContext()
   // Campaign context stays in global store
-  const { currentCampaign, openStatBlockOverlay, setHintContext } = useStore()
+  const { currentCampaign, openStatBlockOverlay, setHintContext } = useStorePick(
+    'currentCampaign', 'openStatBlockOverlay', 'setHintContext',
+  )
 
   // Surface the combat-tracker hint while the combatants tab is open; restore the
   // session hint otherwise (combat panels only ever appear within a session).

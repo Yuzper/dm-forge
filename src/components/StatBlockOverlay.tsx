@@ -1,7 +1,7 @@
 // path: src/components/StatBlockOverlay.tsx
 import { useState, useEffect, useRef } from 'react'
 import { X } from 'lucide-react'
-import { useStore } from '../store/store'
+import { useStorePick } from '../store/store'
 import type { StatBlockOverlayEntry } from '../store/store'
 import type { Article } from '../types'
 import { parseStatBlock } from '../types'
@@ -13,7 +13,7 @@ interface Props {
 }
 
 export default function StatBlockOverlay({ overlay, index }: Props) {
-  const { closeStatBlockOverlay } = useStore()
+  const { closeStatBlockOverlay } = useStorePick('closeStatBlockOverlay')
   const [article, setArticle] = useState<Article | null>(null)
 
   // Drag state — initialise staggered so multiple overlays don't pile up exactly

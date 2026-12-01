@@ -7,7 +7,7 @@
 // row means, and what it does, is derived once in `useSidebarNav` and rendered
 // by both.
 import type React from 'react'
-import { useStore } from '../../store/store'
+import { useStorePick } from '../../store/store'
 import { useNavSections } from '../../modules/useModules'
 import type { Location } from '../../store/location'
 import type { LucideIcon } from 'lucide-react'
@@ -34,7 +34,9 @@ export interface SidebarNavItem {
  * has no single shared presentation.
  */
 export function useSidebarNav(): SidebarNavItem[] {
-  const { view, campaignSubView, setView, setCampaignSubView } = useStore()
+  const { view, campaignSubView, setView, setCampaignSubView } = useStorePick(
+    'view', 'campaignSubView', 'setView', 'setCampaignSubView',
+  )
   const sections = useNavSections()
 
   return [

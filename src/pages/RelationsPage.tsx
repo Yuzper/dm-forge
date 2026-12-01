@@ -1,6 +1,6 @@
 // path: src/pages/RelationsPage.tsx
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
-import { useStore } from '../store/store'
+import { useStore, useStorePick } from '../store/store'
 import { ArrowDownUp, Network, Plus } from 'lucide-react'
 import {
   type RelationWeb, TEMPLATE_CONFIG, WEB_TAG_STYLE,
@@ -18,7 +18,9 @@ import { formatDate } from '../utils/dates'
 // ── Hub View ───────────────────────────────────────────────────────────────────
 
 function RelationsHubView({ onOpenWeb }: { onOpenWeb: (web: RelationWeb) => void }) {
-  const { currentCampaign, setView, setCampaignSubView } = useStore()
+  const { currentCampaign, setView, setCampaignSubView } = useStorePick(
+    'currentCampaign', 'setView', 'setCampaignSubView',
+  )
   const [webs, setWebs] = useState<RelationWeb[]>([])
   const [showNew, setShowNew] = useState(false)
   const [editWeb, setEditWeb] = useState<RelationWeb | null>(null)
@@ -152,7 +154,10 @@ function RelationsHubView({ onOpenWeb }: { onOpenWeb: (web: RelationWeb) => void
 // ── Page Root ──────────────────────────────────────────────────────────────────
 
 export default function RelationsPage() {
-  const { relationsOpenWebId, setRelationsOpenWebId, relationsFocusArticleId, setRelationsFocusArticleId, setHintContext, patchLocation } = useStore()
+  const { relationsOpenWebId, setRelationsOpenWebId, relationsFocusArticleId, setRelationsFocusArticleId, setHintContext, patchLocation } = useStorePick(
+    'relationsOpenWebId', 'setRelationsOpenWebId', 'relationsFocusArticleId', 'setRelationsFocusArticleId',
+    'setHintContext', 'patchLocation',
+  )
   useEffect(() => { setHintContext('relations'); return () => setHintContext(null) }, [setHintContext])
   const [openWeb, setOpenWeb] = useState<RelationWeb | null>(null)
 

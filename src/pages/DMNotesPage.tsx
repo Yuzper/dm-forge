@@ -5,7 +5,7 @@ import Modal from '../components/Modal'
 import SwatchPicker from '../components/SwatchPicker'
 import SectionHeader from '../components/SectionHeader'
 import { STANDARD_PALETTE } from '../constants/palettes'
-import { useStore } from '../store/store'
+import { useStore, useStorePick } from '../store/store'
 import { useModules } from '../modules/useModules'
 import {
   Sparkles, Plus, Trash2, MoreHorizontal, FileText, Check,
@@ -580,7 +580,9 @@ function PageEditor({ page, onDeleted, onTitleChange }: {
   onDeleted: () => void
   onTitleChange: (id: number, title: string) => void
 }) {
-  const { navigateToArticleByTitle, patchSessionInMemory } = useStore()
+  const { navigateToArticleByTitle, patchSessionInMemory } = useStorePick(
+    'navigateToArticleByTitle', 'patchSessionInMemory',
+  )
   const { isOn } = useModules()
   const [title, setTitle] = useState(page.title)
   const [content, setContent] = useState(page.content)
@@ -691,7 +693,9 @@ function PageEditor({ page, onDeleted, onTitleChange }: {
 // ── DM Notes Page ──────────────────────────────────────────────────────────────
 
 export default function DMNotesPage() {
-  const { currentCampaign, setView, setCampaignSubView, setHintContext } = useStore()
+  const { currentCampaign, setView, setCampaignSubView, setHintContext } = useStorePick(
+    'currentCampaign', 'setView', 'setCampaignSubView', 'setHintContext',
+  )
   const dmNotesOpenPageId = useStore(s => s.dmNotesOpenPageId)
   const setDMNotesOpenPageId = useStore(s => s.setDMNotesOpenPageId)
   useEffect(() => { setHintContext('dmnotes'); return () => setHintContext(null) }, [setHintContext])

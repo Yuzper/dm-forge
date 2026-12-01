@@ -1,6 +1,6 @@
 // path: src/components/relations/relationsPanels.tsx
 import { useState, useEffect, useRef } from 'react'
-import { useStore } from '../../store/store'
+import { useStorePick } from '../../store/store'
 import {
   Plus, Trash2, Pencil, Check, X, Search, ExternalLink, ChevronDown, MoreHorizontal,
   Link2, ChevronUp,
@@ -283,7 +283,7 @@ export function LinkedArticlePill({ webId, article, onReload }: {
   article: { id: number; title: string; article_type: string } | null
   onReload: () => void
 }) {
-  const { currentCampaign, navigateToArticleByTitle } = useStore()
+  const { currentCampaign, navigateToArticleByTitle } = useStorePick('currentCampaign', 'navigateToArticleByTitle')
   const [linking, setLinking] = useState(false)
   const [search, setSearch] = useState('')
   const [results, setResults] = useState<{ id: number; title: string; article_type: string }[]>([])

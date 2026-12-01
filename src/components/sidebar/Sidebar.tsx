@@ -10,7 +10,7 @@
 // Sections here are separated by rhythm rather than rules, and the settings are
 // collapsed into SidebarFooter's two popovers.
 import { useEffect, useState } from 'react'
-import { useStore } from '../../store/store'
+import { useStorePick } from '../../store/store'
 import { ChevronLeft, Scroll, Layers, Search } from 'lucide-react'
 import { useContextMenu, useMenuCtx } from '../../hooks/useContextMenu'
 import { buildLocationMenu } from '../../utils/contextMenus'
@@ -28,7 +28,7 @@ export default function Sidebar() {
   const {
     view, setView, currentCampaign,
     campaignSubView, setCampaignSubView, setSearchOpen,
-  } = useStore()
+  } = useStorePick('view', 'setView', 'currentCampaign', 'campaignSubView', 'setCampaignSubView', 'setSearchOpen')
   // The sidebar sits under ActivePaneProvider, so its menus act on the focused
   // pane — which is what "open this pinned thing" should mean from out here.
   const showMenu = useContextMenu()

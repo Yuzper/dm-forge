@@ -4,7 +4,7 @@
 // zoom / click via ReactFlow. Clicking a node opens the article.
 
 import { useState, useEffect, useMemo, useRef } from 'react'
-import { useStore } from '../../store/store'
+import { useStore, useStorePick } from '../../store/store'
 // @ts-ignore
 import ReactFlow, { Background, BackgroundVariant, Controls, Handle, Position, NodeProps, useNodesState, useEdgesState } from 'reactflow'
 // @ts-ignore
@@ -302,7 +302,9 @@ export default function WikiGraphView({ onSwitchToList, onCreateArticle, initial
   onCreateArticle: (title: string) => void
   initialFocusId?: number | null   // deep-link: focus this article once loaded
 }) {
-  const { currentCampaign, openArticle, setView, setCampaignSubView, setHintContext } = useStore()
+  const { currentCampaign, openArticle, setView, setCampaignSubView, setHintContext } = useStorePick(
+    'currentCampaign', 'openArticle', 'setView', 'setCampaignSubView', 'setHintContext',
+  )
   const deleteArticle = useStore(s => s.deleteArticle)
   const showMenu = useContextMenu()
   const menuCtx = useMenuCtx()

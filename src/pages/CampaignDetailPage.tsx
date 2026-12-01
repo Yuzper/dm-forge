@@ -1,6 +1,6 @@
 // path: src/pages/CampaignDetailPage.tsx
 import { useState, useEffect } from 'react'
-import { useStore } from '../store/store'
+import { useStore, useStorePick } from '../store/store'
 import { Scroll, Map, Users } from 'lucide-react'
 import HubWorldMap from '../components/campaign/HubWorldMap'
 import MapHubView from '../components/campaign/MapHub'
@@ -82,8 +82,10 @@ function saveHubLayout(campaignId: number, layout: HubLayout) {
 // ── Campaign Detail Page ───────────────────────────────────────────────────────
 
 export default function CampaignDetailPage() {
-  const { currentCampaign, sessions, setView } = useStore()
-  const { campaignSubView: subView, setCampaignSubView: setSubView } = useStore()
+  const { currentCampaign, sessions, setView } = useStorePick('currentCampaign', 'sessions', 'setView')
+  const { campaignSubView: subView, setCampaignSubView: setSubView } = useStorePick(
+    'campaignSubView', 'setCampaignSubView',
+  )
   const setHintContext = useStore(s => s.setHintContext)
   const setPlayersManagerOpen = useStore(s => s.setPlayersManagerOpen)
   const { isOn } = useModules()

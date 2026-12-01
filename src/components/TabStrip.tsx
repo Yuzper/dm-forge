@@ -3,7 +3,7 @@
 // tab strip in SessionPage, which the same drag-to-reorder interaction already
 // established.
 import { useState } from 'react'
-import { useStore } from '../store/store'
+import { useStorePick } from '../store/store'
 import {
   Layers, Scroll, BookOpen, FileText, Network, Sparkles,
   ShoppingBag, Clock, Music2, X, Plus, ArrowLeft, ArrowRight, HelpCircle,
@@ -40,7 +40,11 @@ export default function TabStrip({ paneId }: { paneId: PaneId }) {
     navigateBack, navigateForward,
     currentCampaign, sessions, drafts, allArticles, locationNames,
     paneIds, activePaneId, splitPane, closePane,
-  } = useStore()
+  } = useStorePick(
+    'tabs', 'activeTabId', 'selectTab', 'closeTab', 'moveTab', 'openTab', 'closeOtherTabs',
+    'closeTabsToRight', 'duplicateTab', 'moveTabToPane', 'navigateBack', 'navigateForward', 'currentCampaign',
+    'sessions', 'drafts', 'allArticles', 'locationNames', 'paneIds', 'activePaneId', 'splitPane', 'closePane',
+  )
   const showMenu = useContextMenu()
   const menuCtx = useMenuCtx()
 

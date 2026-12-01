@@ -3,7 +3,7 @@
 // deliberately left it unbound — with Electron's stock menu it would have closed
 // the window before ever reaching the renderer.
 import { useEffect } from 'react'
-import { useStore } from '../store/store'
+import { useStorePick } from '../store/store'
 import { chordFor, matchesBinding } from '../utils/keybindings'
 
 /** Typing in a field or the rich editor must win over every chord here. */
@@ -14,7 +14,9 @@ function inTextEntry(t: EventTarget | null): boolean {
 }
 
 export function useTabShortcuts() {
-  const { tabs, closeTab, cycleTab, selectTabByIndex, openTab, activeTabId, currentCampaign } = useStore()
+  const { tabs, closeTab, cycleTab, selectTabByIndex, openTab, activeTabId, currentCampaign } = useStorePick(
+    'tabs', 'closeTab', 'cycleTab', 'selectTabByIndex', 'openTab', 'activeTabId', 'currentCampaign',
+  )
 
   useEffect(() => {
     if (!currentCampaign) return

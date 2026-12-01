@@ -1,6 +1,6 @@
 // path: src/components/wiki/ArticleRelationsPanel.tsx
 import { useState, useEffect } from 'react'
-import { useStore } from '../../store/store'
+import { useStorePick } from '../../store/store'
 import { Plus, Network, ChevronRight, ExternalLink, Skull } from 'lucide-react'
 import type { ArticleType } from '../../types'
 import { NewWebModal } from '../relations/relationsModals'
@@ -138,7 +138,7 @@ export function MemberCountSection({ articleId, followerEstimate }: { articleId:
 // articles that own a web this character is a node in. Webs are the source of
 // truth — these fields are computed, never stored, so they can't drift.
 export function AffiliationsSection({ articleId }: { articleId: number }) {
-  const { navigateToArticleByTitle } = useStore()
+  const { navigateToArticleByTitle } = useStorePick('navigateToArticleByTitle')
   const articleMenu = useArticleContextMenu()
   const [items, setItems] = useState<{ id: number; title: string; article_type: string }[]>([])
 
@@ -201,7 +201,7 @@ export function AffiliationsSection({ articleId }: { articleId: number }) {
 // Derived, read-only geography for a location: the containment path up the
 // "Within" chain (root-first) plus the locations nested directly inside it.
 export function GeographySection({ articleId, reloadKey }: { articleId: number; reloadKey?: unknown }) {
-  const { navigateToArticleByTitle } = useStore()
+  const { navigateToArticleByTitle } = useStorePick('navigateToArticleByTitle')
   const articleMenu = useArticleContextMenu()
   const [data, setData] = useState<{ ancestors: { id: number; title: string }[]; children: { id: number; title: string }[] }>({ ancestors: [], children: [] })
 
@@ -273,7 +273,7 @@ export function ArticleRelationsPanel({
   articleId: number
   onOpenWeb: (webId: number) => void
 }) {
-  const { currentCampaign } = useStore()
+  const { currentCampaign } = useStorePick('currentCampaign')
   const [rows, setRows] = useState<ArticleRelationRow[]>([])
 
   useEffect(() => {

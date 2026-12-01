@@ -7,8 +7,12 @@
 //
 // Selector granularity is preserved: zustand's React binding compares the
 // selected value, so `useStore(s => s.currentArticle)` still only re-renders
-// when that article changes, not on every store write.
+// when that article changes, not on every store write. Components always
+// subscribe through a selector or `useStorePick`: there is deliberately no
+// bare `useStore()`, because a whole-store subscription re-renders on every
+// write anywhere in the app (and at the root, re-rendered the whole app).
 import { useStore as useZustandStore } from 'zustand'
+import { useShallow } from 'zustand/react/shallow'
 import { sharedStore } from './shared'
 import type { SharedSlice } from './shared'
 import type { PaneSlice } from './pane'
@@ -96,11 +100,21 @@ function mergedApi(pane: PaneStoreApi): MergedApi {
 
 // ── The hook ──────────────────────────────────────────────────────────────────
 
-function useStoreImpl(): AppStore
-function useStoreImpl<T>(selector: (s: AppStore) => T): T
-function useStoreImpl<T>(selector?: (s: AppStore) => T) {
+function useStoreImpl<T>(selector: (s: AppStore) => T): T {
   const pane = usePaneStoreApi()
   return useZustandStore(mergedApi(pane) as any, selector as any)
+}
+
+/**
+ * Several fields at once, re-rendering only when one of them changes:
+ * `const { sessions, setView } = useStorePick('sessions', 'setView')`.
+ */
+export function useStorePick<K extends keyof AppStore>(...keys: K[]): Pick<AppStore, K> {
+  return useStoreImpl(useShallow((s: AppStore) => {
+    const picked = {} as Pick<AppStore, K>
+    for (const k of keys) picked[k] = s[k]
+    return picked
+  }))
 }
 
 /** The pane the non-React escape hatches below resolve against. */

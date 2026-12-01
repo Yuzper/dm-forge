@@ -11,7 +11,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { CSSProperties, KeyboardEvent, ReactNode } from 'react'
 import { AlertTriangle, BookOpen, ChevronRight, Scroll, Search, Users } from 'lucide-react'
-import { useStore } from '../../store/store'
+import { useStorePick } from '../../store/store'
 import { useModules, useNavSections } from '../../modules/useModules'
 import { ARTICLE_TYPES } from '../wiki/wikiConstants'
 import { useExcludedTypes } from '../wiki/TypeVisibilityMenu'
@@ -60,7 +60,11 @@ export default function CodexHub({ panels, hidden, onTogglePanel, overview }: {
   const {
     currentCampaign, allArticles, sessions, drafts, setView, setCampaignSubView, setWikiFilter, openArticle,
     navigateToSessionById, setSearchOpen, setPlayersManagerOpen, setWikiAttentionRequested,
-  } = useStore()
+  } = useStorePick(
+    'currentCampaign', 'allArticles', 'sessions', 'drafts', 'setView', 'setCampaignSubView', 'setWikiFilter',
+    'openArticle', 'navigateToSessionById', 'setSearchOpen', 'setPlayersManagerOpen',
+    'setWikiAttentionRequested',
+  )
   const { isOn } = useModules()
   const sections = useNavSections().filter(s => s.view !== 'wiki')
   const searchKey = formatChord(keybindings.use().chords.search)

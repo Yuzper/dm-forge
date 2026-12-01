@@ -3,7 +3,7 @@
 // `useSidebarNav` with the expanded panel, so a section can never appear in one
 // and not the other.
 import { Scroll, Layers, Search, PanelLeftOpen } from 'lucide-react'
-import { useStore } from '../../store/store'
+import { useStorePick } from '../../store/store'
 import { useContextMenu, useMenuCtx } from '../../hooks/useContextMenu'
 import { buildLocationMenu } from '../../utils/contextMenus'
 import { RailIcon, useSidebarNav, RAIL_WIDTH } from './sidebarShared'
@@ -13,7 +13,9 @@ export default function SidebarRail({ inCampaign, onExpand }: {
   inCampaign: boolean
   onExpand: () => void
 }) {
-  const { view, setView, currentCampaign, campaignSubView, setCampaignSubView, setSearchOpen } = useStore()
+  const { view, setView, currentCampaign, campaignSubView, setCampaignSubView, setSearchOpen } = useStorePick(
+    'view', 'setView', 'currentCampaign', 'campaignSubView', 'setCampaignSubView', 'setSearchOpen',
+  )
   const nav = useSidebarNav()
   const showMenu = useContextMenu()
   const menuCtx = useMenuCtx()

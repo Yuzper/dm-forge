@@ -15,7 +15,7 @@
 import { useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Calendar, Footprints, Hourglass, ScrollText } from 'lucide-react'
-import { useStore } from '../../store/store'
+import { useStore, useStorePick } from '../../store/store'
 import { useMapCollection } from '../../hooks/useMapCollection'
 import { buildPartyTrail, lastVisit, stopLabel } from '../../utils/partyTrail'
 import { getCampaignCalendar, formatCalendarDay } from '../../utils/timelineGeometry'
@@ -41,7 +41,9 @@ function Detail({ icon, text, hint, strong = false }: {
 }
 
 export default function SidebarPartyCard({ campaign }: { campaign: Campaign }) {
-  const { sessions, setView, setCampaignSubView, navigateToSessionById } = useStore()
+  const { sessions, setView, setCampaignSubView, navigateToSessionById } = useStorePick(
+    'sessions', 'setView', 'setCampaignSubView', 'navigateToSessionById',
+  )
   const requestWorldMapFocus = useStore(s => s.requestWorldMapFocus)
   // In-world dates belong to the Timeline module, as they do on sessions.
   const timelineOn = useModules().isOn('timeline')

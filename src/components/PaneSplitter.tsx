@@ -2,10 +2,10 @@
 // The draggable divider between two panes. Pointer capture keeps the drag alive
 // over the panes' own content, which would otherwise swallow the move events.
 import { useRef, useState } from 'react'
-import { useStore } from '../store/store'
+import { useStorePick } from '../store/store'
 
 export default function PaneSplitter() {
-  const { setSplitRatio, persistWorkspace } = useStore()
+  const { setSplitRatio, persistWorkspace } = useStorePick('setSplitRatio', 'persistWorkspace')
   const [dragging, setDragging] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
 

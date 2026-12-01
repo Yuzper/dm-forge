@@ -1,7 +1,7 @@
 // path: src/components/campaign/HubWorldMap.tsx
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { createPortal } from 'react-dom'
-import { useStore } from '../../store/store'
+import { useStore, useStorePick } from '../../store/store'
 import {
   Map, MoreHorizontal, Trash2, Pencil, Upload,
   Maximize, Image as ImageIcon, List, Film,
@@ -78,7 +78,9 @@ export default function HubWorldMap({
    *  back in the centred strip instead of floating separately. */
   toolbarExtra?: React.ReactNode
 }) {
-  const { currentCampaign, sessions, allArticles, navigateToArticleByTitle, navigateToSessionById } = useStore()
+  const { currentCampaign, sessions, allArticles, navigateToArticleByTitle, navigateToSessionById } = useStorePick(
+    'currentCampaign', 'sessions', 'allArticles', 'navigateToArticleByTitle', 'navigateToSessionById',
+  )
   const showMenu = useContextMenu()
   const menuCtx = useMenuCtx()
 

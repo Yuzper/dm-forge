@@ -1,6 +1,6 @@
 // path: src/pages/LootTablesPage.tsx
 import { useState, useEffect, useCallback } from 'react'
-import { useStore } from '../store/store'
+import { useStorePick } from '../store/store'
 import {
   ShoppingBag, Plus, Trash2, RotateCcw,
   ChevronDown, ChevronUp, Check,
@@ -106,7 +106,7 @@ function TableEditorPanel({ table, onUpdate, onDelete }: {
   onUpdate: (updated: MasterLootTable) => void
   onDelete: () => void
 }) {
-  const { allArticles } = useStore()
+  const { allArticles } = useStorePick('allArticles')
   const { confirming, trigger } = useConfirmDelete()
 
   const [name, setName] = useState(table.name)
@@ -370,7 +370,9 @@ function CategoryGroup({ category, tables, activeId, onSelect, onCreateInCategor
 
 export default function LootTablesPage() {
   const ACCENT = 'var(--gold)'
-  const { currentCampaign, setView, setCampaignSubView, setHintContext } = useStore()
+  const { currentCampaign, setView, setCampaignSubView, setHintContext } = useStorePick(
+    'currentCampaign', 'setView', 'setCampaignSubView', 'setHintContext',
+  )
 
   useEffect(() => { setHintContext('loot-tables'); return () => setHintContext(null) }, [setHintContext])
   const [tables, setTables] = useState<MasterLootTable[]>([])

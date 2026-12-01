@@ -1,7 +1,7 @@
 // path: src/pages/SoundboardPage.tsx
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import type { ReactNode } from 'react'
-import { useStore } from '../store/store'
+import { useStore, useStorePick } from '../store/store'
 import {
   Music2, Plus, Trash2, Pencil, Check, X, FolderOpen,
   Volume2, Repeat, Link2, Play, Square, Search, Library, ListPlus, GripVertical, Radio,
@@ -839,7 +839,9 @@ function BoardPanel({ board, library, onSoundsChanged }: {
   library: SoundLibraryEntry[]
   onSoundsChanged: () => void
 }) {
-  const { sessions, drafts, updateSession, updateSoundBoard, deleteSoundBoard, bumpSoundsVersion } = useStore()
+  const { sessions, drafts, updateSession, updateSoundBoard, deleteSoundBoard, bumpSoundsVersion } = useStorePick(
+    'sessions', 'drafts', 'updateSession', 'updateSoundBoard', 'deleteSoundBoard', 'bumpSoundsVersion',
+  )
   const [sounds, setSounds]           = useState<Sound[]>([])
   const [editingName, setEditingName] = useState(false)
   const [name, setName]               = useState(board.name)
@@ -1172,7 +1174,10 @@ export default function SoundboardPage() {
     currentCampaign, setView, setCampaignSubView, setHintContext,
     soundBoards: boards, loadSoundBoards, createSoundBoard,
     soundboardOpen, setSoundboardOpen, setSoundboardMinimized,
-  } = useStore()
+  } = useStorePick(
+    'currentCampaign', 'setView', 'setCampaignSubView', 'setHintContext', 'soundBoards', 'loadSoundBoards',
+    'createSoundBoard', 'soundboardOpen', 'setSoundboardOpen', 'setSoundboardMinimized',
+  )
   useEffect(() => { setHintContext('soundboard'); return () => setHintContext(null) }, [setHintContext])
 
   const [activeBoardId, setActiveBoardId] = useState<number>(LIBRARY_BOARD_ID)

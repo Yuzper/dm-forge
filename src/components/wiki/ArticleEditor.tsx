@@ -1,6 +1,6 @@
 // path: src/components/wiki/ArticleEditor.tsx
 import { useState, useEffect, useCallback, useMemo, useRef, Fragment } from 'react'
-import { useStore } from '../../store/store'
+import { useStorePick } from '../../store/store'
 import { useMenuClose } from '../../hooks/useMenuClose'
 import {
   Plus, Trash2, Check, X, ChevronLeft, ScrollText,
@@ -656,7 +656,11 @@ function TimelineDatesSection({ articleType, tracks, setTracks, setDirty, readMo
 }
 
 export function ArticleEditor({ article, onBack, backLabel = 'Back to Wiki' }: { article: Article; onBack: () => void; backLabel?: string }) {
-  const { updateArticle, deleteArticle, navigateToArticleByTitle, getArticleBacklinks, currentCampaign, articles, allArticles, loadAllArticles, navigateTo, setRelationsFocusArticleId, setHintContext, players, loadPlayers, sessions } = useStore()
+  const { updateArticle, deleteArticle, navigateToArticleByTitle, getArticleBacklinks, currentCampaign, articles, allArticles, loadAllArticles, navigateTo, setRelationsFocusArticleId, setHintContext, players, loadPlayers, sessions } = useStorePick(
+    'updateArticle', 'deleteArticle', 'navigateToArticleByTitle', 'getArticleBacklinks', 'currentCampaign',
+    'articles', 'allArticles', 'loadAllArticles', 'navigateTo', 'setRelationsFocusArticleId',
+    'setHintContext', 'players', 'loadPlayers', 'sessions',
+  )
   const articleMenu = useArticleContextMenu()
   // Sections owned by a module render only while it's on for the campaign. Their
   // state still loads and saves with the article, so nothing is lost while off.
@@ -682,7 +686,12 @@ export function ArticleEditor({ article, onBack, backLabel = 'Back to Wiki' }: {
   const [masterTables, setMasterTables]       = useState<MasterLootTable[]>([])
 
   const [title, setTitle]             = useState(article.title)
-  const [content, setContent]         = useState(article.content)
+  // The body text lives in a ref, not state: typing must not re-render the
+  // whole page (every Details row, stat block and loot editor) per keystroke.
+  // `contentRev` counts edits, so an autosave in flight can tell whether text
+  // was typed while it was writing.
+  const contentRef = useRef(article.content)
+  const contentRev = useRef(0)
   const [articleType, setArticleType] = useState<ArticleType>(article.article_type as ArticleType)
   const [tracks, setTracks]           = useState<Record<string, string>>(() => withItemTracks(article))
   // Per-field player visibility. DM-only metadata, so it saves straight away
@@ -727,14 +736,14 @@ export function ArticleEditor({ article, onBack, backLabel = 'Back to Wiki' }: {
   const hasMap       = articleType === 'location' && mapsOn
   const hasQuest     = articleType === 'quest'
 
-  const pendingRef = useRef({ title, content, articleType, tracks, statblock, variants, itemBlock, lootTableJson, lootTableId, tags, coverImage, portraitImage, previewCrop, dirty, id: article.id, substeps, reward })
-  pendingRef.current = { title, content, articleType, tracks, statblock, variants, itemBlock, lootTableJson, lootTableId, tags, coverImage, portraitImage, previewCrop, dirty, id: article.id, substeps, reward }
+  const pendingRef = useRef({ title, articleType, tracks, statblock, variants, itemBlock, lootTableJson, lootTableId, tags, coverImage, portraitImage, previewCrop, dirty, id: article.id, substeps, reward })
+  pendingRef.current = { title, articleType, tracks, statblock, variants, itemBlock, lootTableJson, lootTableId, tags, coverImage, portraitImage, previewCrop, dirty, id: article.id, substeps, reward }
 
   useEffect(() => {
     return () => {
       const p = pendingRef.current
       if (p.dirty) window.api.updateArticle(p.id, {
-        title: p.title, content: p.content, article_type: p.articleType,
+        title: p.title, content: contentRef.current, article_type: p.articleType,
         tracks: JSON.stringify(p.tracks),
         statblock: p.articleType === 'creature' ? JSON.stringify(p.variants) : JSON.stringify(p.statblock),
         item_block: JSON.stringify(p.itemBlock),
@@ -747,7 +756,7 @@ export function ArticleEditor({ article, onBack, backLabel = 'Back to Wiki' }: {
   }, [])
 
   useEffect(() => {
-    setTitle(article.title); setContent(article.content)
+    setTitle(article.title); contentRef.current = article.content
     setArticleType(article.article_type as ArticleType)
     setTracks(() => withItemTracks(article))
     setTrackVis(() => { try { return JSON.parse(article.track_visibility || '{}') } catch { return {} } })
@@ -849,12 +858,22 @@ export function ArticleEditor({ article, onBack, backLabel = 'Back to Wiki' }: {
     if (currentCampaign && lootOn) window.api.getLootTables(currentCampaign.id).then(setMasterTables)
   }, [currentCampaign?.id, lootOn])
 
+  // One debounced autosave for every field. Typing restarts it directly (the
+  // text doesn't re-render); other fields restart it from the effect below.
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const saveRef = useRef<() => void>(() => {})
+  const scheduleSave = useCallback(() => {
+    if (saveTimer.current) clearTimeout(saveTimer.current)
+    saveTimer.current = setTimeout(() => { saveTimer.current = null; saveRef.current() }, 1500)
+  }, [])
+
   const save = useCallback(async () => {
     if (!dirty) return
     setSaving(true)
+    const rev = contentRev.current
     const statblockJson = articleType === 'creature' ? JSON.stringify(variants) : JSON.stringify(statblock)
     await updateArticle(article.id, {
-      title, content, article_type: articleType,
+      title, content: contentRef.current, article_type: articleType,
       tracks: JSON.stringify(tracks), statblock: statblockJson,
       item_block: JSON.stringify(itemBlock),
       loot_table: lootTableJson, loot_table_id: lootTableId,
@@ -862,14 +881,16 @@ export function ArticleEditor({ article, onBack, backLabel = 'Back to Wiki' }: {
       substeps: JSON.stringify(substeps),
       rewards:  JSON.stringify(reward),
     })
-    setDirty(false); setSaving(false); setSavedTick(t => t + 1)
-  }, [article.id, dirty, title, content, articleType, tracks, statblock, variants, itemBlock, lootTableJson, lootTableId, tags, coverImage, portraitImage, previewCrop, substeps, reward, updateArticle])
+    // Text typed while the write was in flight still needs saving.
+    if (contentRev.current === rev) setDirty(false)
+    else scheduleSave()
+    setSaving(false); setSavedTick(t => t + 1)
+  }, [article.id, dirty, title, articleType, tracks, statblock, variants, itemBlock, lootTableJson, lootTableId, tags, coverImage, portraitImage, previewCrop, substeps, reward, updateArticle, scheduleSave])
+  saveRef.current = save
 
   useEffect(() => {
-    if (!dirty) return
-    const t = setTimeout(save, 1500)
-    return () => clearTimeout(t)
-  }, [dirty, title, content, articleType, tracks, statblock, variants, itemBlock, lootTableJson, lootTableId, tags, coverImage, portraitImage, previewCrop])
+    if (dirty) scheduleSave()
+  }, [dirty, title, articleType, tracks, statblock, variants, itemBlock, lootTableJson, lootTableId, tags, coverImage, portraitImage, previewCrop])
 
   const pickImage = async (setter: (v: string | null) => void) => {
     const path = await window.api.selectImageFile()
@@ -993,7 +1014,8 @@ export function ArticleEditor({ article, onBack, backLabel = 'Back to Wiki' }: {
 
             {/* Editor */}
             <div style={{ padding: '0 8px' }}>
-              <RichEditor key={article.id} content={content} onChange={v => { setContent(v); setDirty(true) }}
+              <RichEditor key={article.id} content={contentRef.current}
+                onChange={v => { contentRef.current = v; contentRev.current++; setDirty(true); scheduleSave() }}
                 placeholder={`Start writing… Use [[ to link wiki articles, ${rulesOn ? '@@ for spells, ' : ''}\\\\ for sessions${isOn('soundboard') ? ', %% for sounds' : ''}.`}
                 onWikiLinkClick={navigateToArticleByTitle} expandable readOnly={readMode} excludeTitle={title}
                 dropCapId={`article:${article.id}`} dropCapKind="article" />

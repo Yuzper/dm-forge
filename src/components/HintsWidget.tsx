@@ -1,7 +1,7 @@
 // path: src/components/HintsWidget.tsx
 import { useState, useRef } from 'react'
 import { Lightbulb, X, Minus } from 'lucide-react'
-import { useStore } from '../store/store'
+import { useStorePick } from '../store/store'
 import { HINTS, hintLines, hintTitle } from '../constants/hints'
 import { useModules } from '../modules/useModules'
 
@@ -11,7 +11,7 @@ export default function HintsWidget() {
   const {
     showHints, dismissedHints, dismissHint,
     hintContext, hintMinimized, setHintMinimized,
-  } = useStore()
+  } = useStorePick('showHints', 'dismissedHints', 'dismissHint', 'hintContext', 'hintMinimized', 'setHintMinimized')
 
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null)
   // Lines about modules the campaign has switched off are left out.

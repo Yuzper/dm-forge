@@ -4,7 +4,7 @@ import { useMapContext } from '../context/MapContext'
 import { MapPin, Maximize, List } from 'lucide-react'
 import type { MapShape, MapTool, MapWallKind, POI } from '../types'
 import { isShapeTool } from '../types'
-import { useStore } from '../store/store'
+import { useStorePick } from '../store/store'
 import MapPOIMarker, { poiColor } from './map/MapPOIMarker'
 import MapShapeLayer from './map/MapShapeLayer'
 import MeasureOverlay from './map/MeasureOverlay'
@@ -196,7 +196,9 @@ export default function MapCanvas({ readMode }: { readMode?: boolean }) {
   const [cursorStyle, setCursorStyle] = useState('grab')
 
   // ── Drawing shapes (districts, zones, wards…) ─────────────────────────────
-  const { currentCampaign, sessions, allArticles, navigateToArticleByTitle, navigateToSessionById } = useStore()
+  const { currentCampaign, sessions, allArticles, navigateToArticleByTitle, navigateToSessionById } = useStorePick(
+    'currentCampaign', 'sessions', 'allArticles', 'navigateToArticleByTitle', 'navigateToSessionById',
+  )
   // One tool owns canvas clicks, matching the world map. 'select' is the
   // resting state — which is what finally makes a drawn region clickable on an
   // article map, where POI placement used to be permanently armed.

@@ -1,6 +1,6 @@
 // path: src/pages/WikiPage.tsx
 import { useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback, memo } from 'react'
-import { useStore } from '../store/store'
+import { useStore, useStorePick } from '../store/store'
 import {
   BookOpen, Plus, Tag, X, Calendar, Network, AlertTriangle, ArrowDownUp, History,
 } from 'lucide-react'
@@ -83,7 +83,7 @@ const ATTENTION_GROUPS: { value: AttentionGroup | 'all'; label: string }[] = [
 // ─── Create Modal ──────────────────────────────────────────────────────────────
 
 function CreateArticleModal({ onClose, initialType, initialTitle }: { onClose: () => void; initialType?: ArticleType; initialTitle?: string }) {
-  const { createArticle } = useStore()
+  const { createArticle } = useStorePick('createArticle')
   const [title, setTitle] = useState(initialTitle ?? '')
   const [type, setType] = useState<ArticleType>(initialType || 'location')
   const [error, setError] = useState('')
@@ -260,7 +260,12 @@ function ArticleListView({ onOpen: onOpenProp, onSwitchToGraph }: { onOpen: (a: 
     articles, allArticles, currentCampaign, wikiFilter, wikiSearch, wikiTagFilter, wikiSearchFields, wikiShowTags, setWikiShowTags,
     loadArticles, loadAllArticles, setWikiFilter, setWikiSearch, setWikiTagFilter, setWikiSearchFields,
     setView, setCampaignSubView, wikiAttentionRequested, setWikiAttentionRequested,
-  } = useStore()
+  } = useStorePick(
+    'articles', 'allArticles', 'currentCampaign', 'wikiFilter', 'wikiSearch', 'wikiTagFilter',
+    'wikiSearchFields', 'wikiShowTags', 'setWikiShowTags', 'loadArticles', 'loadAllArticles', 'setWikiFilter',
+    'setWikiSearch', 'setWikiTagFilter', 'setWikiSearchFields', 'setView', 'setCampaignSubView',
+    'wikiAttentionRequested', 'setWikiAttentionRequested',
+  )
   const [showCreate, setShowCreate] = useState(false)
   // Hide whole article types from the list (shared control; nothing hidden by default).
   const { excluded, toggle: toggleExcluded, clear: clearExcluded } = useExcludedTypes('wiki-list-excluded-types', () => new Set())
@@ -551,7 +556,10 @@ function ArticleListView({ onOpen: onOpenProp, onSwitchToGraph }: { onOpen: (a: 
 // ─── Wiki Page ─────────────────────────────────────────────────────────────────
 
 export default function WikiPage() {
-  const { currentArticle, currentCampaign, selectArticle, openArticle, setView, wikiGraphFocusId, setWikiGraphFocusId } = useStore()
+  const { currentArticle, currentCampaign, selectArticle, openArticle, setView, wikiGraphFocusId, setWikiGraphFocusId } = useStorePick(
+    'currentArticle', 'currentCampaign', 'selectArticle', 'openArticle', 'setView', 'wikiGraphFocusId',
+    'setWikiGraphFocusId',
+  )
   const [mode, setMode] = useState<'list' | 'graph'>(() =>
     localStorage.getItem('wiki-view-mode') === 'graph' ? 'graph' : 'list'
   )

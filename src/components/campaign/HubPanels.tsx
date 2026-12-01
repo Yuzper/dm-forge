@@ -1,6 +1,6 @@
 // path: src/components/campaign/HubPanels.tsx
 import { useState, useEffect, useRef } from 'react'
-import { useStore } from '../../store/store'
+import { useStorePick } from '../../store/store'
 import { Eye, MapPin } from 'lucide-react'
 import type { Clock } from '../../types'
 import { useMenuClose } from '../../hooks/useMenuClose'
@@ -125,7 +125,7 @@ export function ActiveQuestsPanel({ bare = false, groupByLocation = false, onGoT
   /** Focus a place on the map from its group heading. Omit to render the heading as plain text. */
   onGoToLocation?: (title: string) => void
 } = {}) {
-  const { currentCampaign, openArticle, setView } = useStore()
+  const { currentCampaign, openArticle, setView } = useStorePick('currentCampaign', 'openArticle', 'setView')
   const [quests, setQuests] = useState<{
     id: number; title: string; updated_at: string
     type: string; substeps: any[]; questGiver: string; playerCharacter: string; location: string
@@ -264,7 +264,7 @@ export function ActiveQuestsPanel({ bare = false, groupByLocation = false, onGoT
 // tickable directly from the hub. Completed clocks collapse behind a toggle.
 
 export function ClocksPanel({ bare = false }: { bare?: boolean } = {}) {
-  const { currentCampaign, openArticle, setView } = useStore()
+  const { currentCampaign, openArticle, setView } = useStorePick('currentCampaign', 'openArticle', 'setView')
   const [clocks, setClocks] = useState<Clock[]>([])
   const [showDone, setShowDone] = useState(false)
 

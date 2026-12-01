@@ -1,6 +1,6 @@
 // path: src/components/campaign/SessionsView.tsx
 import { useState, useEffect, useRef, useMemo } from 'react'
-import { useStore } from '../../store/store'
+import { useStorePick } from '../../store/store'
 import {
   Plus, Calendar, Map, MoreHorizontal, Trash2, Pencil,
   ChevronRight, ArrowUpDown, ChevronDown, ChevronUp, Layers,
@@ -46,7 +46,7 @@ const extractAllText = (json: string) => richTextToPlain(json).toLowerCase()
 // ── Arc Modals ─────────────────────────────────────────────────────────────────
 
 function CreateArcModal({ onClose }: { onClose: () => void }) {
-  const { createArc } = useStore()
+  const { createArc } = useStorePick('createArc')
   const [name, setName] = useState('')
   const [color, setColor] = useState(STANDARD_PALETTE[2])
   const [saving, setSaving] = useState(false)
@@ -78,7 +78,7 @@ function CreateArcModal({ onClose }: { onClose: () => void }) {
 }
 
 function EditArcModal({ arc, onClose }: { arc: Arc; onClose: () => void }) {
-  const { updateArc } = useStore()
+  const { updateArc } = useStorePick('updateArc')
   const [name, setName] = useState(arc.name)
   const [color, setColor] = useState(arc.color)
   const [saving, setSaving] = useState(false)
@@ -109,7 +109,9 @@ function EditArcModal({ arc, onClose }: { arc: Arc; onClose: () => void }) {
 }
 
 function EditSessionModal({ session, onClose }: { session: Session; onClose: () => void }) {
-  const { updateSession, sessions, arcs, currentCampaign } = useStore()
+  const { updateSession, sessions, arcs, currentCampaign } = useStorePick(
+    'updateSession', 'sessions', 'arcs', 'currentCampaign',
+  )
   const timelineOn = useModules().isOn('timeline')
   const cal = useMemo(() => getCampaignCalendar(currentCampaign), [currentCampaign])
   const rawDay = (day: number) => JSON.stringify({ day, year: dayToCalendarDate(day, cal).year, label: formatCalendarDay(day, cal) })
@@ -217,7 +219,7 @@ function EditSessionModal({ session, onClose }: { session: Session; onClose: () 
 
 // ── Arc / Session row components ──────────────────────────────────
 function SessionRow({ session, arc }: { session: Session; arc: Arc }) {
-  const { selectSession, deleteSession } = useStore()
+  const { selectSession, deleteSession } = useStorePick('selectSession', 'deleteSession')
   const [menuOpen, setMenuOpen] = useState(false)
   const [editOpen, setEditOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
@@ -290,7 +292,7 @@ function SessionRow({ session, arc }: { session: Session; arc: Arc }) {
 }
 
 function ArcMenu({ arc, onEdit }: { arc: Arc; onEdit: () => void }) {
-  const { deleteArc } = useStore()
+  const { deleteArc } = useStorePick('deleteArc')
   const [open, setOpen] = useState(false)
   const { confirming: confirmDelete, trigger: triggerDelete } = useConfirmDelete()
   const menuRef = useRef<HTMLDivElement>(null)
@@ -399,7 +401,9 @@ function ArcSection({ arc, sessions, sortAsc, onAddSession, dragEnabled = false,
 // ── Create Session Modal ───────────────────────────────────────────────────────
 
 function CreateSessionModal({ defaultArcId, onClose, draft = false }: { defaultArcId: number | null; onClose: () => void; draft?: boolean }) {
-  const { createSession, arcs, lastUsedArcId, currentCampaign, sessions } = useStore()
+  const { createSession, arcs, lastUsedArcId, currentCampaign, sessions } = useStorePick(
+    'createSession', 'arcs', 'lastUsedArcId', 'currentCampaign', 'sessions',
+  )
   const { isOn } = useModules()
   const prepParts = isOn('maps')
     ? ['maps', 'POIs', ...(isOn('rules') ? ['combats'] : []), 'notes']
@@ -497,7 +501,9 @@ function DraftRow({ session, index, dragId, dropIndex, onDragStart, onDragOver, 
   onDrop: (index: number) => void
   onDragEnd: () => void
 }) {
-  const { selectSession, deleteSession, promoteSession, arcs } = useStore()
+  const { selectSession, deleteSession, promoteSession, arcs } = useStorePick(
+    'selectSession', 'deleteSession', 'promoteSession', 'arcs',
+  )
   const [menuOpen, setMenuOpen] = useState(false)
   const [editOpen, setEditOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
@@ -580,7 +586,7 @@ function DraftRow({ session, index, dragId, dropIndex, onDragStart, onDragOver, 
 }
 
 function PrepPanel({ onClose }: { onClose: () => void }) {
-  const { drafts, reorderDrafts } = useStore()
+  const { drafts, reorderDrafts } = useStorePick('drafts', 'reorderDrafts')
   const [showCreate, setShowCreate] = useState(false)
   const [dragId, setDragId] = useState<number | null>(null)
   const [dropIndex, setDropIndex] = useState<number | null>(null)
@@ -648,7 +654,9 @@ function PrepPanel({ onClose }: { onClose: () => void }) {
 // ── Sessions View ──────────────────────────────────────────────────────────────
 
 export default function SessionsView({ onBack }: { onBack: () => void }) {
-  const { currentCampaign, sessions, drafts, arcs, reorderArcs } = useStore()
+  const { currentCampaign, sessions, drafts, arcs, reorderArcs } = useStorePick(
+    'currentCampaign', 'sessions', 'drafts', 'arcs', 'reorderArcs',
+  )
   const mapsOn = useModules().isOn('maps')
   // ── Arc drag-reorder ──────────────────────────────────────────────────────────
   const [dragArcId, setDragArcId] = useState<number | null>(null)

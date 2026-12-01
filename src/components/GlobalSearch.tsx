@@ -1,7 +1,7 @@
 // path: src/components/GlobalSearch.tsx
 import { matchesBinding } from '../utils/keybindings'
 import { useState, useEffect, useRef, useMemo } from 'react'
-import { useStore } from '../store/store'
+import { useStore, useStorePick } from '../store/store'
 import { Search, BookOpen, Scroll, Sparkles, MapPin } from 'lucide-react'
 import type { GlobalSearchResults } from '../types'
 import { ARTICLE_TYPE_COLORS } from '../constants/articleTypes'
@@ -23,7 +23,10 @@ const GROUPS: { kind: FlatItem['kind']; label: string; icon: React.ReactNode }[]
 ]
 
 export default function GlobalSearch() {
-  const { currentCampaign, openArticle, setView, setCampaignSubView, navigateToSessionById, setDMNotesOpenPageId, setWikiGraphFocusId, searchOpen: open, setSearchOpen: setOpen } = useStore()
+  const { currentCampaign, openArticle, setView, setCampaignSubView, navigateToSessionById, setDMNotesOpenPageId, setWikiGraphFocusId, searchOpen: open, setSearchOpen: setOpen } = useStorePick(
+    'currentCampaign', 'openArticle', 'setView', 'setCampaignSubView', 'navigateToSessionById',
+    'setDMNotesOpenPageId', 'setWikiGraphFocusId', 'searchOpen', 'setSearchOpen',
+  )
   const [query, setQuery] = useState('')
   const [results, setResults] = useState<GlobalSearchResults>(EMPTY)
   const [activeIdx, setActiveIdx] = useState(0)

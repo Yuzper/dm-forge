@@ -1,6 +1,6 @@
 // path: src/components/relations/relationsModals.tsx
 import { useState, useEffect, useMemo, useRef } from 'react'
-import { useStore } from '../../store/store'
+import { useStorePick } from '../../store/store'
 import {
   Plus, Trash2, X, Search, Network,
 } from 'lucide-react'
@@ -21,7 +21,7 @@ export function NewWebModal({ onClose, onCreated, lockedArticle }: {
   // article-search UI is hidden — used by the "Create web" flow from an article.
   lockedArticle?: { id: number; title: string }
 }) {
-  const { currentCampaign } = useStore()
+  const { currentCampaign } = useStorePick('currentCampaign')
   const [name, setName] = useState(lockedArticle?.title ?? '')
   const [description, setDescription] = useState('')
   const [template, setTemplate] = useState<WebTemplate>('custom')
@@ -296,7 +296,7 @@ export function AddNodeModal({ webId, existingNodes, onClose, onAdded, typeFilte
   webId: number; existingNodes: DBRelationNode[]; onClose: () => void; onAdded: (nodes: DBRelationNode[]) => void
   typeFilter: string | null; onTypeFilterChange: (t: string | null) => void
 }) {
-  const { currentCampaign } = useStore()
+  const { currentCampaign } = useStorePick('currentCampaign')
   // 'search' = link existing article(s), 'new' = create a stub node
   const [mode, setMode] = useState<'search' | 'new'>('search')
   const [name, setName] = useState('')

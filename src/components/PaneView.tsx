@@ -2,7 +2,7 @@
 // One pane: its tab strip plus the page its active tab points at. Rendered once
 // when unsplit, twice side by side when split.
 import { Fragment } from 'react'
-import { useStore } from '../store/store'
+import { useStorePick } from '../store/store'
 import { PaneProvider } from '../context/PaneContext'
 import type { PaneId } from '../store/paneRegistry'
 import TabStrip from './TabStrip'
@@ -20,7 +20,9 @@ import { moduleForView } from '../modules/registry'
 import { useModules } from '../modules/useModules'
 
 function PaneBody({ paneId }: { paneId: PaneId }) {
-  const { view, activeTabId, paneIds, activePaneId, focusPane } = useStore()
+  const { view, activeTabId, paneIds, activePaneId, focusPane } = useStorePick(
+    'view', 'activeTabId', 'paneIds', 'activePaneId', 'focusPane',
+  )
   const { isOn } = useModules()
   const split = paneIds.length > 1
   const focused = activePaneId === paneId

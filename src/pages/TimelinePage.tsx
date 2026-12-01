@@ -1,6 +1,6 @@
 // path: src/pages/TimelinePage.tsx
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
-import { useStore } from '../store/store'
+import { useStorePick } from '../store/store'
 import { Clock, Plus, Filter, Settings, X, AlertTriangle, GripVertical } from 'lucide-react'
 import { parseInWorldDate, InWorldDatePicker } from '../components/InWorldDatePicker'
 import type { ArticleType, Session, Article } from '../types'
@@ -211,7 +211,7 @@ function TimelineSettingsModal({ calendar, eras, onSave, onClose }: {
 // ── Create Event Modal ─────────────────────────────────────────────────────────
 
 function CreateEventModal({ onClose, onCreated, baseYear }: { onClose: () => void; onCreated: () => void; baseYear: number }) {
-  const { createArticle } = useStore()
+  const { createArticle } = useStorePick('createArticle')
   const [title, setTitle] = useState('')
   const [dateRaw, setDateRaw] = useState('')
   const [saving, setSaving] = useState(false)
@@ -340,7 +340,10 @@ function UnplacedBanner({ undatedSessions, undatedEvents, baseYear, onSessionDat
 
 export default function TimelinePage() {
   const ACCENT = 'var(--gold)'
-  const { currentCampaign, sessions, drafts, arcs, setView, selectSession, setCampaignSubView, updateSession, updateCampaign, setHintContext } = useStore()
+  const { currentCampaign, sessions, drafts, arcs, setView, selectSession, setCampaignSubView, updateSession, updateCampaign, setHintContext } = useStorePick(
+    'currentCampaign', 'sessions', 'drafts', 'arcs', 'setView', 'selectSession', 'setCampaignSubView',
+    'updateSession', 'updateCampaign', 'setHintContext',
+  )
   const showMenu = useContextMenu()
   const menuCtx = useMenuCtx()
   useEffect(() => { setHintContext('timeline'); return () => setHintContext(null) }, [setHintContext])

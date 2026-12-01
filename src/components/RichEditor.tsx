@@ -1,5 +1,6 @@
 // path: src/components/RichEditor.tsx
-import { useEditor, EditorContent } from '@tiptap/react'
+import { useEditor, useEditorState, EditorContent } from '@tiptap/react'
+import type { EditorOptions } from '@tiptap/react'
 import { Extension } from '@tiptap/core'
 import StarterKit from '@tiptap/starter-kit'
 import Image from '@tiptap/extension-image'
@@ -22,7 +23,7 @@ import { WebLink, isUrlOnly, normalizeUrl } from './WebLinkExtension'
 import { DmOnly, DmOnlyBlock, DM_ONLY_NODE_TYPES } from './DmOnlyMark'
 import { SpellCard } from './SpellCard'
 import { useArticleHoverCard } from '../hooks/useArticleHoverCard'
-import { useStore } from '../store/store'
+import { useStore, useStorePick } from '../store/store'
 import spellsData from '../data/spells_2014.json'
 import {
   Bold, Italic, UnderlineIcon, Strikethrough,
@@ -33,7 +34,7 @@ import {
   Undo, Redo, Minus, Table2, Palette,
   Paintbrush, RemoveFormatting, EyeOff, CaseUpper,
 } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useMemo } from 'react'
 import { InfoHint } from './InfoHint'
 import { useModules } from '../modules/useModules'
 import { formatDate } from '../utils/dates'
@@ -224,7 +225,7 @@ function WikiLinkPopover({ query, coords, onSelect, onClose }: {
   onSelect: (title: string) => void
   onClose: () => void
 }) {
-  const { allArticles } = useStore()
+  const { allArticles } = useStorePick('allArticles')
   const ref = useRef<HTMLDivElement>(null)
   const [selectedIndex, setSelectedIndex] = useState(0)
 
@@ -371,7 +372,7 @@ function WikiLinkToolbarPopover({ onSelect, onClose }: {
   onSelect: (title: string) => void
   onClose: () => void
 }) {
-  const { allArticles } = useStore()
+  const { allArticles } = useStorePick('allArticles')
   const [search, setSearch] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
   const ref = useRef<HTMLDivElement>(null)
@@ -451,7 +452,7 @@ function SessionLinkPopover({ query, coords, onSelect, onClose }: {
   onSelect: (sessionId: number, label: string) => void
   onClose: () => void
 }) {
-  const { sessions } = useStore()
+  const { sessions } = useStorePick('sessions')
   const ref = useRef<HTMLDivElement>(null)
   const [selectedIndex, setSelectedIndex] = useState(0)
 
@@ -720,7 +721,9 @@ interface RichEditorProps {
 }
 
 export default function RichEditor({ content, onChange, placeholder, onWikiLinkClick, readOnly, expandable, excludeTitle, dropCapId, dropCapKind = 'note' }: RichEditorProps) {
-  const { navigateToArticleByTitle, navigateToSessionById, requestSoundLink } = useStore()
+  const { navigateToArticleByTitle, navigateToSessionById, requestSoundLink } = useStorePick(
+    'navigateToArticleByTitle', 'navigateToSessionById', 'requestSoundLink',
+  )
   // Spell and sound links belong to Rules & Combat and Soundboard. Their marks
   // stay registered whatever the modules say (TipTap would load a doc holding an
   // unknown mark as an empty one); a module that's off just can't insert new
@@ -787,63 +790,95 @@ export default function RichEditor({ content, onChange, placeholder, onWikiLinkC
   const [copiedMarks, setCopiedMarks] = useState<{ type: string; attrs: Record<string, any> }[] | null>(null)
   const [displayFontSize, setDisplayFontSize] = useState<number | ''>('')
 
-  const parsedContent = (() => {
+  // useEditor compares its options by reference on every render and calls
+  // editor.setOptions when one differs, and this component renders on every
+  // transaction. Built inline, the parsed content, the extension list and the
+  // editor props were new objects each time, so every keystroke re-parsed the
+  // whole document and re-applied the editor's props. Only the first content
+  // is used anyway: the editor is created once.
+  const parsedContent = useMemo(() => {
     try {
       const parsed = content ? JSON.parse(content) : null
       if (!parsed?.content?.length) return { type: 'doc', content: [{ type: 'paragraph' }] }
       return parsed
     }
     catch { return { type: 'doc', content: [{ type: 'paragraph' }] } }
-  })()
+  }, [content])
+
+  const extensions = useMemo(() => [
+    StarterKit.configure({ heading: { levels: [1, 2, 3] } }),
+    Underline,
+    TextStyle,
+    Color,
+    FontSize,
+    Highlight.configure({ multicolor: false }),
+    TextAlign.configure({ types: ['heading', 'paragraph'] }),
+    CustomImage.configure({ allowBase64: true }),
+    Table.configure({ resizable: true }),
+    TableRow,
+    TableHeader,
+    TableCell,
+    Placeholder.configure({ placeholder: placeholder || 'Begin writing…' }),
+    WikiLink,
+    WikiAutolink.configure({ excludeTitle: excludeTitle ?? null }),
+    SessionLink,
+    SpellLink,
+    SoundLink,
+    WebLink,
+    DmOnly,
+    DmOnlyBlock,
+  ], [placeholder, excludeTitle])
+
+  const editorProps = useMemo((): EditorOptions['editorProps'] => ({
+    // Pasting a bare URL is the case this feature exists for, so it links
+    // immediately rather than waiting for a space that may never be typed.
+    // With text selected, the paste turns that text into the link instead —
+    // the usual editor behaviour, and how you label a YouTube link.
+    handlePaste: (view, event) => {
+      const text = event.clipboardData?.getData('text/plain') ?? ''
+      if (!isUrlOnly(text)) return false
+      const href = normalizeUrl(text.trim())
+      const { state, dispatch } = view
+      const { from, to, empty } = state.selection
+      const mark = state.schema.marks.webLink.create({ href })
+      const tr = empty
+        ? state.tr.insertText(text.trim(), from).addMark(from, from + text.trim().length, mark)
+        : state.tr.addMark(from, to, mark)
+      dispatch(tr.scrollIntoView())
+      event.preventDefault()
+      return true
+    },
+  }), [])
 
   const editor = useEditor({
-    extensions: [
-      StarterKit.configure({ heading: { levels: [1, 2, 3] } }),
-      Underline,
-      TextStyle,
-      Color,
-      FontSize,
-      Highlight.configure({ multicolor: false }),
-      TextAlign.configure({ types: ['heading', 'paragraph'] }),
-      CustomImage.configure({ allowBase64: true }),
-      Table.configure({ resizable: true }),
-      TableRow,
-      TableHeader,
-      TableCell,
-      Placeholder.configure({ placeholder: placeholder || 'Begin writing…' }),
-      WikiLink,
-      WikiAutolink.configure({ excludeTitle: excludeTitle ?? null }),
-      SessionLink,
-      SpellLink,
-      SoundLink,
-      WebLink,
-      DmOnly,
-      DmOnlyBlock,
-    ],
+    extensions,
     content: parsedContent,
     editable: !readOnly,
-    editorProps: {
-      // Pasting a bare URL is the case this feature exists for, so it links
-      // immediately rather than waiting for a space that may never be typed.
-      // With text selected, the paste turns that text into the link instead —
-      // the usual editor behaviour, and how you label a YouTube link.
-      handlePaste: (view, event) => {
-        const text = event.clipboardData?.getData('text/plain') ?? ''
-        if (!isUrlOnly(text)) return false
-        const href = normalizeUrl(text.trim())
-        const { state, dispatch } = view
-        const { from, to, empty } = state.selection
-        const mark = state.schema.marks.webLink.create({ href })
-        const tr = empty
-          ? state.tr.insertText(text.trim(), from).addMark(from, from + text.trim().length, mark)
-          : state.tr.addMark(from, to, mark)
-        dispatch(tr.scrollIntoView())
-        event.preventDefault()
-        return true
-      },
-    },
+    editorProps,
+    // Not on every transaction: the toolbar subscribes to what it shows below.
+    shouldRerenderOnTransaction: false,
     onUpdate: ({ editor }) => {
       onChange(JSON.stringify(editor.getJSON()))
+    },
+  })
+
+  // The editor state this component's render reads, and nothing else: it
+  // re-renders when one of these changes (a cursor moving into bold text, a
+  // table, an image), not on every keystroke. Every `editor.isActive` /
+  // `getAttributes` read in the JSX below must be covered here, or it would
+  // show a stale value until something else re-renders.
+  useEditorState({
+    editor,
+    selector: ({ editor: ed }) => ed && {
+      h1: ed.isActive('heading', { level: 1 }), h2: ed.isActive('heading', { level: 2 }), h3: ed.isActive('heading', { level: 3 }),
+      bold: ed.isActive('bold'), italic: ed.isActive('italic'), underline: ed.isActive('underline'),
+      strike: ed.isActive('strike'), highlight: ed.isActive('highlight'),
+      dmOnly: ed.isActive('dmOnly') || isDmOnlyBlockActive(ed),
+      bulletList: ed.isActive('bulletList'), orderedList: ed.isActive('orderedList'), blockquote: ed.isActive('blockquote'),
+      alignLeft: ed.isActive({ textAlign: 'left' }), alignCenter: ed.isActive({ textAlign: 'center' }), alignRight: ed.isActive({ textAlign: 'right' }),
+      table: ed.isActive('table'), image: ed.isActive('image'),
+      imageFloat: ed.getAttributes('image').float ?? null, imageWidth: ed.getAttributes('image').width ?? null,
+      color: ed.getAttributes('textStyle').color ?? null,
     },
   })
 

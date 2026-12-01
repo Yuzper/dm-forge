@@ -10,7 +10,7 @@
 // pinned into this list and resolves its own label here.
 import { Pin, PinOff, ChevronDown, ChevronRight, Scroll, FileText, Layers } from 'lucide-react'
 import { reorder, useDragReorder } from '../../hooks/useDragReorder'
-import { useStore } from '../../store/store'
+import { useStorePick } from '../../store/store'
 import type { Location } from '../../store/location'
 import { locationLabel, sameLocation } from '../../store/location'
 import { useContextMenu, useMenuCtx } from '../../hooks/useContextMenu'
@@ -41,7 +41,10 @@ export default function SidebarPinned({ grow, open, onToggleOpen }: {
     pinnedLocations, togglePin, reorderPins, currentCampaign,
     tabs, activeTabId, selectTab, openTab,
     sessions, drafts, allArticles, locationNames,
-  } = useStore()
+  } = useStorePick(
+    'pinnedLocations', 'togglePin', 'reorderPins', 'currentCampaign', 'tabs', 'activeTabId', 'selectTab',
+    'openTab', 'sessions', 'drafts', 'allArticles', 'locationNames',
+  )
   const showMenu = useContextMenu()
   const menuCtx = useMenuCtx()
   const { viewOn } = useModules()

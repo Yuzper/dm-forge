@@ -1,6 +1,6 @@
 // path: src/pages/CampaignsPage.tsx
 import { useState, useRef } from 'react'
-import { useStore } from '../store/store'
+import { useStorePick } from '../store/store'
 import { Plus, Sword, BookOpen, ChevronRight, MoreHorizontal, Trash2, Pencil } from 'lucide-react'
 import type { Campaign } from '../types'
 import { useMenuClose } from '../hooks/useMenuClose'
@@ -36,7 +36,7 @@ const PLACEHOLDERS = [
  * keeps the modules its DM chose whatever the system says.
  */
 function CampaignFormModal({ campaign, onClose }: { campaign?: Campaign; onClose: () => void }) {
-  const { createCampaign, updateCampaign } = useStore()
+  const { createCampaign, updateCampaign } = useStorePick('createCampaign', 'updateCampaign')
   const isNew = !campaign
   const [name, setName] = useState(campaign?.name ?? '')
   const [description, setDescription] = useState(campaign?.description ?? '')
@@ -148,7 +148,7 @@ function CampaignFormModal({ campaign, onClose }: { campaign?: Campaign; onClose
 }
 
 function DeleteCampaignModal({ campaign, onClose }: { campaign: Campaign; onClose: () => void }) {
-  const { deleteCampaign } = useStore()
+  const { deleteCampaign } = useStorePick('deleteCampaign')
   const [input, setInput] = useState('')
   const [deleting, setDeleting] = useState(false)
   const required = 'DELETE CAMPAIGN'
@@ -196,7 +196,7 @@ function DeleteCampaignModal({ campaign, onClose }: { campaign: Campaign; onClos
 }
 
 function CampaignMenu({ campaign, onEdit, onDelete }: { campaign: Campaign; onEdit: () => void; onDelete: () => void }) {
-  const { selectCampaign } = useStore()
+  const { selectCampaign } = useStorePick('selectCampaign')
   const [open, setOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
   useMenuClose(open, menuRef, setOpen)
@@ -238,7 +238,7 @@ function CampaignMenu({ campaign, onEdit, onDelete }: { campaign: Campaign; onEd
 }
 
 function CampaignCard({ campaign }: { campaign: Campaign }) {
-  const { selectCampaign } = useStore()
+  const { selectCampaign } = useStorePick('selectCampaign')
   const [editOpen, setEditOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
   const showMenu = useContextMenu()
@@ -295,7 +295,7 @@ function CampaignCard({ campaign }: { campaign: Campaign }) {
 }
 
 export default function CampaignsPage() {
-  const { campaigns } = useStore()
+  const { campaigns } = useStorePick('campaigns')
   const [showCreate, setShowCreate] = useState(false)
 
   return (

@@ -199,7 +199,9 @@ visibility grants, soundboard, appearance), while `pane.ts` holds what *one* vie
 of the campaign is showing (current view, tabs with their own back/forward stacks,
 current article/map/POI). `store.ts` routes writes to the correct side and caches
 merged snapshots per pane. Rule of thumb: if two panes could legitimately disagree
-about a value, it belongs on the pane.
+about a value, it belongs on the pane. Components subscribe with a selector or
+`useStorePick('a', 'b')`; there is no bare `useStore()`, which would re-render
+on every store write.
 
 **Workspace.** `App.tsx` renders one or two panes; each `PaneView` is a tab strip
 plus the page its active tab points at. Tabs store a `Location` by id rather than

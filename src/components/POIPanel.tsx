@@ -1,6 +1,6 @@
 // path: src/components/POIPanel.tsx
 import { useState, useEffect, useCallback, useMemo } from 'react'
-import { useStore } from '../store/store'
+import { useStore, useStorePick } from '../store/store'
 import { useMapContext } from '../context/MapContext'
 import { X, PackageOpen, BookOpen, Plus, Landmark, Pin } from 'lucide-react'
 import LootTableView from './LootTableView'
@@ -28,7 +28,9 @@ export default function POIPanel({ readMode }: { readMode?: boolean }) {
   // The campaign's whole article index. (This used to read the pane's wiki list,
   // which follows the wiki's type filter and search, so a filtered wiki hid the
   // pin's linked article and loot links.)
-  const { allArticles: articles, navigateToArticleByTitle, currentCampaign } = useStore()
+  const { allArticles: articles, navigateToArticleByTitle, currentCampaign } = useStorePick(
+    'allArticles', 'navigateToArticleByTitle', 'currentCampaign',
+  )
   const { isOn } = useModules()
   // Combat pins run the Rules & Combat tracker; pin loot is Random Tables.
   const rulesOn = isOn('rules'), lootOn = isOn('loot-tables')

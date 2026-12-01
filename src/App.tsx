@@ -1,7 +1,7 @@
 // path: src/App.tsx
 import { Fragment, useEffect } from 'react'
 import type React from 'react'
-import { useStore } from './store/store'
+import { useStorePick } from './store/store'
 import { sharedStore } from './store/shared'
 import { applyAppearance, loadAppearance } from './constants/themes'
 
@@ -37,7 +37,10 @@ const statblockOverride = statblockMode ? params.get('statblockOverride') : null
 const nameOverride = statblockMode ? params.get('nameOverride') : null
 
 export default function App() {
-  const { loadCampaigns, bgStyle, currentCampaign, soundboardOpen, statBlockOverlays, playersManagerOpen, tableCastOpen, paneIds, splitRatio, themeVersion } = useStore()
+  const { loadCampaigns, bgStyle, currentCampaign, soundboardOpen, statBlockOverlays, playersManagerOpen, tableCastOpen, paneIds, splitRatio, themeVersion } = useStorePick(
+    'loadCampaigns', 'bgStyle', 'currentCampaign', 'soundboardOpen', 'statBlockOverlays',
+    'playersManagerOpen', 'tableCastOpen', 'paneIds', 'splitRatio', 'themeVersion',
+  )
   const { isOn } = useModules()
   const tableOn = isOn('table')
 

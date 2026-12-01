@@ -11,7 +11,7 @@ import {
   Palette, Database, Lightbulb, Download, Upload, AlertCircle, Layers,
   RotateCcw, Check, ScrollText, Sparkles, CaseUpper, NotebookPen, Map as MapIcon, Keyboard, Plus, X, Link2,
 } from 'lucide-react'
-import { useStore } from '../store/store'
+import { useStore, useStorePick } from '../store/store'
 import Modal from './Modal'
 import SwatchPicker from './SwatchPicker'
 import {
@@ -39,7 +39,7 @@ const TABS: { key: Tab; label: string; icon: React.ReactNode }[] = [
 ]
 
 export default function SettingsModal() {
-  const { settingsTab, setSettingsTab } = useStore()
+  const { settingsTab, setSettingsTab } = useStorePick('settingsTab', 'setSettingsTab')
   if (!settingsTab) return null
 
   return (
@@ -209,7 +209,10 @@ function AppearanceTab() {
     appearance, setAppearance, resetAppearance,
     recentAccents, bgStyle, setBgStyle,
     appearanceScope, setAppearanceScope, currentCampaign,
-  } = useStore()
+  } = useStorePick(
+    'appearance', 'setAppearance', 'resetAppearance', 'recentAccents', 'bgStyle', 'setBgStyle',
+    'appearanceScope', 'setAppearanceScope', 'currentCampaign',
+  )
   const custom = customTemplates.use().items
   const [openLink, setOpenLink] = useState<LinkKind | null>(null)
   const linksDefault = Object.keys(appearance.links).length === 0
@@ -692,7 +695,7 @@ type Status =
   | { kind: 'error'; text: string }
 
 function DataTab() {
-  const { campaigns, loadCampaigns, currentCampaign } = useStore()
+  const { campaigns, loadCampaigns, currentCampaign } = useStorePick('campaigns', 'loadCampaigns', 'currentCampaign')
   const [status, setStatus] = useState<Status>({ kind: 'idle' })
   // Import replaces rows on disk, so it keeps a confirm step.
   const [confirmImport, setConfirmImport] = useState(false)
@@ -791,7 +794,7 @@ function DataTab() {
 // ── Help ──────────────────────────────────────────────────────────────────────
 
 function HelpTab() {
-  const { showHints, setShowHints } = useStore()
+  const { showHints, setShowHints } = useStorePick('showHints', 'setShowHints')
   const { chords } = keybindings.use()
   const [version, setVersion] = useState('')
   useEffect(() => { window.api.getAppVersion().then(setVersion) }, [])

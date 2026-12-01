@@ -1,6 +1,6 @@
 // path: src/components/SoundboardWidget.tsx
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
-import { useStore } from '../store/store'
+import { useStorePick } from '../store/store'
 import { Music2, X, Minus, ChevronDown, Volume2, SlidersHorizontal, Play, Square, Search, Library } from 'lucide-react'
 import type { Sound, SoundCategory } from '../types'
 import { soundCategoryColor, LIBRARY_BOARD_ID, LIBRARY_BOARD } from '../constants/soundCategories'
@@ -26,7 +26,11 @@ export default function SoundboardWidget() {
     setSoundboardMinimized, setSoundboardOpen,
     soundBoards: boards, loadSoundBoards, soundsVersion, bumpSoundsVersion,
     soundLinkRequest, clearSoundLinkRequest,
-  } = useStore()
+  } = useStorePick(
+    'view', 'currentCampaign', 'currentSession', 'soundboardMinimized', 'setSoundboardMinimized',
+    'setSoundboardOpen', 'soundBoards', 'loadSoundBoards', 'soundsVersion', 'bumpSoundsVersion',
+    'soundLinkRequest', 'clearSoundLinkRequest',
+  )
   const showMenu = useContextMenu()
 
   // Collapse to the pill (but keep playing) on every change of view, sessions

@@ -1,6 +1,6 @@
 // path: src/components/InWorldDatePicker.tsx
 import { useState, useEffect, useMemo, useRef } from 'react'
-import { useStore } from '../store/store'
+import { useStorePick } from '../store/store'
 import { Calendar, X, Trash2 } from 'lucide-react'
 import type { Campaign } from '../types'
 import {
@@ -29,7 +29,7 @@ function TimelinePreview({ campaign, cal, selectedDay, onPickDay }: {
   selectedDay: number
   onPickDay: (day: number) => void
 }) {
-  const { sessions, arcs } = useStore()
+  const { sessions, arcs } = useStorePick('sessions', 'arcs')
   const data = useTimelineData(campaign.id)
   const eras = useMemo(() => parseEras(campaign.timeline_eras), [campaign.timeline_eras])
   const arcMap = useMemo(() => Object.fromEntries(arcs.map(a => [a.id, a])), [arcs])
@@ -88,7 +88,7 @@ interface InWorldDatePickerProps {
 }
 
 export function InWorldDatePicker({ value, onChange, baseYear = DEFAULT_BASE_YEAR, label = 'In-world date' }: InWorldDatePickerProps) {
-  const { currentCampaign, sessions, arcs } = useStore()
+  const { currentCampaign, sessions, arcs } = useStorePick('currentCampaign', 'sessions', 'arcs')
   const [open, setOpen] = useState(false)
   const [dropUp, setDropUp] = useState(false)
   const [dropLeft, setDropLeft] = useState(false)

@@ -15,7 +15,7 @@
 // questions actually get answered.
 
 import { useState } from 'react'
-import { useStore } from '../../store/store'
+import { useStore, useStorePick } from '../../store/store'
 import { Flag, LayoutGrid, List, Scroll, Timer, Users, X } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { CampaignOverview, POI } from '../../types'
@@ -111,7 +111,7 @@ function DockItem({ icon, label, stat, onClick }: {
 // came to be missing here while the classic hub's dock had it. Sections whose
 // module is off for the campaign drop out.
 function NavDock({ overview }: { overview: CampaignOverview | null }) {
-  const { sessions, setView, setCampaignSubView } = useStore()
+  const { sessions, setView, setCampaignSubView } = useStorePick('sessions', 'setView', 'setCampaignSubView')
   const sections = useNavSections()
   const plural = (n: number, word: string) => `${n} ${word}${n !== 1 ? 's' : ''}`
   return (
@@ -147,7 +147,7 @@ export default function MapHubView({ panels, onHasMapsChange, onSwitchLayout, ov
   onSwitchLayout: () => void
   overview: CampaignOverview | null
 }) {
-  const { currentCampaign } = useStore()
+  const { currentCampaign } = useStorePick('currentCampaign')
   const setPlayersManagerOpen = useStore(s => s.setPlayersManagerOpen)
   const playersOn = useModules().isOn('players')
 

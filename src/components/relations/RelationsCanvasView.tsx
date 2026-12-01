@@ -1,6 +1,6 @@
 // path: src/components/relations/RelationsCanvasView.tsx
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react'
-import { useStore } from '../../store/store'
+import { useStore, useStorePick } from '../../store/store'
 // @ts-ignore
 import ReactFlow, {
   Background, BackgroundVariant, Controls,
@@ -75,7 +75,7 @@ export default function RelationsCanvasView({ web, onBack, focusArticleId, onOpe
   // Jump to another web (a ghosted branch's home), optionally centred on an article.
   onOpenWeb?: (webId: number, focusArticleId: number | null) => void
 }) {
-  const { currentCampaign, navigateToArticleByTitle } = useStore()
+  const { currentCampaign, navigateToArticleByTitle } = useStorePick('currentCampaign', 'navigateToArticleByTitle')
   const showMenu = useContextMenu()
   const menuCtx = useMenuCtx()
   // ReactFlow instance (captured on init) — used to pan/zoom to a deep-linked node.

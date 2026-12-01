@@ -1,6 +1,6 @@
 // path: src/pages/SessionPage.tsx
 import { useState, useEffect, useRef, useMemo } from 'react'
-import { useStore } from '../store/store'
+import { useStore, useStorePick } from '../store/store'
 import { Map, Upload, MoreHorizontal, Trash2, Pencil, ChevronLeft, ScrollText, X, ImageIcon, Clock, ArrowRightLeft, FileText, FilePlus, BookOpen, Link2, Layers, Plus, Search, Unlink, BrickWall, Film, ChevronDown } from 'lucide-react'
 import { chooseMapAnimation, removeMapAnimation } from '../utils/mapAnimation'
 import MapCanvas from '../components/MapCanvas'
@@ -20,7 +20,7 @@ import { getCampaignCalendar, dayToCalendarDate, formatCalendarDay } from '../ut
 import { useModules } from '../modules/useModules'
 
 function EditMapModal({ map, onClose }: { map: GameMap; onClose: () => void }) {
-  const { updateMap } = useStore()
+  const { updateMap } = useStorePick('updateMap')
   const [name, setName] = useState(map.name)
   const [saving, setSaving] = useState(false)
 
@@ -58,7 +58,9 @@ function EditMapModal({ map, onClose }: { map: GameMap; onClose: () => void }) {
 }
 
 function MoveMapModal({ map, onClose }: { map: GameMap; onClose: () => void }) {
-  const { sessions, currentSession, moveMapToSession } = useStore()
+  const { sessions, currentSession, moveMapToSession } = useStorePick(
+    'sessions', 'currentSession', 'moveMapToSession',
+  )
   const [moving, setMoving] = useState(false)
   const targets = sessions.filter(s => s.id !== currentSession?.id)
 
@@ -111,7 +113,9 @@ function MoveMapModal({ map, onClose }: { map: GameMap; onClose: () => void }) {
 // a fresh one.
 
 function AttachMapModal({ onClose }: { onClose: () => void }) {
-  const { currentCampaign, currentSession, sessions, maps, attachMapToSession } = useStore()
+  const { currentCampaign, currentSession, sessions, maps, attachMapToSession } = useStorePick(
+    'currentCampaign', 'currentSession', 'sessions', 'maps', 'attachMapToSession',
+  )
   const [attachable, setAttachable] = useState<AttachableMap[] | null>(null)
   const [search, setSearch] = useState('')
   const [busy, setBusy] = useState(false)
@@ -331,7 +335,9 @@ function ImportMapsMenu({ importing, onPlain, onWiki, onVTT }: {
 }
 
 function MapTabMenu({ map, onEdit, onReplace, onMove, onAnimate, onClearAnimation }: { map: GameMap; onEdit: () => void; onReplace: () => void; onMove: () => void; onAnimate: () => void; onClearAnimation: () => void }) {
-  const { deleteMap, selectMap, detachMapFromSession } = useStore()
+  const { deleteMap, selectMap, detachMapFromSession } = useStorePick(
+    'deleteMap', 'selectMap', 'detachMapFromSession',
+  )
   const [open, setOpen] = useState(false)
   const { confirming: confirmDelete, trigger: triggerDelete } = useConfirmDelete()
   const [menuPos, setMenuPos] = useState({ top: 0, right: 0 })
@@ -464,7 +470,7 @@ function SceneView({ map, readMode }: { map: GameMap; readMode: boolean }) {
 
 function InWorldDateHeader({ session, readMode }: { session: Session; readMode: boolean }) {
   const TIMELINE_ACCENT = 'var(--gold)'
-  const { updateSession, currentCampaign } = useStore()
+  const { updateSession, currentCampaign } = useStorePick('updateSession', 'currentCampaign')
   const [open, setOpen] = useState(false)
   const [startRaw, setStartRaw] = useState('')
   const [endRaw, setEndRaw] = useState('')
@@ -599,19 +605,16 @@ function InWorldDateHeader({ session, readMode }: { session: Session; readMode: 
 }
 
 function SessionNotesPanel({ session, onClose }: { session: Session; onClose: () => void }) {
-  const { updateSession } = useStore()
-  const [notes, setNotes] = useState(
-    session.notes && session.notes !== ''
-      ? session.notes
-      : '{"type":"doc","content":[]}'
-  )
-
+  const { updateSession } = useStorePick('updateSession')
+  // Held in a ref: typing in the notes shouldn't re-render the panel.
+  const [initialNotes] = useState(() => session.notes && session.notes !== ''
+    ? session.notes
+    : '{"type":"doc","content":[]}')
   const saveRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const notesRef = useRef(notes)
-  notesRef.current = notes
+  const notesRef = useRef(initialNotes)
 
   const handleChange = (v: string) => {
-    setNotes(v)
+    notesRef.current = v
     if (saveRef.current) clearTimeout(saveRef.current)
     saveRef.current = setTimeout(() => {
       updateSession(session.id, { notes: v })
@@ -669,7 +672,7 @@ function SessionNotesPanel({ session, onClose }: { session: Session; onClose: ()
       <div style={{ flex: 1, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
         <RichEditor
           key={session.id}
-          content={notes}
+          content={initialNotes}
           onChange={handleChange}
           placeholder="Jot down notes as the session unfolds… player decisions, unexpected events, NPC names, plot twists…"
           dropCapId={`session:${session.id}`}
@@ -684,7 +687,11 @@ export default function SessionPage() {
     currentSession, currentCampaign, setView, setCampaignSubView,
     maps, currentMap, selectMap, updateMap, importMap, importVTTMap, createScene, reorderSessionTabs, sessionReadMode, setSessionReadMode,
     setHintContext,
-  } = useStore()
+  } = useStorePick(
+    'currentSession', 'currentCampaign', 'setView', 'setCampaignSubView', 'maps', 'currentMap', 'selectMap',
+    'updateMap', 'importMap', 'importVTTMap', 'createScene', 'reorderSessionTabs', 'sessionReadMode',
+    'setSessionReadMode', 'setHintContext',
+  )
   const { isOn } = useModules()
   const timelineOn = isOn('timeline')
   const mapsOn = isOn('maps')

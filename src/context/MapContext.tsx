@@ -1,7 +1,7 @@
 // path: src/context/MapContext.tsx
 import { createContext, useContext, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
-import { useStore } from '../store/store'
+import { useStore, useStorePick } from '../store/store'
 import type { GameMap, MapLayer, POI } from '../types'
 
 // ── Interface ─────────────────────────────────────────────────────────────────
@@ -62,7 +62,10 @@ export function StoreMapProvider({ children }: { children: ReactNode }) {
     sessionReadMode,                               // derive editMode from this
     selectPOI, createPOI, updatePOI, deletePOI,
     ghostLayerIds, showBaseLayer, toggleGhostLayer, toggleBaseLayer,
-  } = useStore()
+  } = useStorePick(
+    'currentMap', 'pois', 'selectedPOI', 'poiPanelOpen', 'sessionReadMode', 'selectPOI', 'createPOI',
+    'updatePOI', 'deletePOI', 'ghostLayerIds', 'showBaseLayer', 'toggleGhostLayer', 'toggleBaseLayer',
+  )
 
   // Other visits to this place, listed in the canvas's Contents panel. Only
   // attached maps have any — a session-owned scene map is visited once.
