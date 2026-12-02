@@ -21,6 +21,8 @@ import { registerBackupIPC } from './ipc/backup'
 import { registerClockIPC } from './ipc/clocks'
 import { registerPlayerIPC } from './ipc/players'
 import { registerPublishIPC } from './ipc/publish'
+import { registerPortalIPC } from './ipc/portal'
+import { registerRulesIPC } from './ipc/rules'
 import { registerExternalLinkIPC } from './externalLinks'
 import { registerVTTIPC } from './vtt'
 import { registerVTTImportIPC } from './ipc/vttImport'
@@ -41,6 +43,8 @@ function registerIPC(imagesPath: string) {
   registerClockIPC()
   registerPlayerIPC()
   registerPublishIPC()
+  registerPortalIPC()
+  registerRulesIPC()
   registerExternalLinkIPC()
   registerVTTIPC()
   registerVTTImportIPC(imagesPath)

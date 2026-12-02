@@ -5,10 +5,7 @@ import type { StatBlock, StatBlockEntry } from '../types'
 import { calcHpAverage } from '../types'
 import { crToXp } from '../utils/encounterBudget'
 import SectionDivider from './SectionDivider'
-import spellsData from '../data/spells_2014.json'
-
-type Spell = { name: string; level: number; school: string; casting_time?: string; range?: string; components?: string; duration?: string; desc: string; higher_levels?: string }
-const spells: Spell[] = spellsData as Spell[]
+import { useSpells } from '../hooks/useSpells'
 
 interface Props {
   value: StatBlock
@@ -92,7 +89,9 @@ function EntryList({
 
 export default function StatBlockEditor({ value, onChange, showLevel, showCR }: Props) {
   const [search, setSearch] = useState('')
-  const filteredSpells = spells.filter(s => s.name.toLowerCase().includes(search.toLowerCase()))
+  // The campaign's rules version decides which spells can be added.
+  const spells = useSpells()
+  const filteredSpells = spells.all.filter(s => s.name.toLowerCase().includes(search.toLowerCase()))
 
   const set = useCallback(<K extends keyof StatBlock>(key: K, val: StatBlock[K]) => {
     onChange({ ...value, [key]: val })
@@ -353,6 +352,7 @@ export default function StatBlockEditor({ value, onChange, showLevel, showCR }: 
       <SectionDivider label="Proficiency & Resistances" margin="16px 0 8px" />
       {([
         ['proficiencyBonus',   'Proficiency Bonus',   '+2…'],
+        ['damageVulnerabilities', 'Damage Vulnerabilities', 'bludgeoning, radiant…'],
         ['damageImmunities',   'Damage Immunities',   'fire, poison, bludgeoning…'],
         ['damageResistances',  'Damage Resistances',  'cold, necrotic…'],
         ['conditionImmunities','Condition Immunities', 'charmed, frightened…'],
@@ -363,7 +363,7 @@ export default function StatBlockEditor({ value, onChange, showLevel, showCR }: 
             className="input"
             style={{ height: 32, fontSize: 13 }}
             placeholder={placeholder}
-            value={value[key] as string}
+            value={(value[key] as string | undefined) ?? ''}
             onChange={e => set(key, e.target.value)}
           />
         </div>
@@ -390,8 +390,8 @@ export default function StatBlockEditor({ value, onChange, showLevel, showCR }: 
             maxHeight: 200, overflowY: 'auto', marginTop: 2,
           }}>
             {filteredSpells.slice(0, 8).map(spell => {
-              const alreadyAdded = (value.cantrips ?? []).includes(spell.name) ||
-                (value.preparedSpells ?? []).includes(spell.name)
+              // By the spell, not the text: "Melf's Acid Arrow" already there is Acid Arrow.
+              const alreadyAdded = [...(value.cantrips ?? []), ...(value.preparedSpells ?? [])].some(n => spells.find(n) === spell)
               return (
                 <button
                   key={spell.name}
@@ -431,7 +431,7 @@ export default function StatBlockEditor({ value, onChange, showLevel, showCR }: 
         const allSelected = [
           ...(value.cantrips ?? []).map(n => ({ name: n, level: 0 })),
           ...(value.preparedSpells ?? []).map(n => {
-            const sp = spells.find(s => s.name === n)
+            const sp = spells.find(n)
             return { name: n, level: sp?.level ?? 1 }
           }),
         ].sort((a, b) => a.level - b.level)

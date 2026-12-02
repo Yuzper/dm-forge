@@ -11,7 +11,7 @@ import type { Session, ArticleSummary } from '../types'
 import type { View } from './pane'
 
 export type Location =
-  | { type: 'campaign'; subView?: 'hub' | 'sessions' }
+  | { type: 'campaign'; subView?: 'hub' | 'sessions' | 'rules' | 'players' }
   | { type: 'session'; sessionId: number }
   | { type: 'article'; articleId: number }
   | { type: 'wiki' }
@@ -89,7 +89,8 @@ export function sessionLabel(s: Session): string {
  */
 export function locationLabel(loc: Location, ctx: LocationCtx): string | null {
   switch (loc.type) {
-    case 'campaign':    return ctx.campaignName ?? 'Campaign'
+    case 'campaign':
+      return loc.subView === 'rules' ? 'Game Rules' : loc.subView === 'players' ? 'Players' : ctx.campaignName ?? 'Campaign'
     case 'wiki':        return 'Wiki'
     case 'relations':
       return (loc.webId != null && ctx.locationNames?.relations[loc.webId]) || 'Webs'

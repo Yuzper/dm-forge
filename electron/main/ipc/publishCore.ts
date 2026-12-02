@@ -1,8 +1,8 @@
 // path: electron/main/ipc/publishCore.ts
-// Pure projection + crypto helpers for the player-site publish pipeline. No
+// Pure projection helpers for the player bundles the portal ships. No
 // electron/db imports — only node built-ins — so this is unit-testable on its
 // own and can be driven straight from the preview-as-player IPC. The shell
-// (dialog, DB reads, file writes) lives in publish.ts.
+// (DB reads, grant resolution) lives in publish.ts.
 //
 // Resolver principle (docs/player-pages-plan.md): project first, index second.
 // Build each player's redacted corpus, then derive tags/backlinks from THAT
@@ -19,8 +19,6 @@ import path from 'path'
 import fs from 'fs'
 import crypto from 'crypto'
 import { getTrackTags, trackValues, formatTrackName, defaultTrackMode, isDateTrack } from '../../../shared/tracks'
-
-export const PBKDF2_ITERATIONS = 150_000
 
 // Date tracks / milestones store an InWorldDate payload ({day,year,label}), not
 // prose. Render its human-readable label — shipping the raw JSON would show the
@@ -209,6 +207,11 @@ export interface VisibleSets {
   pois: Set<number>
   shapes: Set<number>
   layers: Set<number>
+  // Articles shared with the whole party. Anything else in `articles` reached
+  // this player alone (a personal grant, or their own character page), which is
+  // what the viewer's "For you" shelf shows. Optional so callers that don't
+  // care (tests, older probes) can leave it out; the bundle then has no audience.
+  partyArticles?: Set<number>
 }
 
 // Deny-by-default with an explicit inherit fallback: a map feature with no grant
@@ -236,6 +239,40 @@ function featureVisible(
   return { visible: articleId != null, articleId }
 }
 
+// One special item a player holds (a row of the inventory table).
+export interface InventoryInput {
+  article_id: number
+  quantity: number
+  attuned: number | boolean
+  note: string
+}
+
+// The item block of an item the player holds, field by field — the same
+// whitelist rule as articles, so a field added to the editor later can't ride
+// along by accident. Null when there is nothing in it.
+export function projectItemBlock(json: string | null | undefined) {
+  let ib: any
+  try { ib = JSON.parse(json || '') } catch { return null }
+  if (!ib || typeof ib !== 'object') return null
+  const str = (v: unknown) => (typeof v === 'string' ? v : '')
+  const out = {
+    category: str(ib.category),
+    rarity: str(ib.rarity),
+    requiresAttunement: ib.requiresAttunement === true,
+    attunementNote: str(ib.attunementNote),
+    description: str(ib.description),
+    properties: (Array.isArray(ib.properties) ? ib.properties : [])
+      .map((p: any) => ({
+        name: str(p?.name), desc: str(p?.desc),
+        // Where it goes on the holder's cheat sheet; anything else is dropped.
+        ...(['action', 'bonus', 'reaction', 'other'].includes(p?.economy) ? { economy: p.economy } : {}),
+      }))
+      .filter((p: { name: string; desc: string }) => p.name || p.desc),
+  }
+  const empty = !out.category && !out.rarity && !out.requiresAttunement && !out.description.trim() && out.properties.length === 0
+  return empty ? null : out
+}
+
 // Stable fingerprint of what a player actually receives for one article. The
 // viewer diffs this to show "what changed since your last visit"; `updated_at`
 // can't do that job, because editing a DM-only paragraph bumps it without
@@ -249,7 +286,7 @@ function contentHash(payload: unknown): string {
 export interface PublishModules {
   /** Date fields and milestones. */
   timeline: boolean
-  /** The player's own character stat block. */
+  /** The player's own character stat block and the stats of items they hold. */
   rules: boolean
 }
 const ALL_MODULES: PublishModules = { timeline: true, rules: true }
@@ -264,9 +301,13 @@ export function buildPlayerBundle(
   userDataPath: string,
   imageAbs: Map<string, string>,
   worldMaps: WorldMapInput[] = [],
+  // Items this player holds. Their pages must already be in `visible.articles`
+  // (publish.ts adds them); this only decides which item blocks ship.
+  inventory: InventoryInput[] = [],
   modules: PublishModules = ALL_MODULES,
 ) {
   const visibleIds = visible.articles
+  const ownedIds = new Set(inventory.map(i => i.article_id))
   const visibleArticles = articles.filter(a => visibleIds.has(a.id))
   const visibleTitlesLower = new Set(visibleArticles.map(a => a.title.toLowerCase()))
   const titleToId = new Map<string, number>(visibleArticles.map(a => [a.title.toLowerCase(), a.id]))
@@ -325,8 +366,16 @@ export function buildPlayerBundle(
       milestones,
       // Own player-character stat block only — every other statblock is stripped.
       statblock: modules.rules && a.id === player.pc_article_id ? a.statblock : undefined,
+      // Item stats only for items this player holds; everyone else gets the page
+      // (if shared with them) but never the item block.
+      itemBlock: modules.rules && ownedIds.has(a.id) ? projectItemBlock(a.item_block) ?? undefined : undefined,
     }
-    projected.push({ ...body, updated_at: a.updated_at, hash: contentHash(body) })
+    // Audience sits outside the hash: moving a page from one player to the whole
+    // party changes nothing on it, so it shouldn't show up as "Updated".
+    const audience = visible.partyArticles
+      ? { audience: visible.partyArticles.has(a.id) ? 'party' : 'you' }
+      : {}
+    projected.push({ ...body, updated_at: a.updated_at, hash: contentHash(body), ...audience })
   }
 
   // Backlinks from the SCRUBBED link sets: target id → [{id,title}] of linkers.
@@ -414,45 +463,14 @@ export function buildPlayerBundle(
     backlinks,
     tagIndex,
     maps,
+    // What the player holds, pointing at item pages in `articles`.
+    inventory: inventory
+      .filter(i => visibleIds.has(i.article_id))
+      .map(i => ({
+        articleId: i.article_id,
+        quantity: Math.max(1, Number(i.quantity) || 1),
+        attuned: !!i.attuned,
+        note: i.note || '',
+      })),
   }
-}
-
-// ── Encryption: PBKDF2-SHA256 → AES-256-GCM (WebCrypto-interoperable) ──────────
-export function encryptBundle(plaintext: string, password: string) {
-  // A bundle encrypted with an empty password is a plaintext bundle with extra
-  // steps: the salt and iteration count sit in the public site.json. Refusing
-  // here means the pipeline cannot be talked into writing one by accident.
-  if (!password) throw new Error('Refusing to encrypt a player bundle with an empty password.')
-  const salt = crypto.randomBytes(16)
-  const iv = crypto.randomBytes(12)
-  const key = crypto.pbkdf2Sync(password, salt, PBKDF2_ITERATIONS, 32, 'sha256')
-  const cipher = crypto.createCipheriv('aes-256-gcm', key, iv)
-  const ct = Buffer.concat([cipher.update(plaintext, 'utf8'), cipher.final()])
-  const tag = cipher.getAuthTag()
-  return {
-    v: 1,
-    salt: salt.toString('base64'),
-    iv: iv.toString('base64'),
-    // WebCrypto AES-GCM decrypt expects ciphertext||authTag concatenated.
-    ct: Buffer.concat([ct, tag]).toString('base64'),
-  }
-}
-
-// Reference decrypt (used by tests; the browser viewer uses WebCrypto instead).
-export function decryptBundle(enc: { salt: string; iv: string; ct: string }, password: string): string {
-  const salt = Buffer.from(enc.salt, 'base64')
-  const iv = Buffer.from(enc.iv, 'base64')
-  const data = Buffer.from(enc.ct, 'base64')
-  const ct = data.subarray(0, data.length - 16)
-  const tag = data.subarray(data.length - 16)
-  const key = crypto.pbkdf2Sync(password, salt, PBKDF2_ITERATIONS, 32, 'sha256')
-  const decipher = crypto.createDecipheriv('aes-256-gcm', key, iv)
-  decipher.setAuthTag(tag)
-  return Buffer.concat([decipher.update(ct), decipher.final()]).toString('utf8')
-}
-
-// Per-player bundle filename: sha256(lowercased username) — keeps the player
-// roster out of any public listing (the viewer recomputes it from the login).
-export function bundleFileName(username: string): string {
-  return crypto.createHash('sha256').update(username.toLowerCase().trim()).digest('hex') + '.enc'
 }

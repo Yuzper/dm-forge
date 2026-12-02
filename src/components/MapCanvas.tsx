@@ -4,7 +4,7 @@ import { useMapContext } from '../context/MapContext'
 import { MapPin, Maximize, List } from 'lucide-react'
 import type { MapShape, MapTool, MapWallKind, POI } from '../types'
 import { isShapeTool } from '../types'
-import { useStorePick } from '../store/store'
+import { useStore, useStorePick } from '../store/store'
 import MapPOIMarker, { poiColor } from './map/MapPOIMarker'
 import MapShapeLayer from './map/MapShapeLayer'
 import MeasureOverlay from './map/MeasureOverlay'
@@ -14,6 +14,9 @@ import MapContentsPanel, { type VisitsSection, type WallsSection } from './map/M
 import CastMapButton from './map/CastMapButton'
 import MapWallLayer, { type SnapHint } from './map/MapWallLayer'
 import { snapWallPoint, gridStepPercent } from '../utils/wallSnap'
+import MapGridLayer, { GridToggle } from './map/MapGridLayer'
+import GridSetupPanel from './map/GridSetupPanel'
+import { useMapGrid } from '../hooks/useMapGrid'
 import { useMapWalls } from '../hooks/useMapWalls'
 import TravelMeasurePanel from './map/TravelMeasurePanel'
 import MapToolbar, { toolHint, WallKindPicker } from './map/MapToolbar'
@@ -139,7 +142,7 @@ function POIMarker({ poi, onSelect, onContextMenu, isSelected, editMode, scale, 
   )
 }
 
-const ALL_TOOLS: MapTool[] = ['select', 'pin', 'polygon', 'rect', 'triangle', 'ellipse', 'measure', 'wall']
+const ALL_TOOLS: MapTool[] = ['select', 'pin', 'polygon', 'rect', 'triangle', 'ellipse', 'measure', 'wall', 'grid']
 const TOOLS_WITHOUT_WALLS = ALL_TOOLS.filter(t => t !== 'wall')
 
 export default function MapCanvas({ readMode }: { readMode?: boolean }) {
@@ -274,15 +277,27 @@ export default function MapCanvas({ readMode }: { readMode?: boolean }) {
 
   useEffect(() => { drawing.setToPercent(toPercent) }, [drawing.setToPercent, toPercent])
 
+  // The battle grid: imported from Dungeon Alchemist, or lined up by hand with
+  // the Grid tool. Kept in image pixels, so it holds at every zoom.
+  const gridTool = useMapGrid({
+    map: currentMap, natural: imgNatural, vp,
+    active: editMode && tool === 'grid', onExit: backToSelect,
+  })
+  const tableCal = useStore(s => s.tableCalibration)
+
   // Read mode never draws; leaving the map or entering read mode drops the tools.
   useEffect(() => { if (readMode) setTool('select') }, [readMode])
 
   // Every tool that places something gets the crosshair; Select still pans.
   const placing = editMode && tool !== 'select'
 
+  // The grid tool's Move mode drags the grid itself, so it says so.
+  const restingCursor = tool === 'grid' && gridTool.mode === 'move' && !gridTool.locked
+    ? 'move'
+    : tool === 'grid' && gridTool.locked ? 'grab' : placing ? 'crosshair' : 'grab'
   useEffect(() => {
-    setCursorStyle(placing ? 'crosshair' : 'grab')
-  }, [placing])
+    setCursorStyle(restingCursor)
+  }, [restingCursor])
 
   const lockedLayerIds = shapeStore.layers.filter(l => l.locked === 1).map(l => l.id)
   // Same rule as the hub map: shapes take clicks when viewing or selecting, but
@@ -298,6 +313,8 @@ export default function MapCanvas({ readMode }: { readMode?: boolean }) {
 
   const handleMouseDown = (e: React.MouseEvent) => {
     if (e.button !== 0) return
+    // The grid tool claims drags on the art; a locked (imported) grid pans.
+    if (gridTool.onDown(e)) return
     const pt = toPercent(e.clientX, e.clientY)
     // The wall tool owns bare-canvas drags: start a new segment rather than
     // panning. Panning is still available with the select tool.
@@ -315,6 +332,7 @@ export default function MapCanvas({ readMode }: { readMode?: boolean }) {
   }
 
   const handleMouseMove = (e: React.MouseEvent) => {
+    if (gridTool.onMove(e)) return
     if (wallDragRef.current || wallDraft) {
       const pt = toPercent(e.clientX, e.clientY)
       if (pt) {
@@ -345,6 +363,7 @@ export default function MapCanvas({ readMode }: { readMode?: boolean }) {
   }
 
   const handleMouseUp = () => {
+    if (gridTool.onUp()) return
     const drag = wallDragRef.current
     setWallSnap(null)
     if (drag) {
@@ -364,7 +383,7 @@ export default function MapCanvas({ readMode }: { readMode?: boolean }) {
       return
     }
     vp.panUp()
-    setCursorStyle(placing ? 'crosshair' : 'grab')
+    setCursorStyle(restingCursor)
   }
 
   // Canvas-space position of a pin, for snapping a measure click onto it.
@@ -379,11 +398,11 @@ export default function MapCanvas({ readMode }: { readMode?: boolean }) {
     return best
   }
 
-  // Grid snapping needs the map's calibration; absent on an uncalibrated map,
-  // in which case only endpoint snapping applies.
+  // Grid snapping needs the map's grid; absent on a map without one, in which
+  // case only endpoint snapping applies.
   const wallGridStep = useMemo(
-    () => gridStepPercent(currentMap?.grid, imgNatural),
-    [currentMap?.grid, imgNatural],
+    () => gridStepPercent(gridTool.saved, imgNatural),
+    [gridTool.saved, imgNatural],
   )
 
   /**
@@ -553,12 +572,15 @@ export default function MapCanvas({ readMode }: { readMode?: boolean }) {
         click: () => { setTool('measure'); measure.addPoint(pt.x, pt.y) },
       })
     }
+    if (editMode && !readMode) {
+      menu.push({ label: gridTool.saved ? 'Battle grid…' : 'Set up a battle grid…', click: () => setTool('grid') })
+    }
     if (menu.length) menu.push({ type: 'separator' })
     menu.push({ label: 'Reset view', click: resetView })
     // Nothing to ring: the target is the viewport itself, and outlining the
     // whole map would say less than saying nothing.
     showMenu(e, menu, { target: null })
-  }, [pointFromEvent, editMode, readMode, createPOI, measure, measureMode, resetView, showMenu])
+  }, [pointFromEvent, editMode, readMode, createPOI, measure, measureMode, resetView, showMenu, gridTool.saved])
 
   // ── Shape interactions ────────────────────────────────────────────────────
   // The popup opens where the pointer landed, clamped inside the canvas. A
@@ -724,6 +746,14 @@ export default function MapCanvas({ readMode }: { readMode?: boolean }) {
         </div>
       )}
 
+      {/* Grid panel — same corner as the travel panel; the tools take turns */}
+      {editMode && tool === 'grid' && (
+        <div style={{ position: 'absolute', top: 46, right: 12, zIndex: 31 }}
+          onMouseDown={e => e.stopPropagation()} onClick={e => e.stopPropagation()}>
+          <GridSetupPanel g={gridTool} natural={imgNatural} onClose={backToSelect} />
+        </div>
+      )}
+
       {/* Shape popup, positioned in canvas space above the transform */}
       {selectedShape && shapePopupPos && !editingShape && (
         <div style={{ position: 'absolute', top: shapePopupPos.top, left: shapePopupPos.left, zIndex: 31 }}
@@ -747,7 +777,9 @@ export default function MapCanvas({ readMode }: { readMode?: boolean }) {
             ? measure.hint
             : isShapeTool(tool) && shapeStore.layers.length === 0
               ? 'Add a drawing layer in the Layers panel, then draw onto it'
-              : toolHint(tool, drawing.isDrawing)}
+              : tool === 'grid' && gridTool.locked
+                ? 'This grid came with the Dungeon Alchemist import and is exact · Esc when done'
+                : toolHint(tool, drawing.isDrawing)}
           {/* Only mentioned once there is something to take back. */}
           {drawing.canUndo && !measureMode && !drawing.isDrawing && (
             <span style={{ color: 'var(--text-muted)', opacity: 0.8 }}> · Ctrl+Z undoes the last region edit</span>
@@ -782,6 +814,13 @@ export default function MapCanvas({ readMode }: { readMode?: boolean }) {
         <button onClick={resetView} title="Reset view" style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', display: 'flex', alignItems: 'center', padding: '0 2px' }}>
           <Maximize size={11} />
         </button>
+        <div style={{ width: 1, height: 14, background: 'var(--border-light)', margin: '0 2px' }} />
+        <GridToggle
+          hasGrid={!!gridTool.saved}
+          shown={gridTool.shown}
+          onToggle={gridTool.toggleShown}
+          onSetUp={editMode ? () => setTool('grid') : undefined}
+        />
       </div>
 
       {/* Outer container — receives pan and wheel events */}
@@ -824,6 +863,19 @@ export default function MapCanvas({ readMode }: { readMode?: boolean }) {
 
           {imageLoaded && imgBounds && (
             <div style={{ position: 'absolute', left: imgBounds.left, top: imgBounds.top, width: imgBounds.w, height: imgBounds.h }}>
+              {/* The battle grid sits directly on the art, under everything. */}
+              {(gridTool.shown || tool === 'grid') && (
+                <MapGridLayer
+                  grid={gridTool.grid}
+                  natural={imgNatural}
+                  box={imgBounds}
+                  scale={scale}
+                  color={tableCal.gridColor}
+                  opacity={Math.max(0.3, tableCal.gridOpacity)}
+                  highlight={tool === 'grid'}
+                  draftBox={gridTool.draftBox}
+                />
+              )}
               {measureMode && (
                 <MeasureOverlay
                   scale={scale}

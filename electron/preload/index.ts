@@ -251,18 +251,48 @@ contextBridge.exposeInMainWorld('api', {
   setEntityAudience:   (campaignId: number, entityType: string, entityId: number, grantees: (number | null)[]) =>
                          ipcRenderer.invoke('visibility:set-audience', campaignId, entityType, entityId, grantees),
 
-  // Publish the player-facing site (encrypted per-player static bundle)
-  publishPlayerSite:   (campaignId: number) => ipcRenderer.invoke('publish:export', campaignId),
+  // Preview-as-player: one player's projected bundle, exactly as the portal gets it
   previewPlayerSite:   (campaignId: number, playerId: number) =>
                          ipcRenderer.invoke('publish:preview', campaignId, playerId),
-  choosePlayerSiteFolder: (campaignId: number) =>
-                         ipcRenderer.invoke('publish:choose-folder', campaignId),
-  playerSiteGitStatus: (campaignId: number) =>
-                         ipcRenderer.invoke('publish:git-status', campaignId),
-  pushPlayerSite:      (campaignId: number) =>
-                         ipcRenderer.invoke('publish:git-push', campaignId),
-  connectPlayerSiteRepo: (campaignId: number, url: string) =>
-                         ipcRenderer.invoke('publish:connect-repo', campaignId, url),
+
+  // The player portal (portal-server/). The DM token stays in the main process.
+  getPortalConfig:     (campaignId: number) => ipcRenderer.invoke('portal:get-config', campaignId),
+  setPortalConfig:     (campaignId: number, data: { url: string; token?: string }) =>
+                         ipcRenderer.invoke('portal:set-config', campaignId, data),
+  portalStatus:        (campaignId: number) => ipcRenderer.invoke('portal:status', campaignId),
+  pushToPortal:        (campaignId: number) => ipcRenderer.invoke('portal:push', campaignId),
+  resetPortalPassword: (campaignId: number, playerId: number) =>
+                         ipcRenderer.invoke('portal:reset-password', campaignId, playerId),
+  pullFromPortal:      (campaignId: number) => ipcRenderer.invoke('portal:pull', campaignId),
+
+  // Items the DM has given players, and the players' own notes (read-only copy)
+  getInventory:        (campaignId: number) => ipcRenderer.invoke('inventory:get-all', campaignId),
+  setItemHolders:      (campaignId: number, articleId: number, playerIds: number[]) =>
+                         ipcRenderer.invoke('inventory:set-holders', campaignId, articleId, playerIds),
+  updateInventoryItem: (id: number, data: { quantity?: number; attuned?: boolean; note?: string }) =>
+                         ipcRenderer.invoke('inventory:update', id, data),
+  removeInventoryItem: (id: number) => ipcRenderer.invoke('inventory:remove', id),
+  getPlayerNotesForArticle: (articleId: number) => ipcRenderer.invoke('players:notes-for-article', articleId),
+  getPlayerBuildForArticle: (articleId: number) => ipcRenderer.invoke('players:build-for-article', articleId),
+  markBuildReviewed:   (playerId: number) => ipcRenderer.invoke('players:mark-build-reviewed', playerId),
+  setSpellbookExtra:   (playerId: number, extra: number) => ipcRenderer.invoke('players:set-spellbook-extra', playerId, extra),
+  addBuildComment:     (campaignId: number, playerId: number, text: string) =>
+                         ipcRenderer.invoke('portal:add-comment', campaignId, playerId, text),
+  deleteBuildComment:  (campaignId: number, playerId: number, commentId: number) =>
+                         ipcRenderer.invoke('portal:delete-comment', campaignId, playerId, commentId),
+
+  // Rules: the DM's private rule packs (userData/rule-packs) and the party level
+  getRulePacks:        (campaignId?: number) => ipcRenderer.invoke('rules:get-packs', campaignId),
+  openRulePacksFolder: () => ipcRenderer.invoke('rules:open-packs-folder'),
+  newRulePack:         () => ipcRenderer.invoke('rules:new-pack'),
+  setPartyLevel:       (campaignId: number, level: number | null) => ipcRenderer.invoke('rules:set-party-level', campaignId, level),
+  // Game Rules: books on (null = all), spells taken out, custom spells
+  setRuleBooks:        (campaignId: number, ids: string[] | null) => ipcRenderer.invoke('rules:set-books', campaignId, ids),
+  setSpellRemoved:     (campaignId: number, spellId: string, removed: boolean) => ipcRenderer.invoke('rules:set-spell-removed', campaignId, spellId, removed),
+  saveCustomSpell:     (campaignId: number, spell: any) => ipcRenderer.invoke('rules:save-custom-spell', campaignId, spell),
+  deleteCustomSpell:   (campaignId: number, spellId: string) => ipcRenderer.invoke('rules:delete-custom-spell', campaignId, spellId),
+  getRulings:          (campaignId: number) => ipcRenderer.invoke('rules:get-rulings', campaignId),
+  setRulings:          (campaignId: number, rulings: any[]) => ipcRenderer.invoke('rules:set-rulings', campaignId, rulings),
 
   // Native context menus. The template is data only; the renderer keeps the
   // behaviour and dispatches on the id that comes back (null = dismissed).

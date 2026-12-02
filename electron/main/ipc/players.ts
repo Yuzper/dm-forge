@@ -97,6 +97,57 @@ export function registerPlayerIPC() {
     deleteGrant(entityType, entityId, grantee ?? null)
   })
 
+  // ── Inventory (special items the DM gives a player) ───────────────────────────
+
+  const inventoryRows = (where: string, ...args: any[]) => db.prepare(`
+    SELECT i.*, a.title AS article_title, a.article_type
+    FROM inventory i JOIN articles a ON a.id = i.article_id
+    WHERE ${where} ORDER BY a.title COLLATE NOCASE
+  `).all(...args)
+
+  ipcMain.handle('inventory:get-all', (_e, campaignId: number) => inventoryRows('i.campaign_id = ?', campaignId))
+
+  // Who holds one item — what the "Given to" control on an item page edits.
+  ipcMain.handle('inventory:set-holders', (_e, campaignId: number, articleId: number, playerIds: number[]) => {
+    const keep = new Set(playerIds)
+    const tx = db.transaction(() => {
+      const current = db.prepare('SELECT id, player_id FROM inventory WHERE article_id = ?').all(articleId) as any[]
+      for (const row of current) {
+        if (!keep.has(row.player_id)) db.prepare('DELETE FROM inventory WHERE id = ?').run(row.id)
+      }
+      const insert = db.prepare(
+        'INSERT OR IGNORE INTO inventory (campaign_id, player_id, article_id) VALUES (?, ?, ?)')
+      for (const pid of keep) insert.run(campaignId, pid, articleId)
+    })
+    tx()
+    return inventoryRows('i.article_id = ?', articleId)
+  })
+
+  ipcMain.handle('inventory:update', (_e, id: number, data: { quantity?: number; attuned?: boolean; note?: string }) => {
+    const fields: string[] = []
+    const values: Record<string, any> = { id }
+    if (data.quantity !== undefined) { fields.push('quantity = @quantity'); values.quantity = Math.max(1, Math.floor(data.quantity) || 1) }
+    if (data.attuned !== undefined) { fields.push('attuned = @attuned'); values.attuned = data.attuned ? 1 : 0 }
+    if (data.note !== undefined) { fields.push('note = @note'); values.note = String(data.note) }
+    if (fields.length) db.prepare(`UPDATE inventory SET ${fields.join(', ')} WHERE id = @id`).run(values)
+    return inventoryRows('i.id = ?', id)[0] ?? null
+  })
+
+  ipcMain.handle('inventory:remove', (_e, id: number) => {
+    db.prepare('DELETE FROM inventory WHERE id = ?').run(id)
+  })
+
+  // ── Player notes (the DM's read-only copy, pulled from the portal) ───────────
+
+  // The notes of whichever player has this article as their character.
+  ipcMain.handle('players:notes-for-article', (_e, articleId: number) => {
+    return db.prepare(`
+      SELECT p.id AS player_id, p.display_name, p.username, n.content, n.version, n.updated_at, n.pulled_at
+      FROM players p JOIN player_notes n ON n.player_id = p.id
+      WHERE p.pc_article_id = ?
+    `).get(articleId) ?? null
+  })
+
   // Replace an entity's whole audience with the given grantee set, atomically —
   // this is what the audience control on an article/POI/shape calls.
   ipcMain.handle('visibility:set-audience', (_e, campaignId: number, entityType: string, entityId: number, grantees: (number | null)[]) => {

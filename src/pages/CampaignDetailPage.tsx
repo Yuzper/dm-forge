@@ -1,17 +1,21 @@
 // path: src/pages/CampaignDetailPage.tsx
 import { useState, useEffect } from 'react'
 import { useStore, useStorePick } from '../store/store'
-import { Scroll, Map, Users } from 'lucide-react'
+import { Map } from 'lucide-react'
 import HubWorldMap from '../components/campaign/HubWorldMap'
 import MapHubView from '../components/campaign/MapHub'
 import SessionsView from '../components/campaign/SessionsView'
 import CodexHub from '../components/campaign/CodexHub'
+import GameRulesPage from '../components/rules/GameRulesPage'
+import PlayersPage from '../components/PlayersPage'
+import ModuleOffPage from '../components/ModuleOffPage'
 import {
   type HubPanelKey, HUB_PANEL_DEFAULTS, loadHubPanels, saveHubPanels, effectiveHubPanels,
   HubSettingsMenu, ActiveQuestsPanel, ClocksPanel,
 } from '../components/campaign/HubPanels'
-import { countLabel } from '../constants/sections'
-import { useModules, useNavSections } from '../modules/useModules'
+import { countLabel, NAV_ITEMS } from '../constants/sections'
+import { useModules } from '../modules/useModules'
+import { useSidebarNav } from '../components/sidebar/sidebarShared'
 import type { CampaignOverview } from '../types'
 
 // ── Nav Dock Card ─────────────────────────────────────────────────────────────
@@ -82,20 +86,28 @@ function saveHubLayout(campaignId: number, layout: HubLayout) {
 // ── Campaign Detail Page ───────────────────────────────────────────────────────
 
 export default function CampaignDetailPage() {
-  const { currentCampaign, sessions, setView } = useStorePick('currentCampaign', 'sessions', 'setView')
+  const { currentCampaign, sessions, players } = useStorePick('currentCampaign', 'sessions', 'players')
   const { campaignSubView: subView, setCampaignSubView: setSubView } = useStorePick(
     'campaignSubView', 'setCampaignSubView',
   )
   const setHintContext = useStore(s => s.setHintContext)
-  const setPlayersManagerOpen = useStore(s => s.setPlayersManagerOpen)
   const { isOn } = useModules()
   const mapsOn = isOn('maps')
   useEffect(() => {
     setHintContext(subView === 'hub' ? (mapsOn ? 'campaign-hub' : 'codex-hub') : null)
     return () => setHintContext(null)
   }, [subView, mapsOn, setHintContext])
-  const sections = useNavSections()
+  // The sidebar's own list, so Players and Game Rules (and whatever a module
+  // adds there) land in the dock too.
+  const nav = useSidebarNav()
   const [overview, setOverview] = useState<CampaignOverview | null>(null)
+  const dockStat = (key: string): string | undefined => {
+    const plural = (n: number, word: string) => (n > 0 ? `${n} ${word}${n !== 1 ? 's' : ''}` : undefined)
+    if (key === 'sessions') return plural(sessions.length, 'session')
+    if (key === 'players') return plural(players.length, 'player')
+    const section = NAV_ITEMS.find(i => i.view === key)
+    return section ? countLabel(section, overview) : undefined
+  }
   // null while loading — avoids flashing the classic layout before switching to the map hub
   const [hasMap, setHasMap] = useState<boolean | null>(null)
   const [hubLayout, setHubLayout] = useState<HubLayout>(() =>
@@ -145,6 +157,16 @@ export default function CampaignDetailPage() {
     return <SessionsView onBack={() => setSubView('hub')} />
   }
 
+  // Players and Game Rules are campaign pages owned by a module; a tab left on
+  // one after its module was turned off shows the placeholder, like a section.
+  if (subView === 'rules') {
+    return isOn('rules') ? <GameRulesPage onBack={() => setSubView('hub')} /> : <ModuleOffPage moduleId="rules" />
+  }
+
+  if (subView === 'players') {
+    return isOn('players') ? <PlayersPage onBack={() => setSubView('hub')} /> : <ModuleOffPage moduleId="players" />
+  }
+
   // Without Maps the campaign's front page is its wiki.
   if (!mapsOn) {
     return <CodexHub panels={hubPanels} hidden={hiddenPanels} onTogglePanel={togglePanel} overview={overview} />
@@ -189,14 +211,6 @@ export default function CampaignDetailPage() {
                 <Map size={11} /> Map view
               </button>
             )}
-            {isOn('players') && <button
-              onClick={() => setPlayersManagerOpen(true)}
-              title="Manage players for the player-facing site"
-              style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '4px 10px', borderRadius: 99, fontSize: 11, background: 'transparent', border: '1px solid var(--border-light)', color: 'var(--text-muted)', cursor: 'pointer', transition: 'all 120ms ease' }}
-              className="hover-gold-border"
-            >
-              <Users size={11} /> Players
-            </button>}
             <HubSettingsMenu panels={hubPanels} hidden={hiddenPanels} onChange={togglePanel} />
           </div>
         </div>
@@ -230,18 +244,12 @@ export default function CampaignDetailPage() {
 
       {/* Nav dock */}
       <div style={{ flexShrink: 0, borderTop: '1px solid var(--border)', padding: '14px 36px 16px', display: 'flex', gap: 10 }}>
-        <NavDockCard
-          icon={<Scroll size={16} />} title="Sessions"
-          stat={sessions.length > 0 ? `${sessions.length} session${sessions.length !== 1 ? 's' : ''}` : undefined}
-          onClick={() => setSubView('sessions')} accent="var(--gold)"
-        />
-        {sections.map(item => {
-          const Icon = item.icon
+        {nav.map(({ key, label, icon: Icon, onClick }) => {
           return (
             <NavDockCard
-              key={item.view} icon={<Icon size={16} />} title={item.label} accent="var(--gold)"
-              stat={countLabel(item, overview)}
-              onClick={() => setView(item.view)}
+              key={key} icon={<Icon size={16} />} title={label} accent="var(--gold)"
+              stat={dockStat(key)}
+              onClick={onClick}
             />
           )
         })}

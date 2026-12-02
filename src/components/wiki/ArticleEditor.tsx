@@ -28,6 +28,9 @@ import {
 import { campaignPresentDay, getCampaignCalendar, yearLength } from '../../utils/timelineGeometry'
 import LocationMapSection from '../LocationMapSection'
 import AudienceControl from '../AudienceControl'
+import ItemHoldersControl from '../ItemHoldersControl'
+import PlayerNotesPanel from './PlayerNotesPanel'
+import BuildSummaryPanel from './BuildSummaryPanel'
 import { useArticleContextMenu } from '../../hooks/useContextMenu'
 import TrackVisibilityControl, { effectiveTrackMode, trackModePlayers } from './TrackVisibilityControl'
 import type { TrackVisibility, TrackVisMode } from '../../types'
@@ -667,7 +670,8 @@ export function ArticleEditor({ article, onBack, backLabel = 'Back to Wiki' }: {
   const { isOn } = useModules()
   const rulesOn = isOn('rules'), lootOn = isOn('loot-tables'), websOn = isOn('relations')
   const timelineOn = isOn('timeline'), clocksOn = isOn('clocks'), mapsOn = isOn('maps')
-  // Who sees what on the player site: the audience picker and the per-field eyes.
+  // Who sees what in the player portal: the audience picker, the per-field eyes,
+  // items given to players, and what players wrote on their character's page.
   const playersOn = isOn('players')
 
   // Article names per type for the track dropdowns, derived from the store's
@@ -954,6 +958,7 @@ export function ArticleEditor({ article, onBack, backLabel = 'Back to Wiki' }: {
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '0 16px', borderLeft: '1px solid var(--border)', flexShrink: 0 }}>
           {playersOn && <AudienceControl entityType="article" entityId={article.id} />}
+          {playersOn && (articleType === 'item' || articleType === 'artifact') && <ItemHoldersControl articleId={article.id} />}
           {readMode ? (
             <button className="btn btn-sm" onClick={() => setReadMode(false)}>Edit</button>
           ) : (
@@ -1039,6 +1044,17 @@ export function ArticleEditor({ article, onBack, backLabel = 'Back to Wiki' }: {
                 ) : <StatBlockEditor value={statblock} onChange={sb => { setStatblock(sb); setDirty(true) }} showLevel={articleType === 'playerCharacter' || articleType === 'character'} showCR={articleType === 'character'} />}
               </div>
             )}
+
+            {/* What the player wrote about their character in the portal. The
+                build comes from the portal's builder, which is part of Game Rules
+                (Rules & Combat), and it can rewrite the stat block. */}
+            {playersOn && rulesOn && articleType === 'playerCharacter' && (
+              <BuildSummaryPanel articleId={article.id}
+                // Goes through the editor's own stat block state, so it saves (and
+                // can be undone by editing) like any change typed by hand.
+                onApplyToSheet={patch => { setStatblock(sb => ({ ...sb, ...patch })); setDirty(true) }} />
+            )}
+            {playersOn && articleType === 'playerCharacter' && <PlayerNotesPanel articleId={article.id} />}
 
             {/* Item stat block — magic-item "Wondrous item, uncommon" block */}
             {hasItemBlock && (

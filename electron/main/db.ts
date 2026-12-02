@@ -342,6 +342,9 @@ export function initDatabase() {
       display_name  TEXT    NOT NULL DEFAULT '',
       password      TEXT    NOT NULL DEFAULT '',
       pc_article_id INTEGER          REFERENCES articles(id) ON DELETE SET NULL,
+      -- Spellbook places the DM allows on top of a wizard's 6 + 2 per level
+      -- (spells copied from scrolls or other books). Shipped in the bundle.
+      spellbook_extra INTEGER NOT NULL DEFAULT 0,
       created_at    TEXT    NOT NULL DEFAULT (datetime('now')),
       UNIQUE(campaign_id, username)
     );
@@ -374,6 +377,56 @@ export function initDatabase() {
     CREATE INDEX IF NOT EXISTS idx_shape_layers_map ON map_shape_layers(map_id);
     CREATE INDEX IF NOT EXISTS idx_shapes_map ON map_shapes(map_id);
   `)
+
+  // Player portal (docs/player-portal-plan.md, Stage 2).
+  //   inventory     — special items the DM has given a player. Owning is not a
+  //                   visibility grant: it is its own fact, but an owned item's
+  //                   page and item block always reach its owner.
+  //   player_notes  — each player's own notes, written in the portal and pulled
+  //                   down on sync. The server is where they're edited; this is
+  //                   the DM's read-only copy.
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS inventory (
+      id          INTEGER PRIMARY KEY AUTOINCREMENT,
+      campaign_id INTEGER NOT NULL REFERENCES campaigns(id) ON DELETE CASCADE,
+      player_id   INTEGER NOT NULL REFERENCES players(id)   ON DELETE CASCADE,
+      article_id  INTEGER NOT NULL REFERENCES articles(id)  ON DELETE CASCADE,
+      quantity    INTEGER NOT NULL DEFAULT 1,
+      attuned     INTEGER NOT NULL DEFAULT 0,
+      note        TEXT    NOT NULL DEFAULT '',   -- shown to the player
+      created_at  TEXT    NOT NULL DEFAULT (datetime('now')),
+      UNIQUE(player_id, article_id)
+    );
+    CREATE INDEX IF NOT EXISTS idx_inventory_campaign ON inventory(campaign_id);
+    CREATE INDEX IF NOT EXISTS idx_inventory_article ON inventory(article_id);
+
+    CREATE TABLE IF NOT EXISTS player_notes (
+      player_id  INTEGER PRIMARY KEY REFERENCES players(id) ON DELETE CASCADE,
+      content    TEXT    NOT NULL DEFAULT '',    -- TipTap JSON, sanitised by the server
+      version    INTEGER NOT NULL DEFAULT 0,
+      updated_at TEXT,
+      pulled_at  TEXT    NOT NULL DEFAULT (datetime('now'))
+    );
+
+    -- Each player's character build from the portal (shared/rules Build). The
+    -- DM's read-only copy: the player is the only one who edits it.
+    CREATE TABLE IF NOT EXISTS player_builds (
+      player_id  INTEGER PRIMARY KEY REFERENCES players(id) ON DELETE CASCADE,
+      build      TEXT    NOT NULL,
+      version    INTEGER NOT NULL DEFAULT 0,
+      updated_at TEXT,
+      pulled_at  TEXT    NOT NULL DEFAULT (datetime('now'))
+    );
+  `)
+  // Stage 4: the DM's comments on a build (a copy of what's on the server) and
+  // the build as it was when the DM last marked it reviewed, so DM Forge can
+  // show "changes since you last looked".
+  {
+    const cols = db.pragma('table_info(player_builds)') as { name: string }[]
+    if (!cols.some(c => c.name === 'comments')) db.exec(`ALTER TABLE player_builds ADD COLUMN comments TEXT NOT NULL DEFAULT '[]'`)
+    if (!cols.some(c => c.name === 'reviewed_build')) db.exec(`ALTER TABLE player_builds ADD COLUMN reviewed_build TEXT`)
+    if (!cols.some(c => c.name === 'reviewed_version')) db.exec(`ALTER TABLE player_builds ADD COLUMN reviewed_version INTEGER`)
+  }
 
   // ── Migrations for existing databases ────────────────────────────────────────
   // Column lists are read once per table and kept current as columns are added,
@@ -517,16 +570,35 @@ export function initDatabase() {
   addColumn('campaigns', 'timeline_base_year', `INTEGER NOT NULL DEFAULT 1507`)
   addColumn('campaigns', 'timeline_eras', `TEXT`)
   addColumn('campaigns', 'timeline_show_lifespans', `INTEGER NOT NULL DEFAULT 0`)
-  // Where this campaign's player site was last published. Remembered so the
-  // usual publish is one click into the same folder — which is also what lets
-  // the exporter prune bundles and images it no longer produces (a renamed
-  // player's old bundle is still decryptable with the password they have).
-  addColumn('campaigns', 'player_site_path', `TEXT`)
-  // Remote the player site pushes to. Stored so the DM sets it once in the app
-  // rather than running git by hand; the app owns clone/init/remote/commit/push
-  // from here on. Creating the repo and switching Pages on stay manual — neither
-  // is a git operation, and doing them would mean holding an API token.
-  addColumn('campaigns', 'player_site_repo', `TEXT`)
+  // campaigns.player_site_path / player_site_repo belonged to the static site
+  // export, removed 2026-12-01 when the player portal replaced it. Older
+  // databases still have the columns; nothing reads them, and backup import
+  // copies only columns both sides share.
+  // The level the party may reach in the portal's builder. NULL = derived from
+  // the player-character stat blocks at push time (the highest level there).
+  addColumn('campaigns', 'party_level', `INTEGER`)
+  // Game Rules: the books this campaign uses (JSON array of book ids such as
+  // "XGE"; the SRD is always on) and the spells the DM took out of its list
+  // (JSON array of spell ids). rule_books NULL = never chosen, every book on, so
+  // campaigns from before Game Rules play exactly as they did; new campaigns get
+  // their edition's core book (campaigns:create).
+  addColumn('campaigns', 'rule_books', `TEXT`)
+  addColumn('campaigns', 'removed_spells', `TEXT`)
+  // Game Rules > Previous rulings: the DM's calls at the table, a JSON array of
+  // { id, text, at } (ipc/rules.ts). On the campaign row, so backups and
+  // campaign exports carry it like any other column. NULL = none yet.
+  addColumn('campaigns', 'rulings', `TEXT`)
+  // The DM's own spells for a campaign (shared/rules SpellDef as JSON, id
+  // "custom:<slug>"). Part of the campaign's spell list everywhere.
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS custom_spells (
+      campaign_id INTEGER NOT NULL REFERENCES campaigns(id) ON DELETE CASCADE,
+      spell_id    TEXT    NOT NULL,
+      spell       TEXT    NOT NULL,
+      updated_at  TEXT    NOT NULL DEFAULT (datetime('now')),
+      PRIMARY KEY (campaign_id, spell_id)
+    )
+  `)
   // Calendar definition (JSON: unitName, spans[], campaign start date). NULL
   // falls back to a single 365-day span anchored to timeline_base_year.
   addColumn('campaigns', 'timeline_calendar', `TEXT`)
@@ -673,6 +745,7 @@ export function initDatabase() {
   // build of the player-pages feature never picks up columns added later. Publish
   // reads pc_article_id (own-PC grant + statblock), so backfill it defensively.
   addColumn('players', 'pc_article_id', `INTEGER REFERENCES articles(id) ON DELETE SET NULL`)
+  addColumn('players', 'spellbook_extra', `INTEGER NOT NULL DEFAULT 0`)
 
   // Location `Size` was a catch-all that mixed magnitude words (City, Kingdom…)
   // with kind-of-place words (Ruins, Dungeon…). The kind words now live in a

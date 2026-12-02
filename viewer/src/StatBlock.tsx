@@ -62,6 +62,7 @@ export default function StatBlock({ json }: { json: string }) {
       <StatLine label="Skills" value={sb.skills} />
       <StatLine label="Senses" value={sb.senses} />
       <StatLine label="Languages" value={sb.languages} />
+      <StatLine label="Damage Vulnerabilities" value={sb.damageVulnerabilities} />
       <StatLine label="Damage Resistances" value={sb.damageResistances} />
       <StatLine label="Damage Immunities" value={sb.damageImmunities} />
       <StatLine label="Condition Immunities" value={sb.conditionImmunities} />

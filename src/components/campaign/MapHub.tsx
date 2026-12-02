@@ -15,16 +15,16 @@
 // questions actually get answered.
 
 import { useState } from 'react'
-import { useStore, useStorePick } from '../../store/store'
-import { Flag, LayoutGrid, List, Scroll, Timer, Users, X } from 'lucide-react'
+import { useStorePick } from '../../store/store'
+import { Flag, LayoutGrid, List, Timer, X } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { CampaignOverview, POI } from '../../types'
 import HubWorldMap from './HubWorldMap'
 import { CLOCKS_INFO } from '../clocks/ClocksSection'
 import { InfoHint } from '../InfoHint'
 import { type HubPanelKey, ActiveQuestsPanel, ClocksPanel } from './HubPanels'
-import { countLabel } from '../../constants/sections'
-import { useModules, useNavSections } from '../../modules/useModules'
+import { countLabel, NAV_ITEMS } from '../../constants/sections'
+import { useSidebarNav } from '../sidebar/sidebarShared'
 
 // ── Panel toggle group ───────────────────────────────────────────────────────
 
@@ -107,31 +107,37 @@ function DockItem({ icon, label, stat, onClick }: {
   )
 }
 
-// Driven by the section list rather than hand-listed, which is how Timeline
-// came to be missing here while the classic hub's dock had it. Sections whose
-// module is off for the campaign drop out.
+// The sidebar's own list (useSidebarNav), not a copy of it: the dock used to be
+// hand-built, which is how Timeline, then Players and Game Rules, came to be in
+// the sidebar and missing here. The sidebar already drops whatever a module that
+// is off for the campaign owns.
 function NavDock({ overview }: { overview: CampaignOverview | null }) {
-  const { sessions, setView, setCampaignSubView } = useStorePick('sessions', 'setView', 'setCampaignSubView')
-  const sections = useNavSections()
-  const plural = (n: number, word: string) => `${n} ${word}${n !== 1 ? 's' : ''}`
+  const nav = useSidebarNav()
+  const { sessions, players } = useStorePick('sessions', 'players')
+  const plural = (n: number, word: string) => (n > 0 ? `${n} ${word}${n !== 1 ? 's' : ''}` : undefined)
+  const statFor = (key: string): string | undefined => {
+    if (key === 'sessions') return plural(sessions.length, 'session')
+    if (key === 'players') return plural(players.length, 'player')
+    const section = NAV_ITEMS.find(i => i.view === key)
+    return section ? countLabel(section, overview) : undefined
+  }
+  // Shorter than the sidebar's labels: the dock is a pill, not a page.
+  const labelFor = (key: string, label: string) =>
+    key === 'rules' ? 'Rules' : NAV_ITEMS.find(i => i.view === key)?.shortLabel ?? label
   return (
     <div style={{
       position: 'absolute', left: '50%', bottom: 14, transform: 'translateX(-50%)',
       display: 'flex', gap: 2, padding: '4px 8px', borderRadius: 99, zIndex: 15,
       ...glassStyle,
     }}>
-      <DockItem icon={<Scroll size={15} />} label="Sessions"
-        stat={sessions.length > 0 ? plural(sessions.length, 'session') : undefined}
-        onClick={() => setCampaignSubView('sessions')} />
-      {sections.map(item => {
-        const Icon = item.icon
+      {nav.map(({ key, label, icon: Icon, onClick }) => {
         return (
           <DockItem
-            key={item.view}
+            key={key}
             icon={<Icon size={15} />}
-            label={item.shortLabel}
-            stat={countLabel(item, overview)}
-            onClick={() => setView(item.view)}
+            label={labelFor(key, label)}
+            stat={statFor(key)}
+            onClick={onClick}
           />
         )
       })}
@@ -148,8 +154,6 @@ export default function MapHubView({ panels, onHasMapsChange, onSwitchLayout, ov
   overview: CampaignOverview | null
 }) {
   const { currentCampaign } = useStorePick('currentCampaign')
-  const setPlayersManagerOpen = useStore(s => s.setPlayersManagerOpen)
-  const playersOn = useModules().isOn('players')
 
   const [openPanels, setOpenPanels] = useState<Record<PanelKey, boolean>>(() =>
     currentCampaign ? loadOpenPanels(currentCampaign.id) : { contents: false, quests: false, clocks: false }
@@ -269,12 +273,6 @@ export default function MapHubView({ panels, onHasMapsChange, onSwitchLayout, ov
             style={overlayButton} className="hover-gold-border">
             <LayoutGrid size={11} /> Classic view
           </button>
-          {playersOn && (
-            <button onClick={() => setPlayersManagerOpen(true)} title="Manage players for the player-facing site"
-              style={overlayButton} className="hover-gold-border">
-              <Users size={11} /> Players
-            </button>
-          )}
         </div>
       </div>
 

@@ -16,6 +16,28 @@ export interface PArticle {
   // "since your last visit" diff; absent in bundles published before format 2,
   // where the code falls back to updated_at.
   hash?: string
+  // 'you' = shared with this player alone (a personal grant, or their own
+  // character). Absent in bundles published before the portal.
+  audience?: 'party' | 'you'
+  // Only on items this player holds.
+  itemBlock?: PItemBlock
+}
+
+export interface PItemBlock {
+  category: string
+  rarity: string
+  requiresAttunement: boolean
+  attunementNote: string
+  description: string
+  properties: { name: string; desc: string; economy?: 'action' | 'bonus' | 'reaction' | 'other' }[]
+}
+
+// A special item the DM gave this player; `articleId` is its page.
+export interface PInventoryItem {
+  articleId: number
+  quantity: number
+  attuned: boolean
+  note: string
 }
 
 export interface PPoi {
@@ -62,19 +84,27 @@ export interface Bundle {
   backlinks: Record<number, { id: number; title: string }[]>
   tagIndex: Record<string, number[]>
   maps?: PMap[]
+  inventory?: PInventoryItem[]
+  // What the character builder needs (absent when the campaign has no rules
+  // data): the ruleset id, the party level, and the DM's private rule packs.
+  // `packs` start with the campaign's spell list (its edition's spells and custom
+  // spells); `sourcesOff`: books the DM switched off; `removedSpells`: spells the
+  // DM took out of this campaign (Game Rules in DM Forge); `spellbookExtra`:
+  // spellbook places the DM allows this player for copied spells (wizards).
+  rules?: { ruleset: string | null; partyLevel: number | null; packs: any[]; sourcesOff?: string[]; removedSpells?: string[]; spellbookExtra?: number } | null
+  // The DM's previous rulings (Game Rules in DM Forge), in the order they were
+  // made. Absent in bundles pushed before rulings existed.
+  rulings?: PRuling[]
 }
 
-export interface EncryptedBundle {
-  v: number
-  salt: string   // base64
-  iv: string     // base64
-  ct: string     // base64 (ciphertext || 16-byte GCM tag)
-}
+// One call the DM made at the table. `at`: when it was written down (ISO).
+export interface PRuling { id: string; text: string; at: string }
 
+// site.json, served by the portal server: the campaign's name for the login
+// screen. The server does the gatekeeping; nothing here is secret.
 export interface SiteInfo {
   format: number
   campaign: string
-  generatedAt: string
-  kdf: { name: string; hash: string; iterations: number; keyLen: number }
-  cipher: string
+  mode?: 'portal'
+  generatedAt?: string
 }

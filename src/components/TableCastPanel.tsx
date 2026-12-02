@@ -9,8 +9,10 @@
 //
 //   · an action row that never moves, because opening, blanking and going
 //     fullscreen are needed from either tab and sometimes in a hurry
-//   · Play — what you touch during a session: the map, the fog, the party
-//   · Setup — what you set once per television and once per map
+//   · Play — what you touch during a session: the map, the fog, the party,
+//     the grid lines and whether the players see points and regions
+//   · Setup — what you set once per television (a map's grid is set on the
+//     map itself, with the Grid tool; this only reports it)
 //
 // The ordering used to be the other way round, so mid-session you scrolled
 // past a TV diagonal you set in March to reach the camera. Splitting by how
@@ -26,8 +28,6 @@ import {
 } from 'lucide-react'
 import { useStore } from '../store/store'
 import type { VTTDisplayInfo } from '../types'
-import type { MapGrid } from '../vtt/protocol'
-import { serializeMapGrid } from '../vtt/castProjection'
 import {
   loadScreenCalibration, pxPerInchFromDiagonal, saveScreenCalibration,
 } from '../vtt/calibration'
@@ -62,13 +62,13 @@ function loadSize(): PanelSize {
 
 export default function TableCastPanel() {
   const setTableCastOpen = useStore(s => s.setTableCastOpen)
-  const updateMap = useStore(s => s.updateMap)
 
   const status = useStore(s => s.tableStatus)
   const setTableStatus = useStore(s => s.setTableStatus)
   const castMapId = useStore(s => s.castMapId)
   const castMapName = useStore(s => s.castMapName)
   const castGrid = useStore(s => s.castGrid)
+  const castGridSource = useStore(s => s.castGridSource)
   const castImage = useStore(s => s.castImage)
   const castPois = useStore(s => s.castPois)
   const castShapes = useStore(s => s.castShapes)
@@ -86,7 +86,6 @@ export default function TableCastPanel() {
   const castViewport = useStore(s => s.castViewport)
   const calibration = useStore(s => s.tableCalibration)
   const blankTable = useStore(s => s.blankTable)
-  const setCastGrid = useStore(s => s.setCastGrid)
   const setCastViewport = useStore(s => s.setCastViewport)
   const setTableCalibration = useStore(s => s.setTableCalibration)
   const [gridColorDraft, setGridColorDraft, flushGridColor] = useThrottledCommit(
@@ -161,18 +160,6 @@ export default function TableCastPanel() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeDisplayId, displays])
 
-  // Persist the grid back onto the map, but not on every nudge.
-  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const commitGrid = useCallback((next: MapGrid | null) => {
-    setCastGrid(next)
-    if (castMapId == null) return
-    if (saveTimer.current) clearTimeout(saveTimer.current)
-    saveTimer.current = setTimeout(() => {
-      void updateMap(castMapId, { grid: next ? serializeMapGrid(next) : null })
-    }, 400)
-  }, [castMapId, setCastGrid, updateMap])
-
-  useEffect(() => () => { if (saveTimer.current) clearTimeout(saveTimer.current) }, [])
 
   const applyScreenCalibration = useCallback((nextDiagonal: number, nextPxPerInch: number) => {
     setDiagonal(nextDiagonal)
@@ -393,6 +380,57 @@ export default function TableCastPanel() {
               )}
             </Section>
 
+            <Section title="Grid">
+              <Row label="Show">
+                <input
+                  type="checkbox" checked={calibration.showGrid}
+                  onChange={e => setTableCalibration({ showGrid: e.target.checked })}
+                />
+                <input
+                  type="color" value={gridColorDraft}
+                  onChange={e => setGridColorDraft(e.target.value)}
+                  onBlur={flushGridColor}
+                  style={{ width: 28, height: 22, padding: 0, border: '1px solid var(--border)', background: 'none', cursor: 'pointer' }}
+                />
+                <input
+                  type="range" min={0} max={1} step={0.05} value={gridOpacityDraft}
+                  onChange={e => setGridOpacityDraft(Number(e.target.value))}
+                  onPointerUp={flushGridOpacity}
+                  style={{ flex: 1 }}
+                />
+              </Row>
+            </Section>
+
+            <Section title="Points of interest">
+              <label style={labelRow}>
+                <input
+                  type="checkbox" checked={castShowPois}
+                  onChange={e => setCastShowPois(e.target.checked)}
+                />
+                Show points &amp; regions to players
+              </label>
+              {castShowPois && (
+                <Row label="Name size">
+                  <input
+                    type="range"
+                    min={POI_LABEL_SIZE_MIN} max={POI_LABEL_SIZE_MAX} step={1}
+                    value={labelSizeDraft}
+                    onChange={e => setLabelSizeDraft(Number(e.target.value))}
+                    onPointerUp={flushLabelSize}
+                    style={{ flex: 1 }}
+                  />
+                  <span style={{ ...unitText, width: 30, textAlign: 'right' }}>
+                    {labelSizeDraft}px
+                  </span>
+                </Row>
+              )}
+              <Note>
+                {castShowPois
+                  ? 'Captured when you cast. Positions and names only — no notes are sent.'
+                  : 'Players see the bare map. No point or region data is sent to the table at all.'}
+              </Note>
+            </Section>
+
             {castPois.length > 0 && castShowPois && (
               <Section title="Go to point">
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
@@ -472,105 +510,36 @@ export default function TableCastPanel() {
               </Note>
             </Section>
 
-            <Section title="Grid">
-              <Row label="Show">
-                <input
-                  type="checkbox" checked={calibration.showGrid}
-                  onChange={e => setTableCalibration({ showGrid: e.target.checked })}
-                />
-                <input
-                  type="color" value={gridColorDraft}
-                  onChange={e => setGridColorDraft(e.target.value)}
-                  onBlur={flushGridColor}
-                  style={{ width: 28, height: 22, padding: 0, border: '1px solid var(--border)', background: 'none', cursor: 'pointer' }}
-                />
-                <input
-                  type="range" min={0} max={1} step={0.05} value={gridOpacityDraft}
-                  onChange={e => setGridOpacityDraft(Number(e.target.value))}
-                  onPointerUp={flushGridOpacity}
-                  style={{ flex: 1 }}
-                />
-              </Row>
-            </Section>
-
-            <Section title="Points of interest">
-              <label style={labelRow}>
-                <input
-                  type="checkbox" checked={castShowPois}
-                  onChange={e => setCastShowPois(e.target.checked)}
-                />
-                Show points &amp; regions to players
-              </label>
-              {castShowPois && (
-                <Row label="Name size">
-                  <input
-                    type="range"
-                    min={POI_LABEL_SIZE_MIN} max={POI_LABEL_SIZE_MAX} step={1}
-                    value={labelSizeDraft}
-                    onChange={e => setLabelSizeDraft(Number(e.target.value))}
-                    onPointerUp={flushLabelSize}
-                    style={{ flex: 1 }}
-                  />
-                  <span style={{ ...unitText, width: 30, textAlign: 'right' }}>
-                    {labelSizeDraft}px
-                  </span>
-                </Row>
-              )}
-              <Note>
-                {castShowPois
-                  ? 'Captured when you cast. Positions and names only — no notes are sent.'
-                  : 'Players see the bare map. No point or region data is sent to the table at all.'}
-              </Note>
-            </Section>
-
             {castMapId != null && (
               <Section title="Map grid">
-                {!castGrid && (
-                  <Note icon={<AlertTriangle size={11} />}>
-                    Uncalibrated — the table is fitting this map to the screen, so
-                    squares are not 1 inch. A VTT import sets this automatically.
-                  </Note>
-                )}
-                <Row label="Square">
-                  <input
-                    type="number" min={2} max={1000} step={1}
-                    value={Math.round(castGrid?.square ?? 50)}
-                    onChange={e => commitGrid({
-                      square: Math.max(2, Number(e.target.value)),
-                      offsetX: castGrid?.offsetX ?? 0,
-                      offsetY: castGrid?.offsetY ?? 0,
-                    })}
-                    className="input" style={{ ...FIELD, width: 70 }}
-                  />
-                  <span style={unitText}>px</span>
-                  <Nudge onStep={d => commitGrid({
-                    square: Math.max(2, (castGrid?.square ?? 50) + d),
-                    offsetX: castGrid?.offsetX ?? 0,
-                    offsetY: castGrid?.offsetY ?? 0,
-                  })} />
-                </Row>
-                {castGrid && (
+                {castGrid ? (
                   <>
-                    <Row label="Offset X">
-                      <input
-                        type="number" step={1} value={Math.round(castGrid.offsetX)}
-                        onChange={e => commitGrid({ ...castGrid, offsetX: Number(e.target.value) })}
-                        className="input" style={{ ...FIELD, width: 70 }}
-                      />
-                      <Nudge onStep={d => commitGrid({ ...castGrid, offsetX: castGrid.offsetX + d })} />
+                    <Row label="Source">
+                      <span style={{ fontSize: 11, color: 'var(--text-primary)' }}>
+                        {/* No source = saved before sources were recorded, which
+                            includes older imports, so it claims neither. */}
+                        {castGridSource === 'import' ? 'Dungeon Alchemist import'
+                          : castGridSource === 'manual' ? 'Lined up by hand' : 'Saved grid'}
+                      </span>
                     </Row>
-                    <Row label="Offset Y">
-                      <input
-                        type="number" step={1} value={Math.round(castGrid.offsetY)}
-                        onChange={e => commitGrid({ ...castGrid, offsetY: Number(e.target.value) })}
-                        className="input" style={{ ...FIELD, width: 70 }}
-                      />
-                      <Nudge onStep={d => commitGrid({ ...castGrid, offsetY: castGrid.offsetY + d })} />
-                    </Row>
-                    <button onClick={() => commitGrid(null)} className="btn btn-sm" style={{ alignSelf: 'flex-start' }}>
-                      <Grid3x3 size={12} /> Clear calibration
-                    </button>
+                    {natural.w > 0 && (
+                      <Row label="Size">
+                        <span style={{ fontSize: 11, color: 'var(--text-secondary)' }}>
+                          {fmtSquares(natural.w / castGrid.square)} × {fmtSquares(natural.h / castGrid.square)} squares
+                          <span style={unitText}> · {fmtSquares(castGrid.square)} px each</span>
+                        </span>
+                      </Row>
+                    )}
+                    <Note icon={<Grid3x3 size={11} />}>
+                      Change it with the Grid tool on the map itself — the table follows live.
+                    </Note>
                   </>
+                ) : (
+                  <Note icon={<AlertTriangle size={11} />}>
+                    No grid — the table is fitting this map to the screen, so
+                    squares are not 1 inch. A Dungeon Alchemist import sets it
+                    automatically; otherwise line one up with the Grid tool on the map.
+                  </Note>
                 )}
               </Section>
             )}
@@ -582,6 +551,8 @@ export default function TableCastPanel() {
 }
 
 // ── Small pieces ──────────────────────────────────────────────────────────────
+
+const fmtSquares = (n: number) => (Math.round(n * 10) / 10).toString()
 
 function TabButton({ active, onClick, label }: { active: boolean; onClick: () => void; label: string }) {
   return (

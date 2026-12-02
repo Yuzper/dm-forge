@@ -112,22 +112,11 @@ export default function TablePage() {
         <div style={{
           position: 'absolute', inset: 0, pointerEvents: 'none',
           opacity: calibration.gridOpacity,
-          ...(calibration.gridStyle === 'dots'
-            ? {
-                // A dot at every corner: four quarter-discs per tile meet to make one.
-                backgroundImage: ['0 0', '100% 0', '0 100%', '100% 100%']
-                  .map(at => `radial-gradient(circle at ${at}, ${calibration.gridColor} 0 1.8px, transparent 2.4px)`)
-                  .join(', '),
-                backgroundSize: `${spacing}px ${spacing}px`,
-                backgroundPosition: `${phase(gridX)}px ${phase(gridY)}px`,
-              }
-            : {
-                backgroundImage: [
-                  `repeating-linear-gradient(to right, ${calibration.gridColor} 0 1px, transparent 1px ${spacing}px)`,
-                  `repeating-linear-gradient(to bottom, ${calibration.gridColor} 0 1px, transparent 1px ${spacing}px)`,
-                ].join(', '),
-                backgroundPosition: `${phase(gridX)}px 0, 0 ${phase(gridY)}px`,
-              }),
+          backgroundImage: [
+            `repeating-linear-gradient(to right, ${calibration.gridColor} 0 1px, transparent 1px ${spacing}px)`,
+            `repeating-linear-gradient(to bottom, ${calibration.gridColor} 0 1px, transparent 1px ${spacing}px)`,
+          ].join(', '),
+          backgroundPosition: `${phase(gridX)}px 0, 0 ${phase(gridY)}px`,
         }} />
       )}
 

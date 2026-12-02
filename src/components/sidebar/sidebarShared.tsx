@@ -8,10 +8,10 @@
 // by both.
 import type React from 'react'
 import { useStorePick } from '../../store/store'
-import { useNavSections } from '../../modules/useModules'
+import { useModules, useNavSections } from '../../modules/useModules'
 import type { Location } from '../../store/location'
 import type { LucideIcon } from 'lucide-react'
-import { Scroll } from 'lucide-react'
+import { Scroll, Library, Users } from 'lucide-react'
 
 export const RAIL_WIDTH = 54
 
@@ -28,16 +28,17 @@ export interface SidebarNavItem {
 }
 
 /**
- * Sessions plus the campaign sections its modules switch on, with their active
- * state resolved. The campaign hub is deliberately *not* here: it renders as the
- * campaign's own title row when expanded and as a plain icon on the rail, so it
- * has no single shared presentation.
+ * Sessions, Players and Game Rules, then the campaign sections — each only while
+ * the module it belongs to is on — with their active state resolved. The campaign
+ * hub is deliberately *not* here: it renders as the campaign's own title row when
+ * expanded and as a plain icon on the rail, so it has no single shared presentation.
  */
 export function useSidebarNav(): SidebarNavItem[] {
   const { view, campaignSubView, setView, setCampaignSubView } = useStorePick(
     'view', 'campaignSubView', 'setView', 'setCampaignSubView',
   )
   const sections = useNavSections()
+  const { isOn } = useModules()
 
   return [
     {
@@ -48,6 +49,22 @@ export function useSidebarNav(): SidebarNavItem[] {
       loc: { type: 'campaign', subView: 'sessions' },
       onClick: () => { setView('campaign'); setCampaignSubView('sessions') },
     },
+    ...(isOn('players') ? [{
+      key: 'players',
+      label: 'Players',
+      icon: Users,
+      active: view === 'campaign' && campaignSubView === 'players',
+      loc: { type: 'campaign', subView: 'players' } as Location,
+      onClick: () => { setView('campaign'); setCampaignSubView('players') },
+    }] : []),
+    ...(isOn('rules') ? [{
+      key: 'rules',
+      label: 'Game Rules',
+      icon: Library,
+      active: view === 'campaign' && campaignSubView === 'rules',
+      loc: { type: 'campaign', subView: 'rules' } as Location,
+      onClick: () => { setView('campaign'); setCampaignSubView('rules') },
+    }] : []),
     ...sections.map(({ view: v, label, icon }) => ({
       key: v,
       label,

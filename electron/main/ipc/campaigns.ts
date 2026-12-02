@@ -4,6 +4,7 @@ import { randomUUID } from 'crypto'
 import { db } from '../db'
 import { extractInlineImagePaths, safeUnlink, safeUnlinkRelative, unlinkImageRef } from '../helpers'
 import { seedDefaultTables } from '../defaults'
+import { CORE_BOOKS, spellEdition } from '../../../shared/rules/campaignSpells'
 
 export function registerCampaignIPC() {
 
@@ -44,10 +45,12 @@ export function registerCampaignIPC() {
   ipcMain.handle('app:get-version', () => app.getVersion())
 
   ipcMain.handle('campaigns:create', (_e, data: any) => {
+    // Game Rules start with the edition's core book; the DM adds others.
+    const rule_books = JSON.stringify(CORE_BOOKS[spellEdition(data?.system)])
     const result = db.prepare(`
-      INSERT INTO campaigns (name, description, system, cover_image, uuid, modules)
-      VALUES (@name, @description, @system, @cover_image, @uuid, @modules)
-    `).run({ cover_image: null, uuid: randomUUID(), modules: null, ...data })
+      INSERT INTO campaigns (name, description, system, cover_image, uuid, modules, rule_books)
+      VALUES (@name, @description, @system, @cover_image, @uuid, @modules, @rule_books)
+    `).run({ cover_image: null, uuid: randomUUID(), modules: null, ...data, rule_books })
     return db.prepare('SELECT * FROM campaigns WHERE id = ?').get(result.lastInsertRowid)
   })
 

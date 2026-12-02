@@ -1,4 +1,6 @@
 // path: src/types/index.ts
+import type { SpellDef } from '../../shared/rules/types'
+import type { CampaignRulesState, SpellEdition } from '../../shared/rules/campaignSpells'
 
 export interface Campaign {
   id: number
@@ -13,10 +15,6 @@ export interface Campaign {
   timeline_eras?: string | null
   timeline_show_lifespans?: number
   timeline_calendar?: string | null
-  // Folder the player site publishes into, remembered between publishes.
-  player_site_path?: string | null
-  // Git remote that folder pushes to, set once in the Players modal.
-  player_site_repo?: string | null
   // Optional feature modules, JSON { <ModuleId>: boolean }. NULL or a missing
   // key means on. Read it through src/modules/registry.ts, never directly.
   modules?: string | null
@@ -135,7 +133,7 @@ export type ShapeTool = 'polygon' | 'rect' | 'triangle' | 'ellipse'
 // mutually exclusive mode booleans (editMode/measureMode/shapeMode), which each
 // had to remember to switch the others off — a standing source of bugs. Exactly
 // one tool is active, and it owns canvas clicks.
-export type MapTool = 'select' | 'pin' | 'measure' | 'wall' | ShapeTool
+export type MapTool = 'select' | 'pin' | 'measure' | 'wall' | 'grid' | ShapeTool
 
 // 'select' is the resting state: nothing is placed, and POIs and shapes are
 // both clickable to open their details.
@@ -356,6 +354,9 @@ export interface MasterLootTable {
 export interface StatBlockEntry {
   name: string
   desc: string
+  // Item properties only: where the ability sits on the player's action cheat
+  // sheet. Absent = not an action (a passive property).
+  economy?: 'action' | 'bonus' | 'reaction' | 'other'
 }
 
 export interface StatBlock {
@@ -378,6 +379,8 @@ export interface StatBlock {
   skills: string
   senses: string
   languages: string
+  // Optional so stat blocks written before the field existed still type-check.
+  damageVulnerabilities?: string
   damageImmunities: string
   damageResistances: string
   conditionImmunities: string
@@ -396,7 +399,7 @@ export const DEFAULT_STATBLOCK: StatBlock = {
   speed: '30 ft.',
   str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10,
   savingThrows: '', skills: '', senses: '', languages: '',
-  damageImmunities: '', damageResistances: '', conditionImmunities: '',
+  damageVulnerabilities: '', damageImmunities: '', damageResistances: '', conditionImmunities: '',
   traits: [], actions: [], bonusActions: [], reactions: [], legendaryActions: [],
   cantrips: [], preparedSpells: [],
 }
@@ -782,7 +785,7 @@ export interface ElectronAPI {
   getMaps:            (sessionId: number)          => Promise<GameMap[]>
   getMapsForArticle:  (articleId: number)          => Promise<GameMap[]>
   createMap:          (data: CreateMapInput)       => Promise<GameMap>
-  updateMap:          (id: number, data: Partial<CreateMapInput>) => Promise<GameMap>
+  updateMap:          (id: number, data: Partial<CreateMapInput> & { grid?: string | null }) => Promise<GameMap>
   reorderMaps:        (orders: { id: number; sort_order: number }[]) => Promise<void>
   reorderSessionTabs: (sessionId: number, items: { map_id: number; attached: boolean; sort_order: number }[]) => Promise<void>
   deleteMap:          (id: number)                 => Promise<void>
@@ -958,13 +961,43 @@ export interface ElectronAPI {
   revokeVisibility:      (entityType: VisibilityEntityType, entityId: number, grantee: Grantee) => Promise<void>
   setEntityAudience:     (campaignId: number, entityType: VisibilityEntityType, entityId: number, grantees: Grantee[]) => Promise<void>
 
-  // Publish the player-facing site
-  publishPlayerSite:     (campaignId: number) => Promise<PublishResult>
+  // Preview-as-player: one player's projected bundle, exactly as the portal gets it
   previewPlayerSite:     (campaignId: number, playerId: number) => Promise<PlayerPreviewResult>
-  choosePlayerSiteFolder: (campaignId: number) => Promise<{ success: boolean; path?: string; canceled?: boolean; error?: string; git?: GitSiteStatus }>
-  playerSiteGitStatus:   (campaignId: number) => Promise<GitSiteStatus>
-  pushPlayerSite:        (campaignId: number) => Promise<PushResult>
-  connectPlayerSiteRepo: (campaignId: number, url: string) => Promise<ConnectRepoResult>
+
+  // The player portal (portal-server/). The token is write-only from here.
+  getPortalConfig:       (campaignId: number) => Promise<{ url: string; hasToken: boolean }>
+  setPortalConfig:       (campaignId: number, data: { url: string; token?: string }) => Promise<{ success: boolean; url?: string; hasToken?: boolean; error?: string }>
+  portalStatus:          (campaignId: number) => Promise<{ success: boolean; status?: PortalStatus; error?: string }>
+  pushToPortal:          (campaignId: number) => Promise<PortalPushResult>
+  resetPortalPassword:   (campaignId: number, playerId: number) => Promise<{ success: boolean; status?: PortalStatus; error?: string }>
+  pullFromPortal:        (campaignId: number) => Promise<PortalPullResult>
+
+  // Items the DM has given players, and the players' own notes (read-only copy)
+  getInventory:          (campaignId: number) => Promise<InventoryEntry[]>
+  setItemHolders:        (campaignId: number, articleId: number, playerIds: number[]) => Promise<InventoryEntry[]>
+  updateInventoryItem:   (id: number, data: { quantity?: number; attuned?: boolean; note?: string }) => Promise<InventoryEntry | null>
+  removeInventoryItem:   (id: number) => Promise<void>
+  getPlayerNotesForArticle: (articleId: number) => Promise<PlayerNotesRow | null>
+  getPlayerBuildForArticle: (articleId: number) => Promise<PlayerBuildRow | null>
+  markBuildReviewed:     (playerId: number) => Promise<void>
+  /** Extra wizard spellbook places (copied spells) the DM allows this player; returns the stored value. */
+  setSpellbookExtra:     (playerId: number, extra: number) => Promise<number>
+  addBuildComment:       (campaignId: number, playerId: number, text: string) => Promise<{ success: boolean; comments?: BuildComment[]; error?: string }>
+  deleteBuildComment:    (campaignId: number, playerId: number, commentId: number) => Promise<{ success: boolean; comments?: BuildComment[]; error?: string }>
+
+  // Rules: the DM's private rule packs (userData/rule-packs) and the party level
+  getRulePacks:          (campaignId?: number) => Promise<RulePacksInfo>
+  openRulePacksFolder:   () => Promise<string>
+  /** Writes a starter pack (my-pack.json, my-pack-2.json…) and shows it in the folder. */
+  newRulePack:           () => Promise<{ file: string; id: string; name: string }>
+  setPartyLevel:         (campaignId: number, level: number | null) => Promise<number | null>
+  setRuleBooks:          (campaignId: number, ids: string[] | null) => Promise<CampaignRulesState>
+  setSpellRemoved:       (campaignId: number, spellId: string, removed: boolean) => Promise<CampaignRulesState>
+  saveCustomSpell:       (campaignId: number, spell: Partial<SpellDef>) => Promise<{ spell: SpellDef; state: CampaignRulesState }>
+  deleteCustomSpell:     (campaignId: number, spellId: string) => Promise<CampaignRulesState>
+  /** Game Rules > Previous rulings. Saving sends the whole list and gets it back cleaned. */
+  getRulings:            (campaignId: number) => Promise<Ruling[]>
+  setRulings:            (campaignId: number, rulings: Ruling[]) => Promise<Ruling[]>
 
   // Native context menus — see src/hooks/useContextMenu.ts for the caller side.
   popupMenu:             (template: MenuTemplateItem[]) => Promise<string | null>
@@ -1026,53 +1059,110 @@ export interface MenuTemplateItem {
   submenu?: MenuTemplateItem[]
 }
 
-export interface PublishResult {
+// ── Player portal ─────────────────────────────────────────────────────────────
+
+// One account on the portal server. `password_set_by` turns to 'player' once
+// they change it, after which the password DM Forge holds no longer works.
+export interface PortalAccount {
+  player_id: number
+  username: string
+  display_name: string
+  password_set_by: 'dm' | 'player'
+  password_changed_at: string
+  last_login_at: string | null
+  disabled: boolean
+  has_bundle: boolean
+}
+
+export interface PortalStatus {
+  campaign: { uuid: string; name: string | null } | null
+  public_url: string
+  published_at: string | null
+  accounts: PortalAccount[]
+}
+
+// One special item a player holds. `note` is shown to the player.
+export interface InventoryEntry {
+  id: number
+  campaign_id: number
+  player_id: number
+  article_id: number
+  quantity: number
+  attuned: number
+  note: string
+  created_at: string
+  article_title: string
+  article_type: string
+}
+
+// A player's own notes as last pulled from the portal (TipTap JSON).
+export interface PlayerNotesRow {
+  player_id: number
+  display_name: string
+  username: string
+  content: string
+  version: number
+  updated_at: string | null
+  pulled_at: string
+}
+
+export interface PortalPullResult {
   success: boolean
-  path?: string
   error?: string
-  canceled?: boolean
+  notes?: number      // players with notes on the server
+  changed?: number    // of those, how many changed since the last pull
+  builds?: number
+  buildsChanged?: number
+}
+
+// A player's character build as last pulled from the portal (shared/rules Build JSON).
+export interface PlayerBuildRow {
+  player_id: number
+  campaign_id: number
+  display_name: string
+  username: string
+  spellbook_extra: number          // extra wizard spellbook places the DM allows (copied spells)
+  build: string
+  version: number
+  updated_at: string | null
+  pulled_at: string
+  comments: string                 // JSON BuildComment[]
+  reviewed_build: string | null    // the build when the DM last marked it reviewed
+  reviewed_version: number | null
+}
+
+// A DM comment on a player's build, as stored on the portal server.
+export interface BuildComment { id: number; build_version: number; text: string; created_at: string }
+
+/** A call the DM made at the table (Game Rules > Previous rulings). `at` is when it was written down (ISO). */
+export interface Ruling { id: string; text: string; at: string }
+
+export interface RulePacksInfo {
+  dir: string
+  files: { file: string; id?: string; name?: string; error?: string }[]
+  packs: any[]
+  ruleset: string | null
+  partyLevel: number | null
+  partyLevelSet: boolean
+  edition: SpellEdition                        // which spell list the campaign uses
+  state: CampaignRulesState                    // its Game Rules: books on, spells taken out, custom spells
+  builds: { player: string; build: string }[]  // the campaign's player builds (JSON), to show who uses a book
+}
+
+export interface PortalPushResult {
+  success: boolean
+  error?: string
   warnings?: string[]
-  // `pruned` counts files from an earlier publish that this one removed —
-  // bundles for renamed/deleted players, images nothing visible references.
-  stats?: { players: number; articles: number; images: number; pruned?: number }
-}
-
-// State of the git repo the published folder sits inside. `inRepo` false means
-// the folder simply is not under version control — publishing still works, there
-// is just nothing to push.
-export interface GitSiteStatus {
-  inRepo: boolean
-  reason?: string            // why not, when inRepo is false
-  repoRoot?: string
-  branch?: string
-  remote?: string            // remote NAME (not always "origin")
-  remoteUrl?: string
-  subPath?: string           // published folder relative to the repo root
-  pendingChanges?: number    // uncommitted files under the published folder
-  ahead?: number             // commits not yet pushed
-  hasUpstream?: boolean
-}
-
-// Result of pointing the publish folder at a remote. `action` describes what
-// was actually done (cloned / adopted / re-pointed) so the UI can say it.
-export interface ConnectRepoResult {
-  success: boolean
-  action?: string
-  cleared?: boolean
-  error?: string
-  git?: GitSiteStatus
-}
-
-export interface PushResult {
-  success: boolean
-  committed?: boolean
-  pushed?: boolean
-  sha?: string
-  branch?: string
-  remote?: string
-  message?: string
-  error?: string
-  hint?: string
+  stats?: {
+    players: number
+    articles: number
+    images: number
+    imagesUploaded: number
+    uploadedBytes: number
+    imagesRemoved: number
+  }
+  notes?: { notes: number; changed: number; builds: number; buildsChanged: number }   // pulled at the end of the push
+  status?: PortalStatus
 }
 
 // One player's bundle exactly as publish would build it, handed back
@@ -1098,8 +1188,11 @@ export interface PlayerBundleArticle {
   infoTracks: { label: string; value: string }[]
   milestones: { label: string; date: string }[]
   statblock?: string
+  // Present only on items this player holds (whitelisted ItemStatBlock fields).
+  itemBlock?: ItemStatBlock
   updated_at: string
   hash: string
+  audience?: 'party' | 'you'
 }
 
 export interface PlayerBundle {
@@ -1112,6 +1205,7 @@ export interface PlayerBundle {
     pois: any[]
     shapes: any[]
   }[]
+  inventory: { articleId: number; quantity: number; attuned: boolean; note: string }[]
 }
 
 

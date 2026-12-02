@@ -27,6 +27,24 @@ function PropertyList({ entries, onChange }: {
               value={entry.name}
               onChange={e => update(i, 'name', e.target.value)}
             />
+            {/* Where it goes on the holder's action cheat sheet in the portal. */}
+            <select
+              className="input"
+              style={{ height: 28, fontSize: 11, flex: '0 0 130px', paddingTop: 0, paddingBottom: 0 }}
+              title="Where this shows on the holder's action cheat sheet"
+              value={entry.economy ?? ''}
+              onChange={e => onChange(entries.map((x, idx) => {
+                if (idx !== i) return x
+                const { economy: _old, ...rest } = x
+                return e.target.value ? { ...rest, economy: e.target.value as StatBlockEntry['economy'] } : rest
+              }))}
+            >
+              <option value="">Passive</option>
+              <option value="action">Action</option>
+              <option value="bonus">Bonus action</option>
+              <option value="reaction">Reaction</option>
+              <option value="other">Other timing</option>
+            </select>
             <button onClick={() => remove(i)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', padding: 4, display: 'flex', alignItems: 'center', flexShrink: 0 }}>
               <Trash2 size={12} />
             </button>

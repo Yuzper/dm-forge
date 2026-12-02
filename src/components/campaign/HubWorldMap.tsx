@@ -16,6 +16,8 @@ import MapContentsPanel from '../map/MapContentsPanel'
 import CastMapButton from '../map/CastMapButton'
 import MapPOIMarker from '../map/MapPOIMarker'
 import MapShapeLayer from '../map/MapShapeLayer'
+import MapGridLayer, { GridToggle } from '../map/MapGridLayer'
+import GridSetupPanel from '../map/GridSetupPanel'
 import MapToolbar, { toolHint } from '../map/MapToolbar'
 import ShapePopup from '../map/ShapePopup'
 import ShapeEditModal from '../map/ShapeEditModal'
@@ -32,6 +34,7 @@ import { useMapViewport } from '../../hooks/useMapViewport'
 import { useMapCollection } from '../../hooks/useMapCollection'
 import { useDragReorder } from '../../hooks/useDragReorder'
 import { useMapMeasure } from '../../hooks/useMapMeasure'
+import { useMapGrid } from '../../hooks/useMapGrid'
 import { useShapeDrawing } from '../../hooks/useShapeDrawing'
 import { centroidOf, parsePoints } from '../../utils/mapShapeGeometry'
 import { makeDescriptionDoc as makePoiContent, parseHubLinks, resolveHubLinks } from '../../utils/hubLinks'
@@ -213,6 +216,14 @@ export default function HubWorldMap({
 
   useEffect(() => { drawing.setToPercent(toPercent) }, [drawing.setToPercent, toPercent])
 
+  // The battle grid, for a world map that is also a battle map (a DA import
+  // dropped here, say). Same tool and storage as an article's map.
+  const gridTool = useMapGrid({
+    map: currentMap, natural: imgNatural, vp, topInset: TAB_STRIP_H,
+    active: editable && tool === 'grid', onExit: backToSelect,
+  })
+  const tableCal = useStore(s => s.tableCalibration)
+
   // A locked layer's shapes stay visible but inert — the point of locking a
   // finished border set while drawing on top of it.
   const lockedLayerIds = shapeStore.layers.filter(l => l.locked === 1).map(l => l.id)
@@ -237,14 +248,20 @@ export default function HubWorldMap({
   }, [currentMap?.id, currentMap?.image_path])
 
   // Every tool that places something gets the crosshair; Select still pans.
+  // The grid tool's Move mode drags the grid itself, so it says so.
   const placing = tool !== 'select'
+  const restingCursor = tool === 'grid' && gridTool.mode === 'move' && !gridTool.locked
+    ? 'move'
+    : tool === 'grid' && gridTool.locked ? 'grab' : placing ? 'crosshair' : 'grab'
   useEffect(() => {
-    setCursorStyle(placing ? 'crosshair' : 'grab')
-  }, [placing])
+    setCursorStyle(restingCursor)
+  }, [restingCursor])
 
   // ── Pan handlers ──────────────────────────────────────────────────────────
   const handlePanDown = (e: React.MouseEvent) => {
     if (e.button !== 0 || (e.target as HTMLElement).closest('[data-poi]')) return
+    // The grid tool claims drags on the art; a locked (imported) grid pans.
+    if (gridTool.onDown(e)) return
     // A box tool wants this drag for the shape it's drawing, not for panning.
     const pt = toPercent(e.clientX, e.clientY)
     if (pt && drawing.handleCanvasMouseDown(pt, e)) return
@@ -253,6 +270,7 @@ export default function HubWorldMap({
   }
 
   const handlePanMove = (e: React.MouseEvent) => {
+    if (gridTool.onMove(e)) return
     // Feed the polygon rubber band even when no drag is in progress.
     if (drawing.tool === 'polygon') {
       const pt = toPercent(e.clientX, e.clientY)
@@ -262,8 +280,9 @@ export default function HubWorldMap({
   }
 
   const handlePanUp = () => {
+    if (gridTool.onUp()) return
     vp.panUp()
-    setCursorStyle(placing ? 'crosshair' : 'grab')
+    setCursorStyle(restingCursor)
   }
 
   // Replacing the image needs the new file re-resolved for display.
@@ -758,6 +777,19 @@ export default function HubWorldMap({
               {imageUrl && animationUrl && <MapAnimation url={animationUrl} />}
               {imageUrl && imgBoundsRef.current && (
               <div style={{ position: 'absolute', left: imgBoundsRef.current.left, top: imgBoundsRef.current.top, width: imgBoundsRef.current.w, height: imgBoundsRef.current.h }}>
+              {/* The battle grid sits directly on the art, under everything. */}
+              {(gridTool.shown || tool === 'grid') && (
+                <MapGridLayer
+                  grid={gridTool.grid}
+                  natural={imgNatural}
+                  box={imgBoundsRef.current}
+                  scale={scale}
+                  color={tableCal.gridColor}
+                  opacity={Math.max(0.3, tableCal.gridOpacity)}
+                  highlight={tool === 'grid'}
+                  draftBox={gridTool.draftBox}
+                />
+              )}
               {/* Drawing shapes sit under the pins so a border never hides a town. */}
               <MapShapeLayer
                 shapes={shapeStore.shapes}
@@ -839,7 +871,7 @@ export default function HubWorldMap({
             <MapToolbar
               tool={tool}
               available={editable
-                ? ['select', 'pin', 'polygon', 'rect', 'triangle', 'ellipse', 'measure']
+                ? ['select', 'pin', 'polygon', 'rect', 'triangle', 'ellipse', 'measure', 'grid']
                 // Browsing keeps the two tools that can't change anything.
                 : ['select', 'measure']}
               onPick={next => {
@@ -935,6 +967,22 @@ export default function HubWorldMap({
             <button onClick={resetView} title="Reset view" style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.4)', cursor: 'pointer', display: 'flex', alignItems: 'center', padding: '0 2px' }}>
               <Maximize size={11} />
             </button>
+            <div style={{ width: 1, height: 14, background: 'rgba(255,255,255,0.12)', margin: '0 2px' }} />
+            <GridToggle
+              dark
+              hasGrid={!!gridTool.saved}
+              shown={gridTool.shown}
+              onToggle={gridTool.toggleShown}
+              onSetUp={editable ? () => { setTool('grid'); onMeasureToggle?.(false) } : undefined}
+            />
+          </div>
+        )}
+
+        {/* Grid panel — above the zoom cluster, clear of the hub's own panels */}
+        {maps.length > 0 && editable && tool === 'grid' && (mapVisible || fullBleed) && (
+          <div style={{ position: 'absolute', bottom: 46, right: 10, zIndex: 17, maxHeight: 'calc(100% - 140px)', display: 'flex' }}
+            onMouseDown={e => e.stopPropagation()} onClick={e => e.stopPropagation()}>
+            <GridSetupPanel g={gridTool} natural={imgNatural} onClose={backToSelect} />
           </div>
         )}
 
@@ -945,7 +993,9 @@ export default function HubWorldMap({
               ? measure.hint
               : isShapeTool(tool) && shapeStore.layers.length === 0
                 ? 'Add a drawing layer in the Layers panel, then draw onto it'
-                : toolHint(tool, drawing.isDrawing)}
+                : tool === 'grid' && gridTool.locked
+                  ? 'This grid came with the Dungeon Alchemist import and is exact · Esc when done'
+                  : toolHint(tool, drawing.isDrawing)}
           {/* Only mentioned once there is something to take back. */}
           {drawing.canUndo && !measureMode && !drawing.isDrawing && (
             <span style={{ color: 'var(--text-muted)', opacity: 0.8 }}> · Ctrl+Z undoes the last region edit</span>

@@ -19,11 +19,11 @@ import {
   contrastRatio, DEFAULT_APPEARANCE, DEFAULT_ACCENT, DEFAULT_FONTS, DROP_CAP_LINES, TEXT_SIZE, LINE_HEIGHT,
 } from '../constants/themes'
 import type { BaseKey, Look, LinkKind } from '../constants/themes'
-import { Group, LinkButton, Tile, TileLabel, ToggleRow, ActionRow, ROW, SettingsButton, SliderRow, Hint } from './settings/settingsShared'
+import { Group, LinkButton, Tile, TileLabel, ToggleRow, ActionRow, ROW, SettingsButton, SliderRow, Hint, SubLabel } from './settings/settingsShared'
 import MapsTableTab from './settings/MapsTableTab'
 import KeyboardTab from './settings/KeyboardTab'
 import { useThrottledCommit } from '../hooks/useThrottledCommit'
-import { customTemplates, saveTemplate, deleteTemplate, matchesTemplate, MAX_NAME } from '../utils/customTemplates'
+import { customTemplates, saveTemplate, deleteTemplate, matchesTemplate, MAX_NAME, MAX_TEMPLATES } from '../utils/customTemplates'
 import type { CustomTemplate } from '../utils/customTemplates'
 import { useConfirmDelete } from '../hooks/useConfirmDelete'
 import { keybindings, formatChord, BINDING_ORDER, BINDING_META } from '../utils/keybindings'
@@ -208,10 +208,10 @@ function AppearanceTab() {
   const {
     appearance, setAppearance, resetAppearance,
     recentAccents, bgStyle, setBgStyle,
-    appearanceScope, setAppearanceScope, currentCampaign,
+    currentCampaign,
   } = useStorePick(
     'appearance', 'setAppearance', 'resetAppearance', 'recentAccents', 'bgStyle', 'setBgStyle',
-    'appearanceScope', 'setAppearanceScope', 'currentCampaign',
+    'currentCampaign',
   )
   const custom = customTemplates.use().items
   const [openLink, setOpenLink] = useState<LinkKind | null>(null)
@@ -251,7 +251,24 @@ function AppearanceTab() {
     <div>
       <AppearancePreview />
 
+      {/* Whose look this is. Every campaign keeps its own; templates are how a
+          look travels between them. */}
+      <div style={{
+        display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14, padding: '8px 11px',
+        borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)',
+        background: 'color-mix(in srgb, var(--gold) 6%, transparent)',
+        fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.45,
+      }}>
+        <Layers size={13} style={{ flexShrink: 0, color: 'var(--gold)' }} />
+        <span>
+          {currentCampaign
+            ? <>Changes here apply to <strong style={{ color: 'var(--text-primary)' }}>{currentCampaign.name}</strong> only. Templates are shared by every campaign, so save a look as one to use it elsewhere.</>
+            : <>No campaign is open: this is the look of the campaign list and of any campaign you haven&rsquo;t changed yet.</>}
+        </span>
+      </div>
+
       <Group title="Templates">
+        <SubLabel>Built in</SubLabel>
         <div style={ROW}>
           {LOOKS.map(l => {
             const active = isLook(l)
@@ -276,6 +293,12 @@ function AppearanceTab() {
               </Tile>
             )
           })}
+        </div>
+
+        <SubLabel style={{ marginTop: 14 }}>
+          Your templates{custom.length > 0 && <span style={{ opacity: 0.7 }}> · {custom.length} of {MAX_TEMPLATES}</span>}
+        </SubLabel>
+        <div style={ROW}>
           {custom.map(t => (
             <CustomTemplateTile
               key={t.id} template={t} active={matchesTemplate(t, appearance, bgStyle)}
@@ -286,26 +309,28 @@ function AppearanceTab() {
             />
           ))}
           {/* Where you look for templates is where saving one belongs: a tile in the row. */}
-          <button
-            onClick={() => { setSaving(v => !v); setTplName('') }}
-            title="Save the current look as a template of your own"
-            className={saving ? '' : 'hover-gold-border'}
-            style={{
-              width: 92, padding: 5, cursor: 'pointer', fontFamily: 'var(--font-ui)',
-              // A call to action rather than another swatch: a gold edge and a light fill.
-              background: saving ? 'var(--gold-glow)' : 'color-mix(in srgb, var(--gold) 7%, transparent)',
-              border: '1px dashed var(--border-gold)',
-              borderRadius: 'var(--radius-sm)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 5,
-              color: 'var(--text-primary)', transition: 'all var(--transition)',
-            }}
-          >
-            <div style={{ width: '100%', height: 30, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Plus size={20} color="var(--gold)" />
-            </div>
-            <span style={{ fontSize: 10, color: 'var(--text-primary)', letterSpacing: '0.03em', fontWeight: 600 }}>
-              {saving ? 'Cancel' : 'Save current'}
-            </span>
-          </button>
+          {custom.length < MAX_TEMPLATES && (
+            <button
+              onClick={() => { setSaving(v => !v); setTplName('') }}
+              title="Save the current look as a template of your own"
+              className={saving ? '' : 'hover-gold-border'}
+              style={{
+                width: 92, padding: 5, cursor: 'pointer', fontFamily: 'var(--font-ui)',
+                // A call to action rather than another swatch: a gold edge and a light fill.
+                background: saving ? 'var(--gold-glow)' : 'color-mix(in srgb, var(--gold) 7%, transparent)',
+                border: '1px dashed var(--border-gold)',
+                borderRadius: 'var(--radius-sm)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 5,
+                color: 'var(--text-primary)', transition: 'all var(--transition)',
+              }}
+            >
+              <div style={{ width: '100%', height: 30, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <Plus size={20} color="var(--gold)" />
+              </div>
+              <span style={{ fontSize: 10, color: 'var(--text-primary)', letterSpacing: '0.03em', fontWeight: 600 }}>
+                {saving ? 'Cancel' : 'Save current'}
+              </span>
+            </button>
+          )}
         </div>
         {saving && (
           <form
@@ -320,45 +345,33 @@ function AppearanceTab() {
               onChange={e => setTplName(e.target.value)}
               className="input" style={{ flex: 1, height: 30 }}
             />
-            <SettingsButton type="submit" primary disabled={!tplName.trim()}>Save</SettingsButton>
+            <SettingsButton type="submit" primary disabled={!tplName.trim()}>
+              {custom.some(t => t.name.toLowerCase() === tplName.trim().toLowerCase()) ? 'Replace' : 'Save'}
+            </SettingsButton>
           </form>
         )}
-        {saving && (
-          <div style={{ fontSize: 10.5, color: 'var(--text-muted)', marginTop: 6, lineHeight: 1.5 }}>
-            Saves the design, colours, fonts, text size and backdrop. Saving under an existing name replaces it.
-          </div>
-        )}
-        {/* Same row and same row style: both are "what does this look apply to" controls. */}
-        <div style={{ marginTop: 10, display: 'flex', alignItems: 'flex-start', gap: 8 }}>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <ActionRow
-              icon={<RotateCcw size={13} />}
-              label="Reset to defaults"
-              onClick={resetAppearance}
-              disabled={atDefaults}
-              title={atDefaults ? 'Already at the original look' : 'Base, accent, text, faces and backdrop'}
-              trailing={atDefaults
-                ? <span style={{ fontSize: 11, opacity: 0.75 }}>Default</span>
-                : <span style={{
-                    width: 12, height: 12, borderRadius: 3,
-                    background: DEFAULT_ACCENT, border: '1px solid var(--border-light)',
-                  }} />}
-            />
-          </div>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <ToggleRow
-              icon={<Layers size={13} />}
-              label="Per-campaign look"
-              value={appearanceScope === 'campaign'}
-              on="On" off="Off"
-              onClick={() => currentCampaign && setAppearanceScope(appearanceScope === 'campaign' ? 'global' : 'campaign')}
-              hint={currentCampaign
-                ? appearanceScope === 'campaign'
-                  ? `Changes here apply to ${currentCampaign.name} only. Turning this off deletes its look and returns to the app-wide one.`
-                  : `Turn on to fork the current look onto ${currentCampaign.name}. Other campaigns keep the app-wide one.`
-                : 'Open a campaign to give it a look of its own.'}
-            />
-          </div>
+        <Hint>
+          {saving
+            ? 'Saves the design, colours, fonts, text size and backdrop. Saving under an existing name replaces that template.'
+            : custom.length === 0
+              ? 'Save as many looks as you like; every campaign can pick them.'
+              : 'Every campaign can pick these. Picking one changes only the open campaign.'}
+        </Hint>
+
+        <div style={{ marginTop: 10 }}>
+          <ActionRow
+            icon={<RotateCcw size={13} />}
+            label="Reset to defaults"
+            onClick={resetAppearance}
+            disabled={atDefaults}
+            title={atDefaults ? 'Already at the original look' : 'Base, accent, text, faces and backdrop'}
+            trailing={atDefaults
+              ? <span style={{ fontSize: 11, opacity: 0.75 }}>Default</span>
+              : <span style={{
+                  width: 12, height: 12, borderRadius: 3,
+                  background: DEFAULT_ACCENT, border: '1px solid var(--border-light)',
+                }} />}
+          />
         </div>
       </Group>
 

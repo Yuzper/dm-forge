@@ -1,0 +1,7 @@
+.venv
+.dev-data
+data
+.env
+__pycache__
+*.pyc
+dev.py

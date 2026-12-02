@@ -3,7 +3,7 @@
 A desktop companion app for Dungeon Masters. Every campaign gets a wiki and a
 session log, and you switch on the rest per campaign: maps, a table screen,
 rules and combat, random tables, DM notes, webs, a timeline, clocks, a
-soundboard and a player site.
+soundboard and a player portal.
 
 ## The baseline
 
@@ -37,16 +37,16 @@ turning it back on brings everything back.
 
 | Module | What it adds |
 |---|---|
-| **Maps** | Session and location maps, pins, regions and drawing layers, visit layers, travel measuring, the map-first hub and the party card |
+| **Maps** | Session and location maps, pins, regions and drawing layers, visit layers, a battle grid, travel measuring and the map-first hub |
 | **Table screen** (needs Maps) | Cast a map to a second screen for the players, with walls, fog of war and a grid; VTT map import |
-| **Rules & Combat** | 5e stat blocks, creature variants, item blocks, `@@` spell links and cards, the combat tracker and encounter balance, starter monsters |
+| **Rules & Combat** | Game Rules (books, spells taken out, home brew spells, rule packs, previous rulings), 5e stat blocks, creature variants, item blocks, `@@` spell links and cards, the SRD bestiary, the combat tracker and encounter balance, starter monsters |
 | **Random Tables** | Loot and random tables, loot on characters, creatures and pins, loot rolling |
 | **DM Notes** | A private notebook with folders, and a notes page for every session |
 | **Webs** | Family trees, hierarchies, flows and networks, linked back to articles |
 | **Timeline** | The campaign calendar, in-world dates on articles and sessions, and the full-history timeline |
 | **Clocks** | Progress clocks on articles and on the hub |
 | **Soundboard** | A sound library, boards linked to sessions, `%%` sound links |
-| **Player Pages** | Players, per-page and per-field visibility, DM-only text, and a published, encrypted read-only site per player |
+| **Player Portal** | The Players page, per-page and per-field visibility, DM-only text, items given to players, and the player portal (`portal-server/`) where each player signs in to read what you share, keep notes and build their character (the builder needs Rules & Combat). See [PUBLISHING.md](PUBLISHING.md) |
 
 ## Tech Stack
 
@@ -64,8 +64,8 @@ turning it back on brings everything back.
 
 The app builds to four targets: the Electron **main** process, the **preload**
 bridge, the **renderer** (the DM-facing React app), and a standalone **player
-viewer** — a plain static web app with no Electron and no `window.api`, bundled
-into the installer and copied into each published player site.
+viewer** — a plain web app with no Electron and no `window.api`, bundled into
+the installer and uploaded to the player portal on each push.
 
 ## Setup
 
@@ -115,8 +115,7 @@ All your data is stored locally on your machine:
 - **Images and sounds**: the same directory, in `images/` and `sounds/`
 
 Your campaigns stay on your machine. The app checks GitHub for updates, and
-Player Pages writes encrypted files only to a folder you choose (and pushes
-them only to a repository you connect).
+Player Portal sends each player's bundle only to the portal server you set up.
 
 ## Development Notes
 
@@ -136,8 +135,8 @@ dm-forge/
 │   │       ├── combat.ts  dmNotes.ts  lootTables.ts  relations.ts
 │   │       ├── sounds.ts  clocks.ts  players.ts  search.ts
 │   │       ├── files.ts  backup.ts
-│   │       ├── publish.ts      # Electron shell for the player-site export
-│   │       └── publishCore.ts  # Pure projection + crypto (no electron/db)
+│   │       ├── publish.ts      # Per-player projection + preview-as-player
+│   │       └── publishCore.ts  # Pure projection (no electron/db)
 │   └── preload/index.ts        # contextBridge → window.api
 ├── shared/                     # Code used by both main and renderer (article tracks)
 ├── src/                        # Renderer (DM-facing app)
@@ -174,9 +173,9 @@ dm-forge/
 │   ├── utils/                  # Geometry, travel, encounter budget, timeline
 │   ├── data/                   # Spells 2014/2024, starter monsters, loot, sounds
 │   └── index.css               # Theme tokens + global styles
-├── viewer/                     # Player-facing static site (no Electron)
+├── viewer/                     # Player web app the portal serves (no Electron)
 │   ├── src/App.tsx  MapView.tsx  GraphView.tsx  StatBlock.tsx
-│   ├── src/crypto.ts           # WebCrypto decrypt of the published bundle
+│   ├── src/portal.ts           # Sign-in, bundle, notes and builds via the portal API
 │   └── vite.config.ts          # Builds to dist-viewer/
 ├── docs/                       # Design plans (modules, player pages, tabs & menus)
 ├── electron.vite.config.ts
@@ -211,11 +210,11 @@ and icons resolve at render time from the shared caches.
 **Articles are the source of truth.** Maps hang off articles, and sessions *attach*
 article-maps (optionally scoped to a visit layer) rather than owning them.
 
-**Publishing.** `publish.ts` writes a per-player static site: each player's redacted
+**Publishing.** `publish.ts` projects one bundle per player: each player's redacted
 corpus is projected first, and tags and backlinks are derived from *that* corpus
 only — never the DM master. Modules that are off are left out of every bundle.
-Bundles are encrypted PBKDF2-SHA256 → AES-256-GCM and decrypted in the browser by
-the viewer.
+`portal.ts` pushes those bundles to the player portal (`portal-server/`), which
+hands each signed-in player only their own. See [PUBLISHING.md](PUBLISHING.md).
 
 ### Adding a Module
 

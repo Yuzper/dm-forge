@@ -39,7 +39,7 @@ export default function ShapeEditModal({
   onDelete: () => void
   onClose: () => void
 }) {
-  // Who sees the region on the player site is a Player Pages control.
+  // Who sees the region in the player portal is a Player Portal control.
   const playersOn = useModules().isOn('players')
   const [fillColor, setFillColor] = useState(shape.fill_color)
   const [fillOpacity, setFillOpacity] = useState(Math.round(shape.fill_opacity * 100))

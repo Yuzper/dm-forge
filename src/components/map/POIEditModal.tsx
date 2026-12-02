@@ -45,7 +45,7 @@ export default function POIEditModal({
    *  instead of only the static preview swatch below. */
   onPreview?: (appearance: { color: string; size: number; opacity: number }) => void
 }) {
-  // Who sees the pin on the player site is a Player Pages control.
+  // Who sees the pin in the player portal is a Player Portal control.
   const playersOn = useModules().isOn('players')
   const [color, setColor] = useState(poi.color || '#c8a84b')
   const [size, setSize] = useState(Math.max(poi.hub_size ?? DEFAULT_HUB_POI_SIZE, MIN_HUB_POI_SIZE))

@@ -1,6 +1,6 @@
 // path: src/components/settings/MapsTableTab.tsx
-// Settings > Maps & Table: what new pins and regions start as, how the player
-// screen looks, and how a map is put on it when you press Cast.
+// Settings > Maps & Table: what new pins and regions start as, fog of war, how
+// the player screen looks, and how a map is put on it when you press Cast.
 //
 // Nothing here changes what is already on a map. Defaults only seed new pins and
 // regions; the table look applies to whatever is cast next (and to what is on the
@@ -8,17 +8,15 @@
 import { useStore } from '../../store/store'
 import SwatchPicker from '../SwatchPicker'
 import {
-  Group, LinkButton, Tile, TileLabel, ToggleRow, ROW, SubLabel, Hint, SliderRow, ChoiceTiles,
+  Group, LinkButton, ToggleRow, SubLabel, Hint, SliderRow, ChoiceTiles,
 } from './settingsShared'
 import { useThrottledCommit } from '../../hooks/useThrottledCommit'
 import { mapDefaults, MAP_DEFAULT_VALUES, REGION_OPACITY } from '../../utils/mapDefaults'
 import { castDefaults } from '../../utils/castDefaults'
 import type { GridOnCast, TableDisplay } from '../../utils/castDefaults'
 import { DEFAULT_CALIBRATION, FOG_OPACITY } from '../../vtt/protocol'
-import type { GridStyle } from '../../vtt/protocol'
 import { ShieldCheck, Shield } from 'lucide-react'
 
-const GRID_STYLES: { key: GridStyle; label: string }[] = [{ key: 'lines', label: 'Lines' }, { key: 'dots', label: 'Dots' }]
 const GRID_ON_CAST: { key: GridOnCast; label: string; hint: string }[] = [
   { key: 'remember', label: 'Remember', hint: 'Keep whatever it was last set to' },
   { key: 'on', label: 'Always on', hint: 'Show the grid on every cast' },
@@ -45,10 +43,8 @@ export default function MapsTableTab() {
     md.pinColor === MAP_DEFAULT_VALUES.pinColor && md.regionFill === MAP_DEFAULT_VALUES.regionFill &&
     md.regionStroke === MAP_DEFAULT_VALUES.regionStroke && md.regionOpacity === MAP_DEFAULT_VALUES.regionOpacity
 
-  const tableAtDefaults =
-    calibration.fogOpacity === DEFAULT_CALIBRATION.fogOpacity &&
-    calibration.gridStyle === DEFAULT_CALIBRATION.gridStyle &&
-    calibration.mapBackdrop === DEFAULT_CALIBRATION.mapBackdrop
+  // Fog on at cast is the shipped default (castDefaults reads a missing value as on).
+  const fogAtDefaults = calibration.fogOpacity === DEFAULT_CALIBRATION.fogOpacity && cd.fogOnCast
 
   return (
     <div>
@@ -91,55 +87,14 @@ export default function MapsTableTab() {
       </Group>
 
       <Group
-        title="Table screen"
-        action={!tableAtDefaults
-          ? <LinkButton onClick={() => setTableCalibration({
-              fogOpacity: DEFAULT_CALIBRATION.fogOpacity,
-              gridStyle: DEFAULT_CALIBRATION.gridStyle,
-              mapBackdrop: DEFAULT_CALIBRATION.mapBackdrop,
-            })}>Reset</LinkButton>
+        title="Fog of war"
+        action={!fogAtDefaults
+          ? <LinkButton onClick={() => {
+              setTableCalibration({ fogOpacity: DEFAULT_CALIBRATION.fogOpacity })
+              castDefaults.set({ fogOnCast: true })
+            }}>Reset</LinkButton>
           : undefined}
       >
-        <SliderRow
-          label="Fog darkness"
-          value={fogDraft} min={FOG_OPACITY.min} max={FOG_OPACITY.max} step={FOG_OPACITY.step}
-          display={`${Math.round(fogDraft * 100)}%`}
-          onChange={setFogDraft} onCommit={flushFog}
-          extra={
-            <div title="Lit on the left, fogged on the right" style={{
-              ...sample,
-              background: `linear-gradient(90deg, #6b5d49 50%, color-mix(in srgb, #000 ${Math.round(fogDraft * 100)}%, #6b5d49) 50%)`,
-            }} />
-          }
-        />
-        <Hint>100% hides everything outside what the party can see. Lower lets a ghost of the map show through.</Hint>
-
-        <SubLabel style={{ marginTop: 14 }}>Grid style</SubLabel>
-        <div style={ROW}>
-          {GRID_STYLES.map(g => {
-            const active = calibration.gridStyle === g.key
-            return (
-              <Tile key={g.key} active={active} width={92} onClick={() => setTableCalibration({ gridStyle: g.key })}>
-                <div style={{
-                  width: '100%', height: 26, borderRadius: 3, border: '1px solid var(--border)', background: 'var(--bg-base)',
-                  backgroundImage: g.key === 'lines'
-                    ? 'linear-gradient(to right, var(--text-muted) 1px, transparent 1px), linear-gradient(to bottom, var(--text-muted) 1px, transparent 1px)'
-                    : 'radial-gradient(circle, var(--text-muted) 1.4px, transparent 1.8px)',
-                  backgroundSize: '9px 9px',
-                }} />
-                <TileLabel active={active}>{g.label}</TileLabel>
-              </Tile>
-            )
-          })}
-        </div>
-        <Hint>Grid colour and strength are in the Table panel&rsquo;s Setup tab, next to the screen size.</Hint>
-
-        <SubLabel style={{ marginTop: 14 }}>Colour around the map</SubLabel>
-        <SwatchPicker value={calibration.mapBackdrop} onChange={hex => setTableCalibration({ mapBackdrop: hex })} size={20} gap={5} />
-        <Hint>Seen where a map does not fill the screen. Black is the least distracting.</Hint>
-      </Group>
-
-      <Group title="When casting">
         <ToggleRow
           icon={cd.fogOnCast ? <ShieldCheck size={13} /> : <Shield size={13} />}
           label="Start with fog of war on"
@@ -148,8 +103,38 @@ export default function MapsTableTab() {
           hint="Only affects maps that have walls. On, the table is black until you place the party; off, players see the whole map."
         />
 
-        <SubLabel style={{ marginTop: 14 }}>Grid</SubLabel>
+        <div style={{ marginTop: 14 }}>
+          <SliderRow
+            label="Fog darkness"
+            value={fogDraft} min={FOG_OPACITY.min} max={FOG_OPACITY.max} step={FOG_OPACITY.step}
+            display={`${Math.round(fogDraft * 100)}%`}
+            onChange={setFogDraft} onCommit={flushFog}
+            extra={
+              <div title="Lit on the left, fogged on the right" style={{
+                ...sample,
+                background: `linear-gradient(90deg, #6b5d49 50%, color-mix(in srgb, #000 ${Math.round(fogDraft * 100)}%, #6b5d49) 50%)`,
+              }} />
+            }
+          />
+        </div>
+        <Hint>100% hides everything outside what the party can see. Lower lets a ghost of the map show through.</Hint>
+      </Group>
+
+      <Group
+        title="Table screen"
+        action={calibration.mapBackdrop !== DEFAULT_CALIBRATION.mapBackdrop
+          ? <LinkButton onClick={() => setTableCalibration({ mapBackdrop: DEFAULT_CALIBRATION.mapBackdrop })}>Reset</LinkButton>
+          : undefined}
+      >
+        <SubLabel>Colour around the map</SubLabel>
+        <SwatchPicker value={calibration.mapBackdrop} onChange={hex => setTableCalibration({ mapBackdrop: hex })} size={20} gap={5} />
+        <Hint>Seen where a map does not fill the screen. Black is the least distracting.</Hint>
+      </Group>
+
+      <Group title="When casting">
+        <SubLabel>Grid</SubLabel>
         <ChoiceTiles options={GRID_ON_CAST} value={cd.gridOnCast} onChange={v => castDefaults.set({ gridOnCast: v })} />
+        <Hint>Grid colour and strength are in the Table panel&rsquo;s Setup tab, next to the screen size.</Hint>
 
         <SubLabel style={{ marginTop: 14 }}>Table opens on</SubLabel>
         <ChoiceTiles options={DISPLAYS} value={cd.tableDisplay} onChange={v => castDefaults.set({ tableDisplay: v })} />

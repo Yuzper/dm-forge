@@ -1,11 +1,10 @@
 // path: src/components/StatBlockView.tsx
 import type { StatBlock } from '../types'
 import { abilityMod } from '../types'
-import spellsData from '../data/spells_2014.json'
+import { useSpells } from '../hooks/useSpells'
+import type { SpellList } from '../data/spells'
 import { useState, useRef } from 'react'
-import { SpellCard, type Spell } from './SpellCard'
-
-const spellsAll: Spell[] = spellsData as Spell[]
+import { SpellCard } from './SpellCard'
 
 interface Props {
   statblock: StatBlock
@@ -26,10 +25,10 @@ function levelLabel(level: number): string {
   return `${level}th Level`
 }
 
-function SpellPill({ name, spellMap }: { name: string; spellMap: Map<string, Spell> }) {
+function SpellPill({ name, spells }: { name: string; spells: SpellList }) {
   const [hover, setHover] = useState(false)
   const [pos, setPos] = useState({ x: 0, y: 0 })
-  const spell = spellMap.get(name)
+  const spell = spells.find(name)
   // Delayed close lets the cursor reach the card to scroll its content.
   const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const cancelClose = () => { if (closeTimer.current) clearTimeout(closeTimer.current) }
@@ -79,7 +78,8 @@ function EntrySection({ title, entries }: { title: string; entries: { name: stri
       {entries.map((e, i) => (
         <div key={i} style={{ marginBottom: 6, fontSize: 13, fontFamily: 'var(--font-body)', lineHeight: 1.55 }}>
           <strong style={{ color: 'var(--text-primary)', fontStyle: 'italic' }}>{e.name}. </strong>
-          <span style={{ color: 'var(--text-secondary)' }}>{e.desc}</span>
+          {/* pre-line: multi-line entries (a spellcaster's spell list) read line by line */}
+          <span style={{ color: 'var(--text-secondary)', whiteSpace: 'pre-line' }}>{e.desc}</span>
         </div>
       ))}
     </div>
@@ -87,7 +87,8 @@ function EntrySection({ title, entries }: { title: string; entries: { name: stri
 }
 
 export default function StatBlockView({ statblock: sb, name, articleType: _articleType }: Props) {
-  const spellMap = new Map(spellsAll.map(s => [s.name, s]))
+  // The campaign's rules version decides which spell list names resolve against.
+  const spells = useSpells()
   return (
     <div style={{
       background: 'var(--bg-surface)',
@@ -157,6 +158,7 @@ export default function StatBlockView({ statblock: sb, name, articleType: _artic
         <StatRow label="Skills" value={sb.skills} />
         <StatRow label="Senses" value={sb.senses} />
         <StatRow label="Languages" value={sb.languages} />
+        <StatRow label="Damage Vulnerabilities" value={sb.damageVulnerabilities ?? ''} />
         <StatRow label="Damage Immunities"    value={sb.damageImmunities} />
         <StatRow label="Damage Resistances"   value={sb.damageResistances} />
         <StatRow label="Condition Immunities" value={sb.conditionImmunities} />
@@ -172,7 +174,7 @@ export default function StatBlockView({ statblock: sb, name, articleType: _artic
         {(() => {
           const allSpells = [
             ...(sb.cantrips ?? []).map(n => ({ name: n, level: 0 })),
-            ...(sb.preparedSpells ?? []).map(n => ({ name: n, level: spellMap.get(n)?.level ?? 1 })),
+            ...(sb.preparedSpells ?? []).map(n => ({ name: n, level: spells.find(n)?.level ?? 1 })),
           ].sort((a, b) => a.level - b.level)
           if (allSpells.length === 0) return null
           const byLevel = new Map<number, string[]>()
@@ -192,7 +194,7 @@ export default function StatBlockView({ statblock: sb, name, articleType: _artic
                     {levelLabel(level)}
                   </div>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
-                    {names.map(n => <SpellPill key={n} name={n} spellMap={spellMap} />)}
+                    {names.map(n => <SpellPill key={n} name={n} spells={spells} />)}
                   </div>
                 </div>
               ))}

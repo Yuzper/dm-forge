@@ -5,14 +5,16 @@
 // a margin column, and the other sections are a quiet row of links at the foot.
 //
 // Nothing here is special-cased per module. Panels arrive already filtered by
-// `effectiveHubPanels`, the foot row comes from `useNavSections`, and the only
-// direct checks are the in-world date (Timeline) and the Players button (Player
-// Pages), which are single elements rather than panels.
+// `effectiveHubPanels`, the foot row is the sidebar's own list (`useSidebarNav`,
+// which already drops what a module that is off owns), and the only direct check
+// is the in-world date (Timeline), a single element rather than a panel.
 import { useEffect, useMemo, useState } from 'react'
 import type { CSSProperties, KeyboardEvent, ReactNode } from 'react'
-import { AlertTriangle, BookOpen, ChevronRight, Scroll, Search, Users } from 'lucide-react'
+import { AlertTriangle, BookOpen, ChevronRight, Scroll, Search } from 'lucide-react'
 import { useStorePick } from '../../store/store'
-import { useModules, useNavSections } from '../../modules/useModules'
+import { useModules } from '../../modules/useModules'
+import { useSidebarNav } from '../sidebar/sidebarShared'
+import { NAV_ITEMS } from '../../constants/sections'
 import { ARTICLE_TYPES } from '../wiki/wikiConstants'
 import { useExcludedTypes } from '../wiki/TypeVisibilityMenu'
 import { type HubPanelKey, HubSettingsMenu, ActiveQuestsPanel, ClocksPanel } from './HubPanels'
@@ -58,15 +60,21 @@ export default function CodexHub({ panels, hidden, onTogglePanel, overview }: {
   overview: CampaignOverview | null
 }) {
   const {
-    currentCampaign, allArticles, sessions, drafts, setView, setCampaignSubView, setWikiFilter, openArticle,
-    navigateToSessionById, setSearchOpen, setPlayersManagerOpen, setWikiAttentionRequested,
+    currentCampaign, allArticles, sessions, drafts, players, setView, setCampaignSubView, setWikiFilter, openArticle,
+    navigateToSessionById, setSearchOpen, setWikiAttentionRequested,
   } = useStorePick(
-    'currentCampaign', 'allArticles', 'sessions', 'drafts', 'setView', 'setCampaignSubView', 'setWikiFilter',
-    'openArticle', 'navigateToSessionById', 'setSearchOpen', 'setPlayersManagerOpen',
-    'setWikiAttentionRequested',
+    'currentCampaign', 'allArticles', 'sessions', 'drafts', 'players', 'setView', 'setCampaignSubView', 'setWikiFilter',
+    'openArticle', 'navigateToSessionById', 'setSearchOpen', 'setWikiAttentionRequested',
   )
   const { isOn } = useModules()
-  const sections = useNavSections().filter(s => s.view !== 'wiki')
+  // Everything in the sidebar but the wiki, which is this page.
+  const elsewhere = useSidebarNav().filter(n => n.key !== 'wiki')
+  const countFor = (key: string): number => {
+    if (key === 'sessions') return sessions.length
+    if (key === 'players') return players.length
+    const section = NAV_ITEMS.find(i => i.view === key)
+    return section?.count && overview ? overview[section.count.key] : 0
+  }
   const searchKey = formatChord(keybindings.use().chords.search)
   // The wiki list's own "Hide types" choice, so the codex and the wiki agree.
   const { excluded } = useExcludedTypes('wiki-list-excluded-types', () => new Set())
@@ -122,12 +130,6 @@ export default function CodexHub({ panels, hidden, onTogglePanel, overview }: {
         {/* ── Title page ── */}
         <div style={{ position: 'relative', textAlign: 'center', paddingBottom: 18 }}>
           <div style={{ position: 'absolute', top: 0, right: 0, display: 'flex', gap: 8, alignItems: 'center' }}>
-            {isOn('players') && (
-              <button onClick={() => setPlayersManagerOpen(true)} title="Manage players for the player-facing site"
-                style={{ ...pill, fontSize: 11, padding: '4px 10px', color: 'var(--text-muted)' }} className="hover-gold-border">
-                <Users size={11} /> Players
-              </button>
-            )}
             <HubSettingsMenu panels={panels} hidden={hidden} onChange={onTogglePanel} />
           </div>
           {(system || now) && (
@@ -271,10 +273,9 @@ export default function CodexHub({ panels, hidden, onTogglePanel, overview }: {
         <div style={{ marginTop: 'auto', paddingTop: 22 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', paddingTop: 12, borderTop: '1px solid var(--border)' }}>
             <span style={{ fontSize: 10.5, letterSpacing: '0.12em', textTransform: 'uppercase', fontWeight: 600, color: 'var(--text-muted)', marginRight: 4 }}>Also here</span>
-            <FootLink icon={<Scroll size={12} />} label="Sessions" count={sessions.length} onClick={openSessions} />
-            {sections.map(s => (
-              <FootLink key={s.view} icon={<s.icon size={12} />} label={s.label}
-                count={s.count && overview ? overview[s.count.key] : 0} onClick={() => setView(s.view)} />
+            {elsewhere.map(n => (
+              <FootLink key={n.key} icon={<n.icon size={12} />} label={n.label}
+                count={countFor(n.key)} onClick={n.onClick} />
             ))}
           </div>
         </div>

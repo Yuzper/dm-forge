@@ -10,10 +10,11 @@
 // goes through the same shared/PlayerContent the published site uses, so what
 // shows up on this screen is what they get.
 import { useEffect, useMemo, useState } from 'react'
-import { Eye, Loader2, MapPin, Shapes, FileText, AlertTriangle } from 'lucide-react'
+import { Eye, Loader2, MapPin, Shapes, FileText, AlertTriangle, Gift } from 'lucide-react'
 import { useStore } from '../store/store'
 import Modal from './Modal'
 import PlayerContent from '../../shared/PlayerContent'
+import ItemStatBlockView from './ItemStatBlockView'
 import { ARTICLE_TYPE_COLORS } from '../constants/articleTypes'
 import type { PlayerBundle, PlayerBundleArticle, PlayerPreviewResult } from '../types'
 
@@ -79,6 +80,7 @@ export default function PlayerSitePreview({ onClose }: { onClose: () => void }) 
               {hiddenCount > 0 && <span style={{ opacity: 0.7 }}> · {hiddenCount} hidden</span>}</span>
             <span><MapPin size={11} style={{ verticalAlign: -1 }} /> {pinCount} pin{pinCount === 1 ? '' : 's'}</span>
             <span><Shapes size={11} style={{ verticalAlign: -1 }} /> {shapeCount} region{shapeCount === 1 ? '' : 's'}</span>
+            <span><Gift size={11} style={{ verticalAlign: -1 }} /> {bundle.inventory?.length ?? 0} item{(bundle.inventory?.length ?? 0) === 1 ? '' : 's'} held</span>
           </div>
         )}
       </div>
@@ -182,6 +184,19 @@ function PreviewArticle({ article, bundle, resolveSrc, onOpen }: {
           + their own stat block (shared because this is their character)
         </div>
       )}
+
+      {article.itemBlock && (() => {
+        const held = bundle.inventory?.find(i => i.articleId === article.id)
+        return (
+          <div style={{ marginTop: 12 }}>
+            <div style={{ fontSize: 11, color: 'var(--gold)', marginBottom: 6 }}>
+              In their inventory{held && held.quantity > 1 ? ` ×${held.quantity}` : ''}{held?.attuned ? ', attuned' : ''}
+              {held?.note ? ` — “${held.note}”` : ''}
+            </div>
+            <ItemStatBlockView itemBlock={article.itemBlock} name={article.title} />
+          </div>
+        )
+      })()}
 
       {backlinks.length > 0 && (
         <div style={{ marginTop: 14, paddingTop: 10, borderTop: '1px solid var(--border)' }}>

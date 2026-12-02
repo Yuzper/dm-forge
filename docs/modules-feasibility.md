@@ -344,6 +344,31 @@ for example "Maps is off for this campaign, so world maps won't be
 published". That way content doesn't vanish from players' view without a
 word.
 
+### 5.9 Player Portal replaces Player Pages (2026-12-02)
+
+The `player-portal` branch was merged after the modules work. The portal
+replaced the static site export entirely, so the `players` module now means the
+portal. The id stays `players` (it is stored in `campaigns.modules`); the label
+is **Player Portal**.
+
+| Owned by | What |
+|---|---|
+| Player Portal (`players`) | The Players page (sidebar row, hub docks, Codex foot row; a tab left on it shows the module-off placeholder), audience pills and track eyes, the DM-only toolbar button, pin/region audience rows, "Given to" on item articles, "Written by" player notes on PC pages |
+| Rules & Combat (`rules`) | The Game Rules page (same placement rules as Players), the Party card on the Players page, the build panel on PC pages (it needs Player Portal too), the bestiary picker |
+
+**What a push leaves out** (§5.8, now in `projectPlayers`):
+
+| Module off | Left out of every player's bundle |
+|---|---|
+| Maps | World maps, with their pins and shapes |
+| Timeline | Date tracks and `Timeline_Milestones` |
+| Rules & Combat | The PC stat block, item stats of held items, the character builder (`bundle.rules = null`) and the rulings |
+
+Given items still ship with Rules & Combat off (the item pages and the list);
+only their stat blocks are dropped. Builds, notes and rulings stay on the
+server and in DM Forge, so turning the module back on restores them. The
+Players page's Portal card says what is left out, one line per module.
+
 **Built (stage 5).** `publishModules()` in `publish.ts` reads the campaign's
 modules (only an explicit `false` is off, as in the registry). With Maps off
 it passes no world maps; Timeline and Rules & Combat go into

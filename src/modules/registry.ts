@@ -45,7 +45,7 @@ export const MODULES: ModuleDef[] = [
   { id: 'table', label: 'Table screen', icon: Tv, requires: ['maps'],
     description: 'Cast maps to a player screen, with walls, fog and a grid.' },
   { id: 'rules', label: 'Rules & Combat', icon: Swords,
-    description: 'Stat blocks, spells, item blocks, the combat tracker and encounter balance.' },
+    description: 'Game Rules (books, spells, home brew, rulings), stat blocks, item blocks, the bestiary, the combat tracker and encounter balance.' },
   sectionModule('loot-tables', 'Roll tables, and loot on articles and map pins.'),
   sectionModule('dm-notes', 'Private notes pages, including one for each session.'),
   sectionModule('relations', 'Relationship webs, family trees, hierarchies and article Connections.'),
@@ -53,8 +53,10 @@ export const MODULES: ModuleDef[] = [
   { id: 'clocks', label: 'Clocks', icon: Timer,
     description: 'Progress clocks on articles and the campaign hub.' },
   sectionModule('soundboard', 'Music and effect boards, and sound links in text.'),
-  { id: 'players', label: 'Player Pages', icon: Users,
-    description: 'Read-only sites for your players, with visibility controls.' },
+  // Was "Player Pages" (a static site export) until the portal replaced it;
+  // the id is stored in campaigns.modules, so it stays 'players'.
+  { id: 'players', label: 'Player Portal', icon: Users,
+    description: 'The Players page and the player portal: what each player may see, items you give them, their notes and character builds.' },
 ]
 
 export const MODULE_IDS: ModuleId[] = MODULES.map(m => m.id)

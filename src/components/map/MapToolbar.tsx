@@ -5,7 +5,7 @@
 //
 // Which tools appear is up to the host: measuring needs a calibrated scale, so
 // only surfaces that support it pass it in.
-import { MousePointer2, MapPin, Pentagon, Square, Triangle, Circle, Ruler, BrickWall, DoorClosed, PanelTop } from 'lucide-react'
+import { MousePointer2, MapPin, Pentagon, Square, Triangle, Circle, Ruler, BrickWall, DoorClosed, PanelTop, Grid3x3 } from 'lucide-react'
 import type { MapWallKind } from '../../types'
 import { WALL_COLORS } from './MapWallLayer'
 import type { MapTool } from '../../types'
@@ -26,6 +26,7 @@ export const MAP_TOOLS: Record<MapTool, ToolDef> = {
   ellipse:  { tool: 'ellipse',  icon: Circle,        label: 'Ellipse',   hint: 'Drag to draw · hold Shift for a circle' },
   measure:  { tool: 'measure',  icon: Ruler,         label: 'Measure',   hint: 'Click points to trace a route and read off travel time' },
   wall:     { tool: 'wall',     icon: BrickWall,     label: 'Walls',     hint: 'Drag to draw a sight-blocking wall · ends snap to nearby corners and gridlines · click one to select it' },
+  grid:     { tool: 'grid',     icon: Grid3x3,       label: 'Grid',      hint: "Drag a box around one square of the map's own grid to line the battle grid up with it" },
 }
 
 // Groups are rendered with a divider between them: pointer work, then drawing,
@@ -33,7 +34,7 @@ export const MAP_TOOLS: Record<MapTool, ToolDef> = {
 const GROUPS: MapTool[][] = [
   ['select', 'pin'],
   ['polygon', 'rect', 'triangle', 'ellipse'],
-  ['measure', 'wall'],
+  ['measure', 'wall', 'grid'],
 ]
 
 export default function MapToolbar({ tool, available, onPick, dark = true }: {
@@ -106,6 +107,10 @@ export function toolHint(tool: MapTool, isDrawing: boolean): string {
   if (tool === 'wall') {
     return MAP_TOOLS.wall.hint
       + ' · drag an end to move it · K cycles wall/door/window · O opens or shuts a door · Delete removes it'
+  }
+  if (tool === 'grid') {
+    return MAP_TOOLS.grid.hint
+      + ' · arrow keys nudge it (Shift: 10px) · − and + resize it (Shift: finer) · Esc when done'
   }
   return MAP_TOOLS[tool].hint + (tool === 'pin' || tool === 'measure' ? '' : ' · Esc cancels')
 }
