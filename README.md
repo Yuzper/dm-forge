@@ -118,8 +118,8 @@ dm-forge/
 │   │       ├── combat.ts  dmNotes.ts  lootTables.ts  relations.ts
 │   │       ├── sounds.ts  clocks.ts  players.ts  search.ts
 │   │       ├── files.ts  backup.ts
-│   │       ├── publish.ts      # Electron shell for the player-site export
-│   │       └── publishCore.ts  # Pure projection + crypto (no electron/db)
+│   │       ├── publish.ts      # Per-player projection + preview-as-player
+│   │       └── publishCore.ts  # Pure projection (no electron/db)
 │   └── preload/index.ts        # contextBridge → window.api
 ├── src/                        # Renderer (DM-facing app)
 │   ├── App.tsx                 # Pane layout, floating widgets, backgrounds
@@ -153,9 +153,9 @@ dm-forge/
 │   ├── utils/                  # Geometry, travel, encounter budget, timeline
 │   ├── data/                   # Spells 2014/2024, starter monsters, loot, sounds
 │   └── index.css               # Theme tokens + global styles
-├── viewer/                     # Player-facing static site (no Electron)
+├── viewer/                     # Player web app the portal serves (no Electron)
 │   ├── src/App.tsx  MapView.tsx  GraphView.tsx  StatBlock.tsx
-│   ├── src/crypto.ts           # WebCrypto decrypt of the published bundle
+│   ├── src/portal.ts           # Sign-in, bundle, notes and builds via the portal API
 │   └── vite.config.ts          # Builds to dist-viewer/
 ├── docs/                       # Design plans (player pages, tabs & menus)
 ├── electron.vite.config.ts
@@ -180,10 +180,11 @@ and icons resolve at render time from the shared caches.
 **Articles are the source of truth.** Maps hang off articles, and sessions *attach*
 article-maps (optionally scoped to a visit layer) rather than owning them.
 
-**Publishing.** `publish.ts` writes a per-player static site: each player's redacted
+**Publishing.** `publish.ts` projects one bundle per player: each player's redacted
 corpus is projected first, and tags and backlinks are derived from *that* corpus
-only — never the DM master. Bundles are encrypted PBKDF2-SHA256 → AES-256-GCM and
-decrypted in the browser by the viewer.
+only — never the DM master. `portal.ts` pushes those bundles to the player portal
+(`portal-server/`), which hands each signed-in player only their own. See
+[PUBLISHING.md](PUBLISHING.md).
 
 ### Adding New POI Types
 

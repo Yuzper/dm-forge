@@ -380,6 +380,12 @@ function importOneCampaign(
       const arcMap = new Map<number, number>()
       for (const r of mine('arcs')) arcMap.set(r.id, insertRow('arcs', { ...r, campaign_id: campaignId }))
 
+      // Game Rules: the campaign's custom spells (books and removed spells are
+      // columns on the campaign row, copied above). Older backups have none.
+      for (const r of allOptional('custom_spells')) {
+        if (r.campaign_id === srcCampaign.id) insertRow('custom_spells', { ...r, campaign_id: campaignId })
+      }
+
       const boardMap = new Map<number, number>()
       for (const r of mine('sound_boards')) boardMap.set(r.id, insertRow('sound_boards', { ...r, campaign_id: campaignId }))
       for (const r of all('sounds')) {

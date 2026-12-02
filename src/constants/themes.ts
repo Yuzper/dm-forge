@@ -650,9 +650,11 @@ export function applyAppearance(a: Appearance): void {
 
 // ── Storage ───────────────────────────────────────────────────────────────────
 
-// The app-wide look, plus an optional override per campaign — a grim campaign
-// and a light-hearted one can each carry their own. A campaign with no override
-// simply uses the app-wide one, so this costs nothing until it's turned on.
+// Every campaign keeps its own look: a change in Settings lands on the open
+// campaign only. A campaign that has never been changed shows the app-wide look,
+// which is also what the campaign list uses before any campaign is open (and
+// what every campaign showed before looks became per campaign). To reuse a look
+// in another campaign, save it as a template — templates are shared by all.
 const KEY = 'dmforge:appearance:v2'
 const campaignKey = (id: number) => `${KEY}:campaign:${id}`
 
@@ -746,11 +748,7 @@ export function saveAppearance(a: Appearance, campaignId?: number | null): void 
   try { localStorage.setItem(campaignId ? campaignKey(campaignId) : KEY, JSON.stringify(a)) } catch { /* private mode */ }
 }
 
-export function hasCampaignAppearance(campaignId: number | null | undefined): boolean {
-  if (!campaignId) return false
-  try { return localStorage.getItem(campaignKey(campaignId)) !== null } catch { return false }
-}
-
+/** Forget a campaign's look, e.g. when the campaign is deleted. */
 export function clearCampaignAppearance(campaignId: number): void {
   try { localStorage.removeItem(campaignKey(campaignId)) } catch { /* nothing to do */ }
 }

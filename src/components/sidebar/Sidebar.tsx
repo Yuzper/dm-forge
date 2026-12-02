@@ -18,7 +18,6 @@ import { StoreMapProvider } from '../../context/MapContext'
 import POIList from '../POIList'
 import { NavRow, useSidebarNav } from './sidebarShared'
 import SidebarPinned from './SidebarPinned'
-import SidebarPartyCard from './SidebarPartyCard'
 import SidebarRail from './SidebarRail'
 import SidebarFooter from './SidebarFooter'
 
@@ -169,17 +168,10 @@ export default function Sidebar() {
       )}
 
       {/* Pinned belongs to a campaign, so it goes away on the campaigns list
-          along with the nav it complements. The party card is pinned below
-          it, at the very bottom of the free space — Pinned still grows to
-          fill whatever's left above it. Neither shows while a session is
-          open and POIList already owns the space. */}
+          along with the nav it complements. It grows to fill the free space,
+          except while a session is open and POIList already owns it. */}
       {showNav
-        ? (
-          <>
-            <SidebarPinned grow={view !== 'session'} open={pinnedOpen} onToggleOpen={togglePinnedOpen} />
-            {view !== 'session' && <SidebarPartyCard campaign={currentCampaign} />}
-          </>
-        )
+        ? <SidebarPinned grow={view !== 'session'} open={pinnedOpen} onToggleOpen={togglePinnedOpen} />
         : view !== 'session' && <div style={{ flex: 1 }} />}
 
       {/* The collapse control lives in the footer so it doesn't move when the

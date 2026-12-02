@@ -23,7 +23,8 @@ import { DmOnly, DmOnlyBlock, DM_ONLY_NODE_TYPES } from './DmOnlyMark'
 import { SpellCard } from './SpellCard'
 import { useArticleHoverCard } from '../hooks/useArticleHoverCard'
 import { useStore } from '../store/store'
-import spellsData from '../data/spells_2014.json'
+import { useSpells } from '../hooks/useSpells'
+import type { Spell } from './SpellCard'
 import {
   Bold, Italic, UnderlineIcon, Strikethrough,
   Heading1, Heading2, Heading3,
@@ -62,22 +63,6 @@ function isDmOnlyBlockActive(editor: any): boolean {
 }
 
 
-
-// ── Spell types & data ─────────────────────────────────────────────────────────
-
-type Spell = {
-  name: string
-  level: number
-  school: string
-  casting_time: string
-  range: string
-  components: string
-  duration: string
-  desc: string
-  higher_levels?: string
-}
-
-const spells: Spell[] = spellsData as Spell[]
 
 
 // ── Custom Extensions ──────────────────────────────────────────────────────────
@@ -534,7 +519,8 @@ function SpellLinkPopover({ query, coords, onSelect, onClose }: {
   const ref = useRef<HTMLDivElement>(null)
   const [selectedIndex, setSelectedIndex] = useState(0)
 
-  const filtered = spells.filter(s =>
+  const spells = useSpells()
+  const filtered = spells.all.filter(s =>
     s.name.toLowerCase().includes(query.toLowerCase())
   ).slice(0, 8)
 
@@ -758,6 +744,10 @@ export default function RichEditor({ content, onChange, placeholder, onWikiLinkC
   } | null>(null)
 
   const [hoveredSpell, setHoveredSpell] = useState<{ spell: Spell; x: number; y: number } | null>(null)
+  // The open campaign's spell list; a ref so the hover listener below always sees the current one.
+  const spellList = useSpells()
+  const spellListRef = useRef(spellList)
+  spellListRef.current = spellList
   // Delayed-close timer lets the cursor travel from the link onto the card
   // (so the card stays open long enough to scroll its content).
   const spellHoverTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
@@ -1051,7 +1041,7 @@ export default function RichEditor({ content, onChange, placeholder, onWikiLinkC
       const spellTarget = (e.target as HTMLElement).closest('[data-spell-link]') as HTMLElement | null
       if (spellTarget) {
         const spellName = spellTarget.getAttribute('data-spell-link')
-        const spell = spellName ? spells.find(s => s.name === spellName) : null
+        const spell = spellName ? spellListRef.current.find(spellName) : null
         if (spell) { cancelSpellClose(); setHoveredSpell({ spell, x: e.clientX, y: e.clientY }) }
       } else {
         scheduleSpellClose()

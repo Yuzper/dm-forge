@@ -8,7 +8,7 @@
 //   2. images   — only those some bundle references, only when changed
 //   3. web app  — the viewer build this DM Forge ships with
 //   4. bundles  — one projected bundle per player, built by the same code as
-//                 preview-as-player and the static export
+//                 preview-as-player
 //   5. notes    — the players' own notes come back down (also on "Sync")
 // The server never decides visibility. It stores what this sends and hands each
 // player their own bundle and the images listed in it.

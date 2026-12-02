@@ -15,12 +15,13 @@ import { DEFAULT_CALIBRATION } from '../vtt/protocol'
 import { sendCast } from '../vtt/castChannel'
 import { calibrationMessage, parseMapGrid, projectFog, projectPOI, projectShapes, sceneMessage, viewportMessage } from '../vtt/castProjection'
 import { loadGridPrefs, saveGridPrefs } from '../vtt/calibration'
+import { parseStoredGrid, serializeStoredGrid, type GridSource, type StoredMapGrid } from '../utils/mapGrid'
 import { castDefaults } from '../utils/castDefaults'
 import { STARTER_MONSTERS as MONSTERS_2014 } from '../data/starter_monsters_2014'
 import { STARTER_MONSTERS as MONSTERS_2024 } from '../data/starter_monsters_2024'
 import {
   applyAppearance, loadAppearance, saveAppearance, resolveSections, DEFAULT_APPEARANCE,
-  hasCampaignAppearance, clearCampaignAppearance,
+  clearCampaignAppearance,
 } from '../constants/themes'
 import type { Appearance } from '../constants/themes'
 import { applySectionAccents } from '../constants/sections'
@@ -29,6 +30,35 @@ import { sameLocation, type Location } from './location'
 import { saveWorkspace, loadWorkspace, clampRatio, savePins, loadPins } from './workspacePersist'
 
 const RECENT_ACCENTS_KEY = 'dmforge:recent-accents'
+
+// The backdrop texture is part of a campaign's look, stored beside it the same
+// way: per campaign, falling back to the app-wide one (the old single key) for
+// a campaign that has never changed it.
+type Backdrop = 'none' | 'parchment' | 'vignette' | 'stone' | 'wood'
+const BACKDROPS: Backdrop[] = ['none', 'parchment', 'vignette', 'stone', 'wood']
+const BACKDROP_KEY = 'bgStyle'
+const backdropKey = (campaignId: number) => `${BACKDROP_KEY}:campaign:${campaignId}`
+function loadBackdrop(campaignId: number | null | undefined): Backdrop {
+  const read = (k: string) => { const v = localStorage.getItem(k) as Backdrop | null; return v && BACKDROPS.includes(v) ? v : null }
+  try { return (campaignId ? read(backdropKey(campaignId)) : null) ?? read(BACKDROP_KEY) ?? 'none' } catch { return 'none' }
+}
+function saveBackdrop(style: Backdrop, campaignId: number | null | undefined) {
+  try { localStorage.setItem(campaignId ? backdropKey(campaignId) : BACKDROP_KEY, style) } catch { /* private mode */ }
+}
+
+// Grid writes waiting out their debounce, by map id. Flushed if the window is
+// closing, so a nudge made in the last moment is not lost with it.
+const GRID_SAVE_DELAY_MS = 350
+const gridSaveTimers = new Map<number, { json: string | null; timer: ReturnType<typeof setTimeout> }>()
+if (typeof window !== 'undefined') {
+  window.addEventListener('beforeunload', () => {
+    for (const [mapId, { json, timer }] of gridSaveTimers) {
+      clearTimeout(timer)
+      void window.api.updateMap(mapId, { grid: json })
+    }
+    gridSaveTimers.clear()
+  })
+}
 
 /**
  * Push the current scene to the table again.
@@ -117,8 +147,6 @@ export interface SharedSlice {
   // Players & visibility
   players: Player[]
   grants: VisibilityGrant[]
-  playersManagerOpen: boolean
-  setPlayersManagerOpen: (v: boolean) => void
   loadPlayers: () => Promise<void>
   loadGrants: () => Promise<void>
   createPlayer: (data: Omit<CreatePlayerInput, 'campaign_id'>) => Promise<void>
@@ -146,6 +174,8 @@ export interface SharedSlice {
   castMapName: string
   castImage: { url: string; animationUrl?: string; natural: { w: number; h: number } } | null
   castGrid: MapGrid | null
+  /** Where the cast map's grid came from, for the Table panel's readout. DM-side only. */
+  castGridSource: GridSource | null
   castViewport: CastViewport
   tableCalibration: TableCalibration
 
@@ -203,6 +233,20 @@ export interface SharedSlice {
   blankTable: () => void
   /** Live grid edits from the panel. Persisting to the map row is the caller's. */
   setCastGrid: (g: MapGrid | null) => void
+
+  /**
+   * Battle-grid edits made this run, as `maps.grid` JSON by map id (null =
+   * cleared). A map row is held by whichever surface loaded it -- the world
+   * map, a wiki article, a session, the table panel -- so an edit made in one
+   * is read through here by the others until they next refetch the row.
+   */
+  mapGrids: Record<number, string | null>
+  /**
+   * Set a map's grid: live on every canvas showing it and on the table if it is
+   * the cast map, then saved to the row a moment later so a drag or a held
+   * arrow key is one write, not fifty.
+   */
+  saveMapGrid: (mapId: number, grid: StoredMapGrid | null) => void
   setCastViewport: (v: CastViewport) => void
   setTableCalibration: (patch: Partial<TableCalibration>) => void
 
@@ -230,7 +274,7 @@ export interface SharedSlice {
   closeStatBlockOverlay: (id: string) => void
 
   // UI preferences
-  bgStyle: 'none' | 'parchment' | 'vignette' | 'stone' | 'wood'
+  bgStyle: Backdrop
   setBgStyle: (s: 'none' | 'parchment' | 'vignette' | 'stone' | 'wood') => void
 
   /** Base surface family, accent colour, text palette, fonts and page look. */
@@ -242,9 +286,6 @@ export interface SharedSlice {
   themeVersion: number
   /** Accents you've moved away from, most recent first, for quick undo-by-eye. */
   recentAccents: string[]
-  /** Whether the current look belongs to this campaign or to the app. */
-  appearanceScope: 'global' | 'campaign'
-  setAppearanceScope: (scope: 'global' | 'campaign') => void
 
   /** Which tab the Settings dialog is showing, or null when it's closed. */
   settingsTab: 'appearance' | 'maps' | 'keyboard' | 'data' | 'help' | null
@@ -314,15 +355,14 @@ export const sharedStore = createStore<SharedSlice>()((set, get) => ({
     const paneIds = saved?.paneIds ?? ['p0']
     const activePaneId = saved?.activePaneId ?? 'p0'
     setActivePaneId(activePaneId)
-    // A campaign with its own look puts it on now; one without takes the
-    // app-wide look, so leaving a themed campaign doesn't strand you in it.
-    const ownLook = hasCampaignAppearance(campaign.id)
+    // Every campaign wears its own look and backdrop; one never changed shows
+    // the app-wide look until its first edit (see themes.ts, Storage).
     const appearance = loadAppearance(campaign.id)
     applyAppearance(appearance)
     applySectionAccents(resolveSections(appearance))
     set(s => ({
       appearance,
-      appearanceScope: ownLook ? 'campaign' : 'global',
+      bgStyle: loadBackdrop(campaign.id),
       themeVersion: s.themeVersion + 1,
     }))
     set({
@@ -412,6 +452,8 @@ export const sharedStore = createStore<SharedSlice>()((set, get) => ({
 
   deleteCampaign: async (id) => {
     await window.api.deleteCampaign(id)
+    clearCampaignAppearance(id)
+    try { localStorage.removeItem(backdropKey(id)) } catch { /* nothing to do */ }
     set(s => ({
       campaigns: s.campaigns.filter(c => c.id !== id),
       currentCampaign: null,
@@ -563,8 +605,6 @@ export const sharedStore = createStore<SharedSlice>()((set, get) => ({
 
   players: [],
   grants: [],
-  playersManagerOpen: false,
-  setPlayersManagerOpen: (playersManagerOpen) => set({ playersManagerOpen }),
 
   tableCastOpen: false,
   setTableCastOpen: (tableCastOpen) => set({ tableCastOpen }),
@@ -576,6 +616,8 @@ export const sharedStore = createStore<SharedSlice>()((set, get) => ({
   castMapName: '',
   castImage: null,
   castGrid: null,
+  castGridSource: null,
+  mapGrids: {},
   castViewport: { panX: 0, panY: 0 },
   tableCalibration: { ...DEFAULT_CALIBRATION, ...loadGridPrefs() },
 
@@ -642,7 +684,11 @@ export const sharedStore = createStore<SharedSlice>()((set, get) => ({
     const url = await window.api.getImagePath(map.image_path)
     const natural = await measureImage(url)
     const animationUrl = map.animation_path ? await window.api.getImagePath(map.animation_path) : undefined
-    const grid = parseMapGrid(map.grid)
+    // A grid set this run wins over the row the caller happened to be holding.
+    const editedGrid = get().mapGrids[map.id]
+    const gridJson = editedGrid !== undefined ? editedGrid : map.grid
+    const grid = parseMapGrid(gridJson)
+    const castGridSource = parseStoredGrid(gridJson)?.source ?? null
     // Snapshot, not a live view: what the players see stays put while the DM
     // carries on toggling layers to plan the next scene.
     const ghostIds = new Set(visible?.ghostIds ?? [])
@@ -665,6 +711,7 @@ export const sharedStore = createStore<SharedSlice>()((set, get) => ({
       castMapName: map.name,
       castImage: { url, animationUrl, natural },
       castGrid: grid,
+      castGridSource,
       castViewport: { panX: 0, panY: 0 },
       castPois,
       castShapes,
@@ -700,7 +747,7 @@ export const sharedStore = createStore<SharedSlice>()((set, get) => ({
 
   blankTable: () => {
     set({
-      castMapId: null, castMapName: '', castImage: null, castGrid: null,
+      castMapId: null, castMapName: '', castImage: null, castGrid: null, castGridSource: null,
       castPois: [], castShapes: [], castWalls: [], castViewers: [],
     })
     sendCast(sceneMessage(null))
@@ -709,6 +756,25 @@ export const sharedStore = createStore<SharedSlice>()((set, get) => ({
   setCastGrid: (castGrid) => {
     set({ castGrid })
     resendScene(get)
+  },
+
+  saveMapGrid: (mapId, grid) => {
+    const json = grid ? serializeStoredGrid(grid) : null
+    set(s => ({ mapGrids: { ...s.mapGrids, [mapId]: json } }))
+    // Through the projection, so only square and offsets reach the table.
+    if (get().castMapId === mapId) {
+      set({ castGridSource: grid?.source ?? null })
+      get().setCastGrid(parseMapGrid(json))
+    }
+    const pending = gridSaveTimers.get(mapId)
+    if (pending) clearTimeout(pending.timer)
+    gridSaveTimers.set(mapId, {
+      json,
+      timer: setTimeout(() => {
+        gridSaveTimers.delete(mapId)
+        void window.api.updateMap(mapId, { grid: json })
+      }, GRID_SAVE_DELAY_MS),
+    })
   },
 
   setCastViewport: (castViewport) => {
@@ -726,7 +792,6 @@ export const sharedStore = createStore<SharedSlice>()((set, get) => ({
       gridColor: tableCalibration.gridColor,
       gridOpacity: tableCalibration.gridOpacity,
       poiLabelSize: tableCalibration.poiLabelSize,
-      gridStyle: tableCalibration.gridStyle,
       fogOpacity: tableCalibration.fogOpacity,
       mapBackdrop: tableCalibration.mapBackdrop,
     })
@@ -845,8 +910,9 @@ export const sharedStore = createStore<SharedSlice>()((set, get) => ({
 
   // ── UI preferences ──────────────────────────────────────────────────────────
 
-  bgStyle: (localStorage.getItem('bgStyle') as SharedSlice['bgStyle']) || 'none',
-  setBgStyle: (bgStyle) => { localStorage.setItem('bgStyle', bgStyle); set({ bgStyle }) },
+  bgStyle: loadBackdrop(null),
+  // Part of the look, so it lands on the open campaign like every other edit.
+  setBgStyle: (bgStyle) => { saveBackdrop(bgStyle, get().currentCampaign?.id); set({ bgStyle }) },
 
   appearance: loadAppearance(),
   themeVersion: 0,
@@ -863,9 +929,8 @@ export const sharedStore = createStore<SharedSlice>()((set, get) => ({
   setAppearance: (patch) => {
     const prev = get().appearance
     const next = { ...prev, ...patch }
-    // Edits land wherever the current look lives: on the campaign when it has
-    // its own, otherwise on the app-wide one.
-    saveAppearance(next, get().appearanceScope === 'campaign' ? get().currentCampaign?.id : null)
+    // Edits land on the open campaign only (the app-wide look when none is open).
+    saveAppearance(next, get().currentCampaign?.id)
     applyAppearance(next)
     applySectionAccents(resolveSections(next))
     // Trying colours is a back-and-forth, so the ones you passed through stay
@@ -876,26 +941,6 @@ export const sharedStore = createStore<SharedSlice>()((set, get) => ({
       localStorage.setItem(RECENT_ACCENTS_KEY, JSON.stringify(recentAccents))
     }
     set(s => ({ appearance: next, recentAccents, themeVersion: s.themeVersion + 1 }))
-  },
-
-  appearanceScope: 'global',
-
-  // Turning it on forks the current look onto the campaign; turning it off drops
-  // the fork and falls back to the app-wide look, which is what "delete this
-  // campaign's look" should mean.
-  setAppearanceScope: (scope) => {
-    const campaign = get().currentCampaign
-    if (!campaign) return
-    if (scope === 'campaign') {
-      saveAppearance(get().appearance, campaign.id)
-      set({ appearanceScope: 'campaign' })
-      return
-    }
-    clearCampaignAppearance(campaign.id)
-    const global = loadAppearance()
-    applyAppearance(global)
-    applySectionAccents(resolveSections(global))
-    set(s => ({ appearance: global, appearanceScope: 'global', themeVersion: s.themeVersion + 1 }))
   },
 
   settingsTab: null,
@@ -909,10 +954,10 @@ export const sharedStore = createStore<SharedSlice>()((set, get) => ({
     // Design choices are modes, not colours, so a colour reset keeps them.
     const { design, parchment, gloss, dropCap, dropCapLines, dropCapNotes } = get().appearance
     const next = { ...DEFAULT_APPEARANCE, design, parchment, gloss, dropCap, dropCapLines, dropCapNotes }
-    saveAppearance(next, get().appearanceScope === 'campaign' ? get().currentCampaign?.id : null)
+    saveAppearance(next, get().currentCampaign?.id)
     applyAppearance(next)
     applySectionAccents(resolveSections(next))
-    localStorage.setItem('bgStyle', 'none')
+    saveBackdrop('none', get().currentCampaign?.id)
     set(s => ({ appearance: next, bgStyle: 'none', themeVersion: s.themeVersion + 1 }))
   },
 

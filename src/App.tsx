@@ -16,7 +16,6 @@ import StatBlockOverlay from './components/StatBlockOverlay'
 import HintsWidget from './components/HintsWidget'
 import GlobalSearch from './components/GlobalSearch'
 import FindBar from './components/FindBar'
-import PlayersManager from './components/PlayersManager'
 import SettingsModal from './components/SettingsModal'
 import TableCastPanel from './components/TableCastPanel'
 import { ActivePaneProvider } from './context/PaneContext'
@@ -35,7 +34,7 @@ const statblockOverride = statblockMode ? params.get('statblockOverride') : null
 const nameOverride = statblockMode ? params.get('nameOverride') : null
 
 export default function App() {
-  const { loadCampaigns, bgStyle, currentCampaign, soundboardOpen, statBlockOverlays, playersManagerOpen, tableCastOpen, paneIds, splitRatio, themeVersion } = useStore()
+  const { loadCampaigns, bgStyle, currentCampaign, soundboardOpen, statBlockOverlays, tableCastOpen, paneIds, splitRatio, themeVersion } = useStore()
 
   useEffect(() => { if (!statblockMode && !vttMode) loadCampaigns() }, [])
 
@@ -68,7 +67,6 @@ export default function App() {
       <GlobalSearch />
       <FindBar />
       <SettingsModal />
-      {currentCampaign && playersManagerOpen && <PlayersManager />}
       {tableCastOpen && <TableCastPanel />}
       <main className="app-main" style={{ flex: 1, overflow: 'hidden', display: 'flex', flexDirection: 'row' }}>
         {paneIds.map((id, i) => (

@@ -1,5 +1,4 @@
-// Talking to the portal server (portal-server/app/player_app.py). Only used when
-// site.json says mode: 'portal'; the static export never calls any of this.
+// Talking to the portal server (portal-server/app/player_app.py).
 // The session is an HttpOnly cookie, so nothing here ever sees a token.
 import type { Bundle } from './types'
 

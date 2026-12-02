@@ -1,6 +1,7 @@
 // The player's special items: what the DM gave them, with what each one does.
 // Mundane gear stays on the paper sheet; this is only what the DM handed out.
 import type { Bundle, PArticle, PItemBlock, PInventoryItem } from './types'
+import { Highlighted } from './Highlighted'
 
 export function itemSubtitle(ib: PItemBlock): string {
   const head = [ib.category, ib.rarity ? ib.rarity.toLowerCase() : ''].filter(Boolean).join(', ')
@@ -15,10 +16,10 @@ export function ItemBlock({ block }: { block: PItemBlock }) {
   return (
     <div className="item-block">
       {sub && <div className="ib-sub">{sub}</div>}
-      {block.description.split(/\n+/).filter(p => p.trim()).map((p, i) => <p key={i}>{p}</p>)}
+      {block.description.split(/\n+/).filter(p => p.trim()).map((p, i) => <p key={i}><Highlighted text={p} /></p>)}
       {block.properties.map((prop, i) => (
         <p key={i} className="ib-prop">
-          {prop.name && <strong>{prop.name}. </strong>}{prop.desc}
+          {prop.name && <strong className="ib-prop-name">{prop.name}. </strong>}<Highlighted text={prop.desc} />
         </p>
       ))}
     </div>

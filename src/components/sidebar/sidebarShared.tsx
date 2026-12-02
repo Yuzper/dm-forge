@@ -11,7 +11,7 @@ import { useStore } from '../../store/store'
 import { NAV_ITEMS } from '../../constants/sections'
 import type { Location } from '../../store/location'
 import type { LucideIcon } from 'lucide-react'
-import { Scroll } from 'lucide-react'
+import { Scroll, Library, Users } from 'lucide-react'
 
 export const RAIL_WIDTH = 54
 
@@ -29,7 +29,7 @@ export interface SidebarNavItem {
 }
 
 /**
- * Sessions plus the six campaign sections, with their active state resolved.
+ * Sessions, Players, Game Rules and the six campaign sections, with their active state resolved.
  * The campaign hub is deliberately *not* here: it renders as the campaign's own
  * title row when expanded and as a plain icon on the rail, so it has no single
  * shared presentation.
@@ -46,6 +46,24 @@ export function useSidebarNav(): SidebarNavItem[] {
       active: view === 'campaign' && campaignSubView === 'sessions',
       loc: { type: 'campaign', subView: 'sessions' },
       onClick: () => { setView('campaign'); setCampaignSubView('sessions') },
+    },
+    {
+      key: 'players',
+      label: 'Players',
+      icon: Users,
+      accent: 'var(--gold)',
+      active: view === 'campaign' && campaignSubView === 'players',
+      loc: { type: 'campaign', subView: 'players' },
+      onClick: () => { setView('campaign'); setCampaignSubView('players') },
+    },
+    {
+      key: 'rules',
+      label: 'Game Rules',
+      icon: Library,
+      accent: 'var(--gold)',
+      active: view === 'campaign' && campaignSubView === 'rules',
+      loc: { type: 'campaign', subView: 'rules' },
+      onClick: () => { setView('campaign'); setCampaignSubView('rules') },
     },
     ...NAV_ITEMS.map(({ view: v, label, icon, accent }) => ({
       key: v,

@@ -2,7 +2,7 @@
 import { useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback, memo } from 'react'
 import { useStore } from '../store/store'
 import {
-  BookOpen, Plus, Tag, X, Calendar, Network, AlertTriangle, ArrowDownUp, History,
+  BookOpen, Plus, Tag, X, Calendar, Network, AlertTriangle, ArrowDownUp, History, PawPrint,
 } from 'lucide-react'
 import type { ArticleSummary, ArticleType, WikiHealth } from '../types'
 import { ARTICLE_TYPES, parseTags } from '../components/wiki/wikiConstants'
@@ -17,6 +17,8 @@ import { useExcludedTypes, TypeVisibilityMenu } from '../components/wiki/TypeVis
 import { useLocalPref } from '../hooks/useLocalPref'
 import { InfoHint } from '../components/InfoHint'
 import Modal from '../components/Modal'
+import BestiaryModal from '../components/BestiaryModal'
+import { bestiaryFor } from '../data/monsters'
 import { useArticleContextMenu, useMenuCtx } from '../hooks/useContextMenu'
 import { timeAgo, formatDate } from '../utils/dates'
 
@@ -82,8 +84,13 @@ const ATTENTION_GROUPS: { value: AttentionGroup | 'all'; label: string }[] = [
 
 // ─── Create Modal ──────────────────────────────────────────────────────────────
 
-function CreateArticleModal({ onClose, initialType, initialTitle }: { onClose: () => void; initialType?: ArticleType; initialTitle?: string }) {
-  const { createArticle } = useStore()
+function CreateArticleModal({ onClose, initialType, initialTitle, onPickFromBestiary }: {
+  onClose: () => void; initialType?: ArticleType; initialTitle?: string
+  /** Swap this dialog for the bestiary picker, searching for the typed title. */
+  onPickFromBestiary?: (title: string) => void
+}) {
+  const { createArticle, currentCampaign } = useStore()
+  const bestiary = onPickFromBestiary ? bestiaryFor(currentCampaign?.system) : null
   const [title, setTitle] = useState(initialTitle ?? '')
   const [type, setType] = useState<ArticleType>(initialType || 'location')
   const [error, setError] = useState('')
@@ -130,6 +137,12 @@ function CreateArticleModal({ onClose, initialType, initialTitle }: { onClose: (
                 )
               })}
             </div>
+            {type === 'creature' && bestiary && (
+              <button onClick={() => onPickFromBestiary!(title.trim())}
+                style={{ alignSelf: 'flex-start', marginTop: 8, padding: 0, border: 'none', background: 'none', cursor: 'pointer', fontSize: 12, color: 'var(--gold)', textDecoration: 'underline', textUnderlineOffset: 2 }}>
+                or pick from the SRD bestiary…
+              </button>
+            )}
           </div>
         </div>
         <div className="modal-actions">
@@ -262,6 +275,9 @@ function ArticleListView({ onOpen: onOpenProp, onSwitchToGraph }: { onOpen: (a: 
     setView, setCampaignSubView,
   } = useStore()
   const [showCreate, setShowCreate] = useState(false)
+  // The bestiary picker's starting search while it's open (null = closed).
+  const [bestiarySearch, setBestiarySearch] = useState<string | null>(null)
+  const bestiary = bestiaryFor(currentCampaign?.system)
   // Hide whole article types from the list (shared control; nothing hidden by default).
   const { excluded, toggle: toggleExcluded, clear: clearExcluded } = useExcludedTypes('wiki-list-excluded-types', () => new Set())
 
@@ -378,6 +394,11 @@ function ArticleListView({ onOpen: onOpenProp, onSwitchToGraph }: { onOpen: (a: 
             actions={<>
               <ViewSwitchButton icon={Network} label="Graph view" onClick={onSwitchToGraph}
                 title="See every article and its [[links]] as a network" />
+              {bestiary && (
+                <button className="btn" onClick={() => setBestiarySearch('')} title={`Add creatures from the ${bestiary.label}`}>
+                  <PawPrint size={14} /> Bestiary
+                </button>
+              )}
               <button className="btn btn-primary" onClick={() => setShowCreate(true)}><Plus size={15} /> New Article</button>
             </>}
           />
@@ -535,7 +556,11 @@ function ArticleListView({ onOpen: onOpenProp, onSwitchToGraph }: { onOpen: (a: 
         <CreateArticleModal
           onClose={() => setShowCreate(false)}
           initialType={wikiFilter !== 'all' ? wikiFilter : undefined}
+          onPickFromBestiary={t => { setShowCreate(false); setBestiarySearch(t) }}
         />
+      )}
+      {bestiarySearch !== null && (
+        <BestiaryModal initialSearch={bestiarySearch} onClose={() => setBestiarySearch(null)} />
       )}
     </div>
   )
@@ -550,6 +575,8 @@ export default function WikiPage() {
   )
   // Title to pre-fill when a broken-link (ghost) node is clicked in the graph.
   const [ghostCreateTitle, setGhostCreateTitle] = useState<string | null>(null)
+  // …or the bestiary picker, when the DM would rather add the creature from it.
+  const [ghostBestiarySearch, setGhostBestiarySearch] = useState<string | null>(null)
   const switchMode = (m: 'list' | 'graph') => {
     localStorage.setItem('wiki-view-mode', m)
     setMode(m)
@@ -601,7 +628,11 @@ export default function WikiPage() {
           initialFocusId={graphFocus}
         />
         {ghostCreateTitle !== null && (
-          <CreateArticleModal initialTitle={ghostCreateTitle} onClose={() => setGhostCreateTitle(null)} />
+          <CreateArticleModal initialTitle={ghostCreateTitle} onClose={() => setGhostCreateTitle(null)}
+            onPickFromBestiary={t => { setGhostCreateTitle(null); setGhostBestiarySearch(t) }} />
+        )}
+        {ghostBestiarySearch !== null && (
+          <BestiaryModal initialSearch={ghostBestiarySearch} onClose={() => setGhostBestiarySearch(null)} />
         )}
       </>
     )

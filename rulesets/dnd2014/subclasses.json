@@ -51,7 +51,14 @@
    "dnd2014:retaliation": {
     "id": "dnd2014:retaliation",
     "name": "Retaliation",
-    "desc": "Starting at 14th level, when you take damage from a creature that is within 5 feet of you, you can use your reaction to make a melee weapon Attack against that creature."
+    "desc": "Starting at 14th level, when you take damage from a creature that is within 5 feet of you, you can use your reaction to make a melee weapon Attack against that creature.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "reaction",
+      "summary": "When a creature within 5 ft damages you, make one melee weapon attack against it."
+     }
+    ]
    }
   }
  },
@@ -97,12 +104,26 @@
    "dnd2014:additional-magical-secrets": {
     "id": "dnd2014:additional-magical-secrets",
     "name": "Additional Magical Secrets",
-    "desc": "At 6th level, you learn two spells of your choice from any class. A spell you choose must be of a level you can cast, as shown on the Bard table, or a cantrip. The chosen spells count as bard spells for you but don't count against the number of bard spells you know."
+    "desc": "At 6th level, you learn two spells of your choice from any class. A spell you choose must be of a level you can cast, as shown on the Bard table, or a cantrip. The chosen spells count as bard spells for you but don't count against the number of bard spells you know.",
+    "choice": {
+     "kind": "spell",
+     "pick": 2,
+     "filter": {
+      "castable": true
+     }
+    }
    },
    "dnd2014:peerless-skill": {
     "id": "dnd2014:peerless-skill",
     "name": "Peerless Skill",
-    "desc": "Starting at 14th level, when you make an ability check, you can expend one use of Bardic Inspiration. Roll a Bardic Inspiration die and add the number rolled to your ability check. You can choose to do so after you roll the die for the ability check, but before the GM tells you whether you succeed or fail."
+    "desc": "Starting at 14th level, when you make an ability check, you can expend one use of Bardic Inspiration. Roll a Bardic Inspiration die and add the number rolled to your ability check. You can choose to do so after you roll the die for the ability check, but before the GM tells you whether you succeed or fail.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "other",
+      "summary": "When you make an ability check, spend a Bardic Inspiration die and add it to the roll."
+     }
+    ]
    }
   }
  },
@@ -167,7 +188,14 @@
    "dnd2014:divine-strike": {
     "id": "dnd2014:divine-strike",
     "name": "Divine Strike",
-    "desc": "At 8th level, you gain the ability to infuse your weapon strikes with divine energy. Once on each of your turns when you hit a creature with a weapon attack, you can cause the attack to deal an extra 1d8 radiant damage to the target. When you reach 14th level, the extra damage increases to 2d8."
+    "desc": "At 8th level, you gain the ability to infuse your weapon strikes with divine energy. Once on each of your turns when you hit a creature with a weapon attack, you can cause the attack to deal an extra 1d8 radiant damage to the target. When you reach 14th level, the extra damage increases to 2d8.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "other",
+      "summary": "Once on each of your turns, a weapon hit deals an extra 1d8 radiant (2d8 from cleric level 14)."
+     }
+    ]
    },
    "dnd2014:supreme-healing": {
     "id": "dnd2014:supreme-healing",
@@ -769,7 +797,14 @@
    "dnd2014:survivor": {
     "id": "dnd2014:survivor",
     "name": "Survivor",
-    "desc": "At 18th level, you attain the pinnacle of resilience in battle. At the start of each of your turns, you regain hit points equal to 5 + your Constitution modifier if you have no more than half of your hit points left. You don't gain this benefit if you have 0 hit points."
+    "desc": "At 18th level, you attain the pinnacle of resilience in battle. At the start of each of your turns, you regain hit points equal to 5 + your Constitution modifier if you have no more than half of your hit points left. You don't gain this benefit if you have 0 hit points.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "other",
+      "summary": "At the start of each of your turns, regain 5 + {mod:con} HP if you are at half your hit points or fewer (but above 0)."
+     }
+    ]
    }
   }
  },
@@ -795,12 +830,27 @@
    "dnd2014:open-hand-technique": {
     "id": "dnd2014:open-hand-technique",
     "name": "Open Hand Technique",
-    "desc": "Starting when you choose this tradition at 3rd level, you can manipulate your enemy's ki when you harness your own. Whenever you hit a creature with one of the attacks granted by your Flurry of Blows, you can impose one of the following effects on that target:\n\n- It must succeed on a Dexterity saving throw or be knocked prone.\n\n- It must make a Strength saving throw. If it fails, you can push it up to 15 feet away from you.\n\n- It can't take reactions until the end of your next turn."
+    "desc": "Starting when you choose this tradition at 3rd level, you can manipulate your enemy's ki when you harness your own. Whenever you hit a creature with one of the attacks granted by your Flurry of Blows, you can impose one of the following effects on that target:\n\n- It must succeed on a Dexterity saving throw or be knocked prone.\n\n- It must make a Strength saving throw. If it fails, you can push it up to 15 feet away from you.\n\n- It can't take reactions until the end of your next turn.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "other",
+      "summary": "When Flurry of Blows hits, pick one: DEX save or the target falls prone, STR save or it is pushed 15 ft, or it can’t take reactions until the end of your next turn."
+     }
+    ]
    },
    "dnd2014:wholeness-of-body": {
     "id": "dnd2014:wholeness-of-body",
     "name": "Wholeness of Body",
-    "desc": "At 6th level, you gain the ability to heal yourself. As an action, you can regain hit points equal to three times your monk level. You must finish a long rest before you can use this feature again."
+    "desc": "At 6th level, you gain the ability to heal yourself. As an action, you can regain hit points equal to three times your monk level. You must finish a long rest before you can use this feature again.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "action",
+      "summary": "Regain hit points equal to three times your monk level.",
+      "uses": "1/long rest"
+     }
+    ]
    },
    "dnd2014:tranquility": {
     "id": "dnd2014:tranquility",
@@ -810,7 +860,14 @@
    "dnd2014:quivering-palm": {
     "id": "dnd2014:quivering-palm",
     "name": "Quivering Palm",
-    "desc": "At 17th level, you gain the ability to set up lethal vibrations in someone's body. When you hit a creature with an unarmed strike, you can spend 3 ki points to start these imperceptible vibrations, which last for a number of days equal to your monk level. The vibrations are harmless unless you use your action to end them. To do so, you and the target must be on the same plane of existence. When you use this action, the creature must make a Constitution saving throw. If it fails, it is reduced to 0 hit points. If it succeeds, it takes 10d10 necrotic damage.\n\nYou can have only one creature under the effect of this feature at a time. You can choose to end the vibrations harmlessly without using an action."
+    "desc": "At 17th level, you gain the ability to set up lethal vibrations in someone's body. When you hit a creature with an unarmed strike, you can spend 3 ki points to start these imperceptible vibrations, which last for a number of days equal to your monk level. The vibrations are harmless unless you use your action to end them. To do so, you and the target must be on the same plane of existence. When you use this action, the creature must make a Constitution saving throw. If it fails, it is reduced to 0 hit points. If it succeeds, it takes 10d10 necrotic damage.\n\nYou can have only one creature under the effect of this feature at a time. You can choose to end the vibrations harmlessly without using an action.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "other",
+      "summary": "When an unarmed strike hits, spend 3 ki to set up deadly vibrations. Later, as an action, end them: the target makes a CON save, dropping to 0 HP on a fail or taking 10d10 necrotic on a success."
+     }
+    ]
    }
   }
  },
@@ -838,12 +895,28 @@
    "dnd2014:channel-divinity-sacred-weapon": {
     "id": "dnd2014:channel-divinity-sacred-weapon",
     "name": "Channel Divinity: Sacred Weapon",
-    "desc": "As an action, you can imbue one weapon that you are holding with positive energy, using your Channel Divinity. For 1 minute, you add your Charisma modifier to attack rolls made with that weapon (with a minimum bonus of +1). The weapon also emits bright light in a 20-foot radius and dim light 20 feet beyond that. If the weapon is not already magical, it becomes magical for the duration.\n\nYou can end this effect on your turn as part of any other action. If you are no longer holding or carrying this weapon, or if you fall unconscious, this effect ends."
+    "desc": "As an action, you can imbue one weapon that you are holding with positive energy, using your Channel Divinity. For 1 minute, you add your Charisma modifier to attack rolls made with that weapon (with a minimum bonus of +1). The weapon also emits bright light in a 20-foot radius and dim light 20 feet beyond that. If the weapon is not already magical, it becomes magical for the duration.\n\nYou can end this effect on your turn as part of any other action. If you are no longer holding or carrying this weapon, or if you fall unconscious, this effect ends.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "action",
+      "name": "Channel Divinity: Sacred Weapon",
+      "summary": "For 1 minute, add {mod:cha} to attack rolls with the weapon you hold; it sheds bright light 20 ft and counts as magical."
+     }
+    ]
    },
    "dnd2014:channel-divinity-turn-the-unholy": {
     "id": "dnd2014:channel-divinity-turn-the-unholy",
     "name": "Channel Divinity: Turn the Unholy",
-    "desc": "As an action, you present your holy symbol and speak a prayer censuring fiends and undead, using your Channel Divinity. Each fiend or undead that can see or hear you within 30 feet of you must make a Wisdom saving throw. If the creature fails its saving throw, it is turned for 1 minute or until it takes damage.\n\nA turned creature must spend its turns trying to move as far away from you as it can, and it can't willingly move to a space within 30 feet of you. It also can't take reactions. For its action, it can use only the Dash action or try to escape from an effect that prevents it from moving. If there's nowhere to move, the creature can use the Dodge action."
+    "desc": "As an action, you present your holy symbol and speak a prayer censuring fiends and undead, using your Channel Divinity. Each fiend or undead that can see or hear you within 30 feet of you must make a Wisdom saving throw. If the creature fails its saving throw, it is turned for 1 minute or until it takes damage.\n\nA turned creature must spend its turns trying to move as far away from you as it can, and it can't willingly move to a space within 30 feet of you. It also can't take reactions. For its action, it can use only the Dash action or try to escape from an effect that prevents it from moving. If there's nowhere to move, the creature can use the Dodge action.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "action",
+      "name": "Channel Divinity: Turn the Unholy",
+      "summary": "Fiends and undead within 30 ft that can see or hear you make a WIS save or are turned for 1 minute, or until they take damage."
+     }
+    ]
    },
    "dnd2014:aura-of-devotion": {
     "id": "dnd2014:aura-of-devotion",
@@ -858,7 +931,15 @@
    "dnd2014:holy-nimbus": {
     "id": "dnd2014:holy-nimbus",
     "name": "Holy Nimbus",
-    "desc": "At 20th level, as an action, you can emanate an aura of sunlight. For 1 minute, bright light shines from you in a 30-foot radius, and dim light shines 30 feet beyond that.\n\nWhenever an enemy creature starts its turn in the bright light, the creature takes 10 radiant damage.\n\nIn addition, for the duration, you have advantage on saving throws against spells cast by fiends or undead."
+    "desc": "At 20th level, as an action, you can emanate an aura of sunlight. For 1 minute, bright light shines from you in a 30-foot radius, and dim light shines 30 feet beyond that.\n\nWhenever an enemy creature starts its turn in the bright light, the creature takes 10 radiant damage.\n\nIn addition, for the duration, you have advantage on saving throws against spells cast by fiends or undead.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "action",
+      "summary": "For 1 minute, shine bright sunlight 30 ft: enemies that start their turn in it take 10 radiant, and you have advantage on saves against spells by fiends and undead.",
+      "uses": "1/long rest"
+     }
+    ]
    }
   },
   "spells": [
@@ -944,7 +1025,14 @@
       {
        "id": "dnd2014:hunters-prey-colossus-slayer",
        "name": "Colossus Slayer",
-       "desc": "Your tenacity can wear down the most potent foes. When you hit a creature with a weapon attack, the creature takes an extra 1d8 damage if it's below its hit point maximum. You can deal this extra damage only once per turn."
+       "desc": "Your tenacity can wear down the most potent foes. When you hit a creature with a weapon attack, the creature takes an extra 1d8 damage if it's below its hit point maximum. You can deal this extra damage only once per turn.",
+       "grants": [
+        {
+         "type": "action",
+         "economy": "other",
+         "summary": "Once per turn, a weapon hit on a creature below its hit point maximum deals an extra 1d8."
+        }
+       ]
       },
       {
        "id": "dnd2014:hunters-prey-giant-killer",
@@ -962,7 +1050,14 @@
       {
        "id": "dnd2014:hunters-prey-horde-breaker",
        "name": "Horde Breaker",
-       "desc": "Once on each of your turns when you make a weapon attack, you can make another attack with the same weapon against a different creature that is within 5 feet of the original target and within range of your weapon."
+       "desc": "Once on each of your turns when you make a weapon attack, you can make another attack with the same weapon against a different creature that is within 5 feet of the original target and within range of your weapon.",
+       "grants": [
+        {
+         "type": "action",
+         "economy": "other",
+         "summary": "Once on each of your turns, when you make a weapon attack, make another against a different creature within 5 ft of the target and in range."
+        }
+       ]
       }
      ]
     }
@@ -1004,12 +1099,26 @@
       {
        "id": "dnd2014:multiattack-volley",
        "name": "Volley",
-       "desc": "You can use your action to make a ranged attack against any number of creatures within 10 feet of a point you can see within your weapon's range. You must have ammunition for each target, as normal, and you make a separate attack roll for each target."
+       "desc": "You can use your action to make a ranged attack against any number of creatures within 10 feet of a point you can see within your weapon's range. You must have ammunition for each target, as normal, and you make a separate attack roll for each target.",
+       "grants": [
+        {
+         "type": "action",
+         "economy": "action",
+         "summary": "Make a ranged attack against any number of creatures within 10 ft of a point you can see in range (a roll and a piece of ammunition for each)."
+        }
+       ]
       },
       {
        "id": "dnd2014:multiattack-whirlwind-attack",
        "name": "Whirlwind Attack",
-       "desc": "You can use your action to make a melee attack against any number of creatures within 5 feet of you, with a separate attack roll for each target."
+       "desc": "You can use your action to make a melee attack against any number of creatures within 5 feet of you, with a separate attack roll for each target.",
+       "grants": [
+        {
+         "type": "action",
+         "economy": "action",
+         "summary": "Make a melee attack against any number of creatures within 5 ft of you, a separate roll for each."
+        }
+       ]
       }
      ]
     }
@@ -1030,12 +1139,26 @@
       {
        "id": "dnd2014:superior-hunters-defense-stand-against-the-tide",
        "name": "Stand Against the Tide",
-       "desc": "When a hostile creature misses you with a melee attack, you can use your reaction to force that creature to repeat the same attack against another creature (other than itself) of your choice."
+       "desc": "When a hostile creature misses you with a melee attack, you can use your reaction to force that creature to repeat the same attack against another creature (other than itself) of your choice.",
+       "grants": [
+        {
+         "type": "action",
+         "economy": "reaction",
+         "summary": "When a hostile creature misses you with a melee attack, make it repeat the attack against another creature of your choice (not itself)."
+        }
+       ]
       },
       {
        "id": "dnd2014:superior-hunters-defense-uncanny-dodge",
        "name": "Uncanny Dodge",
-       "desc": "When an attacker that you can see hits you with an attack, you can use your reaction to halve the attack's damage against you."
+       "desc": "When an attacker that you can see hits you with an attack, you can use your reaction to halve the attack's damage against you.",
+       "grants": [
+        {
+         "type": "action",
+         "economy": "reaction",
+         "summary": "When an attacker you can see hits you, halve the attack’s damage."
+        }
+       ]
       }
      ]
     }
@@ -1065,7 +1188,15 @@
    "dnd2014:fast-hands": {
     "id": "dnd2014:fast-hands",
     "name": "Fast Hands",
-    "desc": "Starting at 3rd level, you can use the bonus action granted by your Cunning Action to make a Dexterity (Sleight of Hand) check, use your thieves' tools to disarm a trap or open a lock, or take the Use an Object action."
+    "desc": "Starting at 3rd level, you can use the bonus action granted by your Cunning Action to make a Dexterity (Sleight of Hand) check, use your thieves' tools to disarm a trap or open a lock, or take the Use an Object action.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "bonus",
+      "name": "Fast Hands",
+      "summary": "Cunning Action can also make a Dexterity (Sleight of Hand) check, use thieves’ tools, or take the Use an Object action."
+     }
+    ]
    },
    "dnd2014:second-story-work": {
     "id": "dnd2014:second-story-work",
@@ -1085,7 +1216,14 @@
    "dnd2014:thiefs-reflexes": {
     "id": "dnd2014:thiefs-reflexes",
     "name": "Thief's Reflexes",
-    "desc": "When you reach 17th level, you have become adept at laying ambushes and quickly escaping danger. You can take two turns during the first round of any combat. You take your first turn at your normal initiative and your second turn at your initiative minus 10. You can't use this feature when you are surprised."
+    "desc": "When you reach 17th level, you have become adept at laying ambushes and quickly escaping danger. You can take two turns during the first round of any combat. You take your first turn at your normal initiative and your second turn at your initiative minus 10. You can't use this feature when you are surprised.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "other",
+      "summary": "In the first round of combat, take two turns: one at your initiative and one at your initiative − 10 (not while surprised)."
+     }
+    ]
    }
   }
  },
@@ -1178,17 +1316,38 @@
    "dnd2014:elemental-affinity": {
     "id": "dnd2014:elemental-affinity",
     "name": "Elemental Affinity",
-    "desc": "Starting at 6th level, when you cast a spell that deals damage of the type associated with your draconic ancestry, you can add your Charisma modifier to one damage roll of that spell. At the same time, you can spend 1 sorcery point to gain resistance to that damage type for 1 hour."
+    "desc": "Starting at 6th level, when you cast a spell that deals damage of the type associated with your draconic ancestry, you can add your Charisma modifier to one damage roll of that spell. At the same time, you can spend 1 sorcery point to gain resistance to that damage type for 1 hour.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "other",
+      "summary": "When a spell deals your dragon ancestry’s damage type, add {mod:cha} to one damage roll. Spend 1 sorcery point to resist that type for 1 hour."
+     }
+    ]
    },
    "dnd2014:dragon-wings": {
     "id": "dnd2014:dragon-wings",
     "name": "Dragon Wings",
-    "desc": "At 14th level, you gain the ability to sprout a pair of dragon wings from your back, gaining a flying speed equal to your current speed. You can create these wings as a bonus action on your turn. They last until you dismiss them as a bonus action on your turn.\n\nYou can't manifest your wings while wearing armor unless the armor is made to accommodate them, and clothing not made to accommodate your wings might be destroyed when you manifest them."
+    "desc": "At 14th level, you gain the ability to sprout a pair of dragon wings from your back, gaining a flying speed equal to your current speed. You can create these wings as a bonus action on your turn. They last until you dismiss them as a bonus action on your turn.\n\nYou can't manifest your wings while wearing armor unless the armor is made to accommodate them, and clothing not made to accommodate your wings might be destroyed when you manifest them.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "bonus",
+      "summary": "Sprout dragon wings: a flying speed equal to your speed until you dismiss them (not through armor that isn’t made for them)."
+     }
+    ]
    },
    "dnd2014:draconic-presence": {
     "id": "dnd2014:draconic-presence",
     "name": "Draconic Presence",
-    "desc": "Beginning at 18th level, you can channel the dread presence of your dragon ancestor, causing those around you to become awestruck or frightened. As an action, you can spend 5 sorcery points to draw on this power and exude an aura of awe or fear (your choice) to a distance of 60 feet. For 1 minute or until you lose your concentration (as if you were casting a concentration spell), each hostile creature that starts its turn in this aura must succeed on a Wisdom saving throw or be charmed (if you chose awe) or frightened (if you chose fear) until the aura ends. A creature that succeeds on this saving throw is immune to your aura for 24 hours."
+    "desc": "Beginning at 18th level, you can channel the dread presence of your dragon ancestor, causing those around you to become awestruck or frightened. As an action, you can spend 5 sorcery points to draw on this power and exude an aura of awe or fear (your choice) to a distance of 60 feet. For 1 minute or until you lose your concentration (as if you were casting a concentration spell), each hostile creature that starts its turn in this aura must succeed on a Wisdom saving throw or be charmed (if you chose awe) or frightened (if you chose fear) until the aura ends. A creature that succeeds on this saving throw is immune to your aura for 24 hours.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "action",
+      "summary": "Spend 5 sorcery points: for 1 minute (concentration), creatures of your choice within 60 ft make a WIS save or are charmed or frightened (your pick)."
+     }
+    ]
    }
   }
  },
@@ -1241,12 +1400,27 @@
    "dnd2014:fiendish-resilience": {
     "id": "dnd2014:fiendish-resilience",
     "name": "Fiendish Resilience",
-    "desc": "Starting at 10th level, you can choose one damage type when you finish a short or long rest. You gain resistance to that damage type until you choose a different one with this feature. Damage from magical weapons or silver weapons ignores this resistance."
+    "desc": "Starting at 10th level, you can choose one damage type when you finish a short or long rest. You gain resistance to that damage type until you choose a different one with this feature. Damage from magical weapons or silver weapons ignores this resistance.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "other",
+      "summary": "After a short or long rest, choose a damage type: you resist it until you choose another (not from magical or silvered weapons)."
+     }
+    ]
    },
    "dnd2014:hurl-through-hell": {
     "id": "dnd2014:hurl-through-hell",
     "name": "Hurl Through Hell",
-    "desc": "Starting at 14th level, when you hit a creature with an attack, you can use this feature to instantly transport the target through the lower planes. The creature disappears and hurtles through a nightmare landscape.\n\nAt the end of your next turn, the target returns to the space it previously occupied, or the nearest unoccupied space. If the target is not a fiend, it takes 10d10 psychic damage as it reels from its horrific experience.\n\nOnce you use this feature, you can't use it again until you finish a long rest."
+    "desc": "Starting at 14th level, when you hit a creature with an attack, you can use this feature to instantly transport the target through the lower planes. The creature disappears and hurtles through a nightmare landscape.\n\nAt the end of your next turn, the target returns to the space it previously occupied, or the nearest unoccupied space. If the target is not a fiend, it takes 10d10 psychic damage as it reels from its horrific experience.\n\nOnce you use this feature, you can't use it again until you finish a long rest.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "other",
+      "summary": "When you hit a creature with an attack, send it through the lower planes until the end of your next turn; it takes 10d10 psychic when it returns, unless it is a fiend.",
+      "uses": "1/long rest"
+     }
+    ]
    }
   },
   "spells": [
@@ -1347,12 +1521,26 @@
    "dnd2014:empowered-evocation": {
     "id": "dnd2014:empowered-evocation",
     "name": "Empowered Evocation",
-    "desc": "Beginning at 10th level, you can add your Intelligence modifier to one damage roll of any wizard evocation spell you cast."
+    "desc": "Beginning at 10th level, you can add your Intelligence modifier to one damage roll of any wizard evocation spell you cast.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "other",
+      "summary": "Add {mod:int} to one damage roll of a wizard evocation spell you cast."
+     }
+    ]
    },
    "dnd2014:overchannel": {
     "id": "dnd2014:overchannel",
     "name": "Overchannel",
-    "desc": "Starting at 14th level, you can increase the power of your simpler spells. When you cast a wizard spell of 1st through 5th level that deals damage, you can deal maximum damage with that spell.\n\nThe first time you do so, you suffer no adverse effect. If you use this feature again before you finish a long rest, you take 2d12 necrotic damage for each level of the spell, immediately after you cast it. Each time you use this feature again before finishing a long rest, the necrotic damage per spell level increases by 1d12. This damage ignores resistance and immunity."
+    "desc": "Starting at 14th level, you can increase the power of your simpler spells. When you cast a wizard spell of 1st through 5th level that deals damage, you can deal maximum damage with that spell.\n\nThe first time you do so, you suffer no adverse effect. If you use this feature again before you finish a long rest, you take 2d12 necrotic damage for each level of the spell, immediately after you cast it. Each time you use this feature again before finishing a long rest, the necrotic damage per spell level increases by 1d12. This damage ignores resistance and immunity.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "other",
+      "summary": "Casting a 1st- to 5th-level wizard damage spell: deal maximum damage. Using it again before a long rest costs you 2d12 necrotic per spell level, more each time."
+     }
+    ]
    }
   }
  }

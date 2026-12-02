@@ -110,7 +110,11 @@ def now() -> str:
 
 
 def connect() -> sqlite3.Connection:
-    conn = sqlite3.connect(config.DB_PATH, timeout=10, isolation_level=None)
+    # FastAPI opens a request's connection (get_db) on one worker thread and may
+    # run the endpoint, and close it, on another. Each connection still serves
+    # one request at a time, so sharing it across threads is safe; without this
+    # flag sqlite3 refuses and the request fails with a 500 at random.
+    conn = sqlite3.connect(config.DB_PATH, timeout=10, isolation_level=None, check_same_thread=False)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
     conn.execute("PRAGMA busy_timeout = 10000")

@@ -12,13 +12,16 @@ import type { Bundle } from '../types'
 import { SheetView, CheatSheet, Timeline, WriteOnSheet } from './SheetView'
 import { BuildForm } from './BuildForm'
 import { LevelUp } from './LevelUp'
+import { RulesContext } from './info'
+import { choiceDone } from './BuildForm'
 
 type Mode = 'view' | 'edit' | 'levelup'
 
 export default function CharacterPage({ bundle, name }: { bundle: Bundle; name: string }) {
   const cfg = bundle.rules
-  const rules = useMemo(() => loadRules(base, cfg?.packs ?? []), [cfg])
+  const rules = useMemo(() => loadRules(base, cfg?.packs ?? [], { sourcesOff: cfg?.sourcesOff ?? [], removedSpells: cfg?.removedSpells ?? [] }), [cfg])
   const partyLevel = cfg?.partyLevel ?? null
+  const spellbookExtra = cfg?.spellbookExtra ?? 0
 
   const [saved, setSaved] = useState<SavedBuild | null>(null)
   const [loadError, setLoadError] = useState('')
@@ -43,15 +46,15 @@ export default function CharacterPage({ bundle, name }: { bundle: Bundle; name: 
   }, [bundle])
 
   const savedBuild = (saved?.build as Build | null) ?? null
-  const savedSheet = useMemo(() => (savedBuild ? resolve(savedBuild, rules, { partyLevel, items }) : null), [savedBuild, rules, partyLevel, items])
+  const savedSheet = useMemo(() => (savedBuild ? resolve(savedBuild, rules, { partyLevel, items, spellbookExtra }) : null), [savedBuild, rules, partyLevel, items, spellbookExtra])
   const current: Build | null = mode === 'edit' ? draft : savedBuild
-  const sheet = useMemo(() => (current ? resolve(current, rules, { partyLevel, items }) : null), [current, rules, partyLevel, items])
+  const sheet = useMemo(() => (current ? resolve(current, rules, { partyLevel, items, spellbookExtra }) : null), [current, rules, partyLevel, items, spellbookExtra])
   const preview = useMemo(() => (savedSheet ? previewLevels(savedSheet, rules, 3) : []), [savedSheet, rules])
 
   if (!cfg?.ruleset || cfg.ruleset !== base.ruleset.id) {
-    return <div className="character"><h1 className="title">Character</h1><p className="items-sub">This campaign has no rules for the character builder.</p></div>
+    return <div className="character"><h1 className="title">Your build</h1><p className="items-sub">This campaign has no rules for the character builder.</p></div>
   }
-  if (loadError) return <div className="character"><h1 className="title">Character</h1><div className="login-error">{loadError}</div></div>
+  if (loadError) return <div className="character"><h1 className="title">Your build</h1><div className="login-error">{loadError}</div></div>
   if (!saved) return <div className="character"><div className="loading">Loading…</div></div>
 
   const persist = async (next: Build, version: number): Promise<SavedBuild | null> => {
@@ -94,11 +97,10 @@ export default function CharacterPage({ bundle, name }: { bundle: Bundle; name: 
   const levelUpBlocked = !!savedSheet && !savedSheet.complete && partyLevel != null && savedSheet.level < partyLevel
   const comments = saved.comments ?? []
 
-  const openChoices = sheet?.choices.filter(c => (c.kind === 'asi'
-    ? !(c.selected.length === 2 || (c.selected.length === 1 && c.selected[0].startsWith('feat:')))
-    : c.selected.length < c.pick) && c.key !== 'species').length ?? 0
+  const openChoices = sheet?.choices.filter(c => !choiceDone(c) && c.key !== 'species').length ?? 0
 
   return (
+    <RulesContext.Provider value={rules}>
     <div className="character">
       <div className="ch-top">
         <h1 className="title">{name}</h1>
@@ -133,8 +135,10 @@ export default function CharacterPage({ bundle, name }: { bundle: Bundle; name: 
         <div className="ch-status">Your DM has opened level {savedSheet!.level + 1}. Finish the choices below first, then you can level up.</div>
       )}
 
+      {/* Problems stay in view while scrolling, so a pick that breaks a rule
+          further down the form is seen where it's made. */}
       {sheet && mode !== 'levelup' && (
-        <div className={'ch-status' + (sheet.problems.length ? ' bad' : sheet.complete ? ' good' : '')}>
+        <div className={'ch-status' + (sheet.problems.length ? ' bad ch-sticky' : sheet.complete ? ' good' : '')}>
           {sheet.problems.length > 0
             ? <>Not allowed by the rules yet:<ul>{sheet.problems.map((p, i) => <li key={i}>{p}</li>)}</ul></>
             : sheet.complete
@@ -165,7 +169,7 @@ export default function CharacterPage({ bundle, name }: { bundle: Bundle; name: 
       )}
 
       {mode === 'levelup' && savedBuild && (
-        <LevelUp base={savedBuild} rules={rules} partyLevel={partyLevel} items={items} busy={busy}
+        <LevelUp base={savedBuild} rules={rules} partyLevel={partyLevel} items={items} spellbookExtra={spellbookExtra} busy={busy}
           onFinish={next => finishLevelUp(next)} onCancel={() => { setMode('view'); setConflict(null); setError('') }} />
       )}
       {mode === 'edit' && draft && sheet && <BuildForm build={draft} onChange={setDraft} rules={rules} sheet={sheet} partyLevel={partyLevel} />}
@@ -178,5 +182,6 @@ export default function CharacterPage({ bundle, name }: { bundle: Bundle; name: 
       {/* SRD 5.1 is CC-BY-4.0: the attribution has to be shown with it. */}
       <p className="ch-attr">{base.ruleset.attribution}</p>
     </div>
+    </RulesContext.Provider>
   )
 }

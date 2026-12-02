@@ -604,7 +604,7 @@ Needs from you: answered (§8): enforced, one party level, comment only.
 - The 2024 ruleset.
 - Numeric item effects (+AC, resistances, proficiencies).
 - Monk, Paladin, Rogue and Sorcerer, when a new character needs them.
-- Retiring the GitHub Pages export.
+- ~~Retiring the GitHub Pages export.~~ Done 2026-12-01 (see §8).
 - Campaign-modules gating, once that branch merges.
 
 ---
@@ -623,6 +623,7 @@ Needs from you: answered (§8): enforced, one party level, comment only.
 | DM and builds | **Comment only** | DM Forge shows builds and lets you leave a comment; only the player edits a build. |
 | Accounts | DM creates them (§4.7) | Built in Stage 1. |
 | Offline editing | Read-only offline (my default, not asked) | Built in Stage 2. |
+| Static export (2026-12-01) | **Retired** | Removed from DM Forge and the viewer: the folder/git publish, bundle encryption (`encryptBundle`, `viewer/src/crypto.ts`) and the in-browser unlock. The projection (`publish.ts`/`publishCore.ts`) stays; the portal push and preview-as-player use it. `campaigns.player_site_path/_repo` are left in older databases, unused. |
 
 **Still open:**
 
@@ -631,5 +632,5 @@ Needs from you: answered (§8): enforced, one party level, comment only.
 2. Which feats and backgrounds the players actually have. Not needed from the DM: when
    players enter their builds, anything missing from the data shows up as a list to add
    to the private pack.
-3. Keep the GitHub Pages static export as a fallback, or retire it once the portal runs?
+3. ~~Keep the GitHub Pages static export as a fallback, or retire it once the portal runs?~~ Retired 2026-12-01.
 4. Backup destination for the server's SQLite (already open in the design).

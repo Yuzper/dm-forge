@@ -6,8 +6,10 @@
 //      (src/2014/en/5e-SRD-*.json) into an empty folder, outside this repo.
 //   2. node rulesets/tools/import-srd-2014.mjs <that folder> [<commit sha>]
 //
-// Output: rulesets/dnd2014/*.json. Deterministic, so re-running with the same
-// input produces no diff. SRD 5.1 content is CC-BY-4.0 (see ATTRIBUTION).
+// Output: rulesets/dnd2014/*.json, and the SRD spells inside the 2014 spell list
+// (src/data/spells/dnd2014.json; its other spells are kept). Deterministic, so
+// re-running with the same input produces no diff. SRD 5.1 content is
+// CC-BY-4.0 (see ATTRIBUTION).
 import fs from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
@@ -320,6 +322,9 @@ function convertTrait(index) {
     out.choice = { kind: 'spell', pick: ts.spell_options.choose, from: optionItems(ts.spell_options).map(nsId) }
   } else if (ts.subtrait_options) {
     out.choice = { kind: 'option', pick: ts.subtrait_options.choose, options: optionItems(ts.subtrait_options).map(i => convertTrait(i)).filter(Boolean) }
+  } else if (t.language_options) {
+    // High Elf "Extra Language": one language of your choice (empty = any).
+    out.choice = { kind: 'proficiency', pick: t.language_options.choose, from: [] }
   }
   const extra = overlay.traits[t.index]
   if (extra) {
@@ -396,11 +401,22 @@ function convertFeat(f) {
   return out
 }
 
+// "Self" spells keep their area in the range, as the book prints it:
+// "Self (15-foot cone)", "Self (10-foot radius)".
+const AREA_WORD = { sphere: 'radius', cylinder: 'radius', cone: 'cone', line: 'line', cube: 'cube' }
+function spellRange(s) {
+  const a = s.area_of_effect
+  if (s.range !== 'Self' || !a?.size || !AREA_WORD[a.type]) return s.range
+  return `Self (${a.size}-foot ${AREA_WORD[a.type]})`
+}
+
 function convertSpell(s) {
   const comps = s.components.join(', ') + (s.material ? ` (${s.material.replace(/\.$/, '')})` : '')
+  const fix = overlay.spells?.[s.index] ?? {}
+  if (overlay.spells?.[s.index]) usedOverlay.add(`spell:${s.index}`)
   const out = {
-    id: nsId(s.index), name: s.name, level: s.level, school: s.school.name,
-    castingTime: s.casting_time, range: s.range, components: comps,
+    id: nsId(s.index), name: s.name, level: s.level, school: fix.school ?? s.school.name,
+    castingTime: fix.castingTime ?? s.casting_time, range: fix.range ?? spellRange(s), components: comps,
     duration: s.concentration && !/^concentration/i.test(s.duration) ? `Concentration, ${s.duration.toLowerCase()}` : s.duration,
     ritual: !!s.ritual, concentration: !!s.concentration,
     desc: text(s.desc),
@@ -409,6 +425,7 @@ function convertSpell(s) {
   const hl = text(s.higher_level)
   if (hl) out.higherLevels = hl
   if (s.subclasses?.length) out.subclasses = s.subclasses.map(c => nsId(c.index))
+  if (fix.aliases?.length) out.aliases = fix.aliases
   return out
 }
 
@@ -437,11 +454,15 @@ const backgrounds = load('Backgrounds').map(convertBackground)
 const feats = load('Feats').map(convertFeat)
 const spells = load('Spells').map(convertSpell).sort((a, b) => a.level - b.level || a.name.localeCompare(b.name))
 for (const c of rawClasses) for (const p of c.proficiencies) profId(p.index)
+// Every tool, weapon and armor the SRD lists, so packs (backgrounds, feats) can
+// offer "one gaming set" or "four weapons" by id and still show proper names.
+for (const index of Object.keys(rawProfs).sort()) profId(index)
 for (const l of rawLanguages) proficiencyNames[`language:${l.index}`] = l.name
 ruleset.proficiencyNames = Object.fromEntries(Object.entries(proficiencyNames).sort(([a], [b]) => a.localeCompare(b)))
 
 for (const k of Object.keys(overlay.features)) if (!usedOverlay.has(k)) warnings.push(`overlay feature "${k}" matched nothing`)
 for (const k of Object.keys(overlay.traits)) if (!usedOverlay.has(`trait:${k}`)) warnings.push(`overlay trait "${k}" matched nothing`)
+for (const k of Object.keys(overlay.spells ?? {})) if (k !== '$comment' && !usedOverlay.has(`spell:${k}`)) warnings.push(`overlay spell "${k}" matched nothing`)
 
 fs.mkdirSync(outDir, { recursive: true })
 const write = (name, data) => fs.writeFileSync(path.join(outDir, name), JSON.stringify(data, null, 1) + '\n')
@@ -451,7 +472,19 @@ write('subclasses.json', subclasses)
 write('species.json', species)
 write('backgrounds.json', backgrounds)
 write('feats.json', feats)
-write('spells.json', spells)
+
+// Spells live in the one 2014 spell list, src/data/spells/dnd2014.json, next to
+// the non-SRD ones. Refresh only the SRD entries there; everything else in that
+// file (other books, edits) is left exactly as it is.
+const spellsPath = path.join(here, '..', '..', 'src', 'data', 'spells', 'dnd2014.json')
+const list = JSON.parse(fs.readFileSync(spellsPath, 'utf8'))
+const fresh = new Map(spells.map(s => [s.id, { ...s, source: 'SRD' }]))
+const kept = list.spells.filter(s => s.source !== 'SRD' && !fresh.has(s.id))
+const order = ['id', 'name', 'source', 'level', 'school', 'castingTime', 'range', 'components', 'duration', 'ritual',
+  'concentration', 'desc', 'higherLevels', 'classes', 'subclasses', 'aliases']
+const ordered = s => Object.fromEntries(order.filter(k => s[k] !== undefined).map(k => [k, s[k]]))
+list.spells = [...fresh.values(), ...kept].map(ordered).sort((a, b) => a.level - b.level || a.name.localeCompare(b.name))
+fs.writeFileSync(spellsPath, JSON.stringify(list, null, 2) + '\n')
 
 console.log(`classes ${classes.length}, subclasses ${subclasses.length}, species ${species.length}, backgrounds ${backgrounds.length}, feats ${feats.length}, spells ${spells.length}`)
 if (warnings.length) { console.log(`${warnings.length} warning(s):`); for (const w of warnings) console.log('  -', w) }

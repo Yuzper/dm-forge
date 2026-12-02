@@ -1,6 +1,6 @@
 // path: src/components/PortalPanel.tsx
-// The Portal tab of the Players window: where DM Forge pushes to the player
-// portal server, and what each player's account looks like there.
+// The Portal half of the Players page's Publish card: where DM Forge pushes to
+// the player portal server, and what each player's account looks like there.
 //
 // Accounts are created from the usernames and passwords in the rows above. After
 // that the server owns the password: a push never sends it again, and a player
@@ -8,7 +8,6 @@
 import { useEffect, useState } from 'react'
 import { Loader2, RefreshCw, KeyRound, CloudUpload, CloudDownload, Eye, Server, X } from 'lucide-react'
 import type { Player, PortalStatus, PortalPushResult, PortalPullResult } from '../types'
-import RulesSection from './rules/RulesSection'
 
 const MUTED = 'var(--text-muted)'
 const DANGER = 'var(--danger, #c0432f)'
@@ -35,10 +34,12 @@ function kb(bytes: number): string {
   return bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`
 }
 
-export default function PortalPanel({ campaignId, players, onPreview }: {
+export default function PortalPanel({ campaignId, players, onPreview, autoPull }: {
   campaignId: number
   players: Player[]
   onPreview: () => void
+  // The sync the Players page runs when it opens (PlayersPage).
+  autoPull?: { pulling: boolean; result: PortalPullResult | null }
 }) {
   const [url, setUrl] = useState('')
   const [token, setToken] = useState('')
@@ -163,9 +164,6 @@ export default function PortalPanel({ campaignId, players, onPreview }: {
         )}
       </div>
 
-      {/* Rules: party level and the DM's private packs */}
-      <RulesSection campaignId={campaignId} />
-
       {/* Accounts */}
       {configured && status && players.length > 0 && (
         <div style={{ marginBottom: 12 }}>
@@ -242,7 +240,17 @@ export default function PortalPanel({ campaignId, players, onPreview }: {
                   </span>
                 : pullResult?.error
                   ? <span style={{ color: DANGER }}>{pullResult.error}</span>
-                  : 'Sends each player only what they may see. Nothing reaches players until you push.'}
+                  : autoPull?.pulling
+                    ? <span><Loader2 size={11} className="spin" style={{ verticalAlign: -1 }} /> Fetching the players’ builds and notes…</span>
+                    : autoPull?.result?.success
+                      ? <span style={{ color: 'var(--gold)' }}>
+                          {(autoPull.result.notes || autoPull.result.builds)
+                            ? `Synced when you opened this page: ${autoPull.result.builds ?? 0} build${autoPull.result.builds === 1 ? '' : 's'}, ${autoPull.result.notes ?? 0} note${autoPull.result.notes === 1 ? '' : 's'}. ${notesLine(autoPull.result.changed ?? 0, autoPull.result.buildsChanged ?? 0) || 'Nothing new.'}`
+                            : 'Synced when you opened this page: no player has saved a build or notes yet.'}
+                        </span>
+                      : autoPull?.result?.error
+                        ? <span>Couldn’t sync when you opened this page ({autoPull.result.error}). Sync tries again.</span>
+                        : 'Sends each player only what they may see. Nothing reaches players until you push.'}
         </div>
         <div style={{ display: 'flex', gap: 6 }}>
           <button className="btn btn-sm btn-ghost" onClick={onPreview} disabled={players.length === 0}

@@ -1,15 +1,17 @@
 // path: src/pages/CampaignDetailPage.tsx
 import { useState, useEffect } from 'react'
 import { useStore } from '../store/store'
-import { Scroll, Map, Users } from 'lucide-react'
+import { Map } from 'lucide-react'
 import HubWorldMap from '../components/campaign/HubWorldMap'
 import MapHubView from '../components/campaign/MapHub'
 import SessionsView from '../components/campaign/SessionsView'
+import GameRulesPage from '../components/rules/GameRulesPage'
+import PlayersPage from '../components/PlayersPage'
 import {
   type HubPanelKey, HUB_PANEL_DEFAULTS, loadHubPanels, saveHubPanels,
   HubSettingsMenu, ActiveQuestsPanel, ClocksPanel,
 } from '../components/campaign/HubPanels'
-import { NAV_ITEMS, type SectionView } from '../constants/sections'
+import { useSidebarNav } from '../components/sidebar/sidebarShared'
 
 // ── Nav Dock Card ─────────────────────────────────────────────────────────────
 
@@ -77,10 +79,9 @@ function saveHubLayout(campaignId: number, layout: HubLayout) {
 // ── Campaign Detail Page ───────────────────────────────────────────────────────
 
 export default function CampaignDetailPage() {
-  const { currentCampaign, sessions, setView } = useStore()
+  const { currentCampaign, sessions } = useStore()
   const { campaignSubView: subView, setCampaignSubView: setSubView } = useStore()
   const setHintContext = useStore(s => s.setHintContext)
-  const setPlayersManagerOpen = useStore(s => s.setPlayersManagerOpen)
   useEffect(() => {
     setHintContext(subView === 'hub' ? 'campaign-hub' : null)
     return () => setHintContext(null)
@@ -90,6 +91,17 @@ export default function CampaignDetailPage() {
   const [lootCount, setLootCount] = useState(0)
   const [relationsCount, setRelationsCount] = useState(0)
   const [soundboardCount, setSoundboardCount] = useState(0)
+  const nav = useSidebarNav()
+  const players = useStore(s => s.players)
+  const dockCounts: Record<string, [number, string]> = {
+    'sessions':    [sessions.length, 'session'],
+    'players':     [players.length, 'player'],
+    'wiki':        [articleCount, 'article'],
+    'dm-notes':    [noteCount, 'note'],
+    'loot-tables': [lootCount, 'table'],
+    'relations':   [relationsCount, 'web'],
+    'soundboard':  [soundboardCount, 'board'],
+  }
   // null while loading — avoids flashing the classic layout before switching to the map hub
   const [hasMap, setHasMap] = useState<boolean | null>(null)
   const [hubLayout, setHubLayout] = useState<HubLayout>(() =>
@@ -138,6 +150,14 @@ export default function CampaignDetailPage() {
     return <SessionsView onBack={() => setSubView('hub')} />
   }
 
+  if (subView === 'rules') {
+    return <GameRulesPage onBack={() => setSubView('hub')} />
+  }
+
+  if (subView === 'players') {
+    return <PlayersPage onBack={() => setSubView('hub')} />
+  }
+
   // Map-first hub: the world map fills the view with panels floating above it.
   // Falls back to the classic grid when the campaign has no map, the map panel
   // is off, or the user prefers the classic layout.
@@ -177,14 +197,6 @@ export default function CampaignDetailPage() {
                 <Map size={11} /> Map view
               </button>
             )}
-            <button
-              onClick={() => setPlayersManagerOpen(true)}
-              title="Manage players for the player-facing site"
-              style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '4px 10px', borderRadius: 99, fontSize: 11, background: 'transparent', border: '1px solid var(--border-light)', color: 'var(--text-muted)', cursor: 'pointer', transition: 'all 120ms ease' }}
-              className="hover-gold-border"
-            >
-              <Users size={11} /> Players
-            </button>
             <HubSettingsMenu panels={hubPanels} onChange={togglePanel} />
           </div>
         </div>
@@ -218,25 +230,14 @@ export default function CampaignDetailPage() {
 
       {/* Nav dock */}
       <div style={{ flexShrink: 0, borderTop: '1px solid var(--border)', padding: '14px 36px 16px', display: 'flex', gap: 10 }}>
-        <NavDockCard
-          icon={<Scroll size={16} />} title="Sessions"
-          stat={sessions.length > 0 ? `${sessions.length} session${sessions.length !== 1 ? 's' : ''}` : undefined}
-          onClick={() => setSubView('sessions')} accent="var(--gold)"
-        />
-        {NAV_ITEMS.map(({ view, label, icon: Icon, accent }) => {
-          const counts: Partial<Record<SectionView, [number, string]>> = {
-            'wiki':        [articleCount, 'article'],
-            'dm-notes':    [noteCount, 'note'],
-            'loot-tables': [lootCount, 'table'],
-            'relations':   [relationsCount, 'web'],
-            'soundboard':  [soundboardCount, 'board'],
-          }
-          const count = counts[view]
+        {/* The sidebar's own list, so a section added there lands here too. */}
+        {nav.map(({ key, label, icon: Icon, accent, onClick }) => {
+          const count = dockCounts[key]
           return (
             <NavDockCard
-              key={view} icon={<Icon size={16} />} title={label} accent={accent}
+              key={key} icon={<Icon size={16} />} title={label} accent={accent}
               stat={count && count[0] > 0 ? `${count[0]} ${count[1]}${count[0] !== 1 ? 's' : ''}` : undefined}
-              onClick={() => setView(view)}
+              onClick={onClick}
             />
           )
         })}

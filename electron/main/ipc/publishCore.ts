@@ -1,8 +1,8 @@
 // path: electron/main/ipc/publishCore.ts
-// Pure projection + crypto helpers for the player-site publish pipeline. No
+// Pure projection helpers for the player bundles the portal ships. No
 // electron/db imports — only node built-ins — so this is unit-testable on its
 // own and can be driven straight from the preview-as-player IPC. The shell
-// (dialog, DB reads, file writes) lives in publish.ts.
+// (DB reads, grant resolution) lives in publish.ts.
 //
 // Resolver principle (docs/player-pages-plan.md): project first, index second.
 // Build each player's redacted corpus, then derive tags/backlinks from THAT
@@ -19,8 +19,6 @@ import path from 'path'
 import fs from 'fs'
 import crypto from 'crypto'
 import { getTrackTags, trackValues, formatTrackName, defaultTrackMode } from '../../../shared/tracks'
-
-export const PBKDF2_ITERATIONS = 150_000
 
 // Date tracks / milestones store an InWorldDate payload ({day,year,label}), not
 // prose. Render its human-readable label — shipping the raw JSON would show the
@@ -462,44 +460,4 @@ export function buildPlayerBundle(
         note: i.note || '',
       })),
   }
-}
-
-// ── Encryption: PBKDF2-SHA256 → AES-256-GCM (WebCrypto-interoperable) ──────────
-export function encryptBundle(plaintext: string, password: string) {
-  // A bundle encrypted with an empty password is a plaintext bundle with extra
-  // steps: the salt and iteration count sit in the public site.json. Refusing
-  // here means the pipeline cannot be talked into writing one by accident.
-  if (!password) throw new Error('Refusing to encrypt a player bundle with an empty password.')
-  const salt = crypto.randomBytes(16)
-  const iv = crypto.randomBytes(12)
-  const key = crypto.pbkdf2Sync(password, salt, PBKDF2_ITERATIONS, 32, 'sha256')
-  const cipher = crypto.createCipheriv('aes-256-gcm', key, iv)
-  const ct = Buffer.concat([cipher.update(plaintext, 'utf8'), cipher.final()])
-  const tag = cipher.getAuthTag()
-  return {
-    v: 1,
-    salt: salt.toString('base64'),
-    iv: iv.toString('base64'),
-    // WebCrypto AES-GCM decrypt expects ciphertext||authTag concatenated.
-    ct: Buffer.concat([ct, tag]).toString('base64'),
-  }
-}
-
-// Reference decrypt (used by tests; the browser viewer uses WebCrypto instead).
-export function decryptBundle(enc: { salt: string; iv: string; ct: string }, password: string): string {
-  const salt = Buffer.from(enc.salt, 'base64')
-  const iv = Buffer.from(enc.iv, 'base64')
-  const data = Buffer.from(enc.ct, 'base64')
-  const ct = data.subarray(0, data.length - 16)
-  const tag = data.subarray(data.length - 16)
-  const key = crypto.pbkdf2Sync(password, salt, PBKDF2_ITERATIONS, 32, 'sha256')
-  const decipher = crypto.createDecipheriv('aes-256-gcm', key, iv)
-  decipher.setAuthTag(tag)
-  return Buffer.concat([decipher.update(ct), decipher.final()]).toString('utf8')
-}
-
-// Per-player bundle filename: sha256(lowercased username) — keeps the player
-// roster out of any public listing (the viewer recomputes it from the login).
-export function bundleFileName(username: string): string {
-  return crypto.createHash('sha256').update(username.toLowerCase().trim()).digest('hex') + '.enc'
 }

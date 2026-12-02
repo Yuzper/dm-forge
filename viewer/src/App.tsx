@@ -1,6 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
-import type { Bundle, SiteInfo, PArticle, EncryptedBundle } from './types'
-import { bundleFileName, decryptBundle } from './crypto'
+import type { Bundle, SiteInfo, PArticle } from './types'
 import * as portalApi from './portal'
 import { setupPwa, canInstall, install, onInstallChange, clearOfflineCopy } from './pwa'
 import PlayerContent from '../../shared/PlayerContent'
@@ -8,31 +7,30 @@ import GraphView from './GraphView'
 import MapView from './MapView'
 import StatBlock from './StatBlock'
 import { ItemsView, ItemBlock, HeldLine } from './Items'
+import { RulingsView, rulingsMatch, useRulingsSeen } from './Rulings'
 import NotesSection from './NotesSection'
 
 // The character builder carries the rules data (~700 KB), so it loads only when opened.
 const CharacterPage = lazy(() => import('./character/CharacterPage'))
 import { colorForType, labelForType } from './articleTypes'
 
-// Two ways in, one app. The static export (GitHub Pages) ships encrypted
-// bundles that are unlocked in the browser; the portal server signs the player
-// in and hands over their own bundle. site.json says which one this is.
+// The portal server signs the player in and hands over their own bundle.
+// site.json only names the campaign for the login screen. (The static GitHub
+// Pages export, with bundles unlocked in the browser, was removed 2026-12-01.)
 export default function App() {
   const [site, setSite] = useState<SiteInfo | null | undefined>(undefined) // undefined = loading
   const [bundle, setBundle] = useState<Bundle | null>(null)
   const [checking, setChecking] = useState(true)
   const [notice, setNotice] = useState('')
-  const portal = site?.mode === 'portal'
 
   useEffect(() => {
     fetch('site.json').then(r => (r.ok ? r.json() : null)).then(setSite).catch(() => setSite(null))
   }, [])
 
-  // On the portal, a player who signed in before is still signed in (cookie),
-  // so try their bundle before showing the login form.
+  // A player who signed in before is still signed in (cookie), so try their
+  // bundle before showing the login form.
   useEffect(() => {
     if (site === undefined) return
-    if (!portal) { setChecking(false); return }
     setupPwa()
     portalApi.loadBundle()
       .then(b => { if (b) setBundle(b) })
@@ -43,31 +41,17 @@ export default function App() {
   if (site === undefined || checking) return <div className="login-screen"><div className="loading">Loading…</div></div>
 
   if (!bundle) {
-    const unlock = portal ? unlockPortal : (u: string, p: string) => unlockStatic(site, u, p)
-    return <Login site={site} unlock={unlock} onLogin={b => { setNotice(''); setBundle(b) }} notice={notice} />
+    return <Login site={site} unlock={unlockPortal} onLogin={b => { setNotice(''); setBundle(b) }} notice={notice} />
   }
 
   const signOut = async () => {
-    if (portal) { await portalApi.logout(); await clearOfflineCopy() }
+    await portalApi.logout(); await clearOfflineCopy()
     setBundle(null)
   }
-  return <Wiki site={site} bundle={bundle} portal={portal} onLogout={signOut} />
+  return <Wiki site={site} bundle={bundle} onLogout={signOut} />
 }
 
 // ── Login ─────────────────────────────────────────────────────────────────────
-
-async function unlockStatic(site: SiteInfo | null, username: string, password: string): Promise<Bundle> {
-  if (!site?.kdf) throw new Error('Site data is still loading — try again.')
-  try {
-    const file = await bundleFileName(username)
-    const res = await fetch(`data/${file}`)
-    if (!res.ok) throw new Error('not found')
-    const enc = (await res.json()) as EncryptedBundle
-    return JSON.parse(await decryptBundle(enc, password, site.kdf.iterations)) as Bundle
-  } catch {
-    throw new Error('Incorrect username or password.')
-  }
-}
 
 async function unlockPortal(username: string, password: string): Promise<Bundle> {
   await portalApi.login(username, password)
@@ -119,10 +103,9 @@ function Login({ site, unlock, onLogin, notice }: {
 
 // ── Wiki ────────────────────────────────────────────────────────────────────────
 
-function Wiki({ site, bundle, portal, onLogout }: {
+function Wiki({ site, bundle, onLogout }: {
   site: SiteInfo | null
   bundle: Bundle
-  portal: boolean
   onLogout: () => void
 }) {
   const articles = bundle.articles
@@ -137,9 +120,10 @@ function Wiki({ site, bundle, portal, onLogout }: {
     (pcId != null && byId.has(pcId)) ? pcId : (articles[0]?.id ?? null),
   )
   const [search, setSearch] = useState('')
-  const [pane, setPane] = useState<'article' | 'graph' | 'map' | 'items' | 'character' | 'account'>('article')
-  const hasCharacter = portal && !!bundle.rules?.ruleset
-  const hasItems = (bundle.inventory?.length ?? 0) > 0
+  const [pane, setPane] = useState<'article' | 'graph' | 'map' | 'items' | 'character' | 'rulings' | 'account'>('article')
+  const [mapIdx, setMapIdx] = useState(0)
+  const hasCharacter = !!bundle.rules?.ruleset
+  const rulings = useRulingsSeen(bundle)
   const [typeFilter, setTypeFilter] = useState<string>('all')
   // The "For you" shelf: pages shared with this player alone — dreams, visions,
   // private handouts, their own character.
@@ -232,6 +216,21 @@ function Wiki({ site, bundle, portal, onLogout }: {
     const a = byTitle.get(title.toLowerCase())
     if (a) open(a.id)
   }
+  // On a phone the panel covers the page, so picking something closes it.
+  const closeOnPhone = () => { if (window.innerWidth <= 700) setSidebarOpen(false) }
+  const openPane = (p: typeof pane) => { setPane(p); if (p !== 'article' && p !== 'graph') closeOnPhone() }
+  const openMap = (i: number) => { setMapIdx(i); setPane('map'); closeOnPhone() }
+
+  // Maps sit at the top of the page list, under their own heading, when no
+  // filter would hide them.
+  const shownMaps = useMemo(() => {
+    const q = search.trim().toLowerCase()
+    if (!hasMap || typeFilter !== 'all' || forYou) return []
+    return (bundle.maps ?? []).map((m, i) => ({ m, i })).filter(({ m }) => !q || m.name.toLowerCase().includes(q))
+  }, [bundle.maps, hasMap, search, typeFilter, forYou])
+
+  // The DM's rulings get one row above the maps, under the same filters.
+  const showRulings = rulings.rulings.length > 0 && typeFilter === 'all' && !forYou && rulingsMatch(rulings.rulings, search)
 
   const showChanges = changes && !changesDismissed
 
@@ -245,21 +244,18 @@ function Wiki({ site, bundle, portal, onLogout }: {
         <div className="side-head">
           <div className="camp-name">{site?.campaign ?? 'Wiki'}</div>
           <div className="side-head-btns">
-            {portal && (
-              <button className={'logout' + (pane === 'account' ? ' on' : '')} title="Account"
-                onClick={() => { setPane('account'); if (window.innerWidth <= 700) setSidebarOpen(false) }}>⚙</button>
-            )}
+            <button className={'logout' + (pane === 'account' ? ' on' : '')} title="Account"
+              onClick={() => openPane('account')}>⚙</button>
             <button className="logout" onClick={onLogout} title="Log out">⏻</button>
             <button className="collapse-btn" onClick={() => setSidebarOpen(false)} title="Hide panel">«</button>
           </div>
         </div>
         <div className="greeting">Welcome, {bundle.player.display_name || bundle.player.username}</div>
         <div className="pane-switch">
-          <button className={pane === 'article' ? 'active' : ''} onClick={() => setPane('article')}>Pages</button>
-          <button className={pane === 'graph' ? 'active' : ''} onClick={() => setPane('graph')}>Graph</button>
-          {hasMap && <button className={pane === 'map' ? 'active' : ''} onClick={() => setPane('map')}>Map</button>}
-          {hasItems && <button className={pane === 'items' ? 'active' : ''} onClick={() => { setPane('items'); if (window.innerWidth <= 700) setSidebarOpen(false) }}>Items</button>}
-          {hasCharacter && <button className={pane === 'character' ? 'active' : ''} onClick={() => { setPane('character'); if (window.innerWidth <= 700) setSidebarOpen(false) }}>Character</button>}
+          <button className={pane === 'article' ? 'active' : ''} onClick={() => openPane('article')}>Pages</button>
+          <button className={pane === 'graph' ? 'active' : ''} onClick={() => openPane('graph')}>Graph</button>
+          <button className={pane === 'items' ? 'active' : ''} onClick={() => openPane('items')}>Items</button>
+          {hasCharacter && <button className={pane === 'character' ? 'active' : ''} onClick={() => openPane('character')}>Your build</button>}
         </div>
         <input className="search" placeholder="Search…" value={search} onChange={e => setSearch(e.target.value)} />
         {(typesPresent.length > 1 || forYouCount > 0) && (
@@ -284,6 +280,27 @@ function Wiki({ site, bundle, portal, onLogout }: {
           </div>
         )}
         <nav className="article-list">
+          {showRulings && <>
+            <div className="al-group">From your DM</div>
+            <button className={'article-link' + (pane === 'rulings' ? ' active' : '')} onClick={() => openPane('rulings')}>
+              <span className="al-dot al-ruling" />
+              <span className="al-title">
+                Rulings{rulings.unseen > 0 && <span className="al-new" title="Rulings you haven't seen yet"> {rulings.unseen} new</span>}
+              </span>
+              <span className="al-type">{rulings.rulings.length}</span>
+            </button>
+          </>}
+          {shownMaps.length > 0 && <>
+            <div className="al-group">Maps</div>
+            {shownMaps.map(({ m, i }) => (
+              <button key={`map-${m.id}`} className={'article-link' + (pane === 'map' && mapIdx === i ? ' active' : '')} onClick={() => openMap(i)}>
+                <span className="al-dot al-map" />
+                <span className="al-title">{m.name}</span>
+                <span className="al-type">Map</span>
+              </button>
+            ))}
+          </>}
+          {(showRulings || shownMaps.length > 0) && <div className="al-group">Pages</div>}
           {filtered.length === 0 && <div className="empty">No pages.</div>}
           {filtered.map(a => (
             <button key={a.id} className={'article-link' + (a.id === selectedId && pane === 'article' ? ' active' : '')} onClick={() => openFromList(a.id)}>
@@ -302,6 +319,8 @@ function Wiki({ site, bundle, portal, onLogout }: {
           ? <AccountView onLogout={onLogout} showNotes={pcId == null || !byId.has(pcId)} />
           : pane === 'items'
           ? <ItemsView bundle={bundle} onOpen={open} />
+          : pane === 'rulings'
+          ? <RulingsView rulings={rulings.rulings} seen={rulings.seen} query={search} onSeen={rulings.markSeen} />
           : pane === 'character'
           ? <Suspense fallback={<div className="character"><div className="loading">Loading the rules…</div></div>}>
               <CharacterPage bundle={bundle} name={(pcId != null ? byId.get(pcId)?.title : null) ?? bundle.player.display_name ?? bundle.player.username} />
@@ -309,9 +328,9 @@ function Wiki({ site, bundle, portal, onLogout }: {
           : pane === 'graph'
           ? <GraphView bundle={bundle} selectedId={selectedId} onOpen={open} />
           : pane === 'map'
-            ? <MapView bundle={bundle} onOpen={open} />
+            ? <MapView key={mapIdx} bundle={bundle} index={mapIdx} onIndex={setMapIdx} onOpen={open} />
             : selected
-              ? <ArticleView article={selected} bundle={bundle} portal={portal} onOpenTitle={openTitle} />
+              ? <ArticleView article={selected} bundle={bundle} byId={byId} onOpenTitle={openTitle} onOpen={open} />
               : <div className="empty-main">Select a page.</div>}
       </main>
     </div>
@@ -343,83 +362,126 @@ function WhatsNew({ changes, onOpen, onDismiss }: {
 }
 
 // ── Article ──────────────────────────────────────────────────────────────────────
+// Laid out like the article page in DM Forge: the title bar, the banner, the
+// text with its stat blocks in the main column, and a side column with the
+// portrait, details, timeline, what links here and the tags. On a phone the
+// side column splits: portrait and details above the text, links and tags below.
 
-function ArticleView({ article, bundle, portal, onOpenTitle }: {
+function SectionDivider({ label }: { label: string }) {
+  return <div className="sec-div"><span /><b>{label}</b><span /></div>
+}
+
+function ArticleView({ article, bundle, byId, onOpenTitle, onOpen }: {
   article: PArticle
   bundle: Bundle
-  portal: boolean
+  byId: Map<number, PArticle>
   onOpenTitle: (title: string) => void
+  onOpen: (id: number) => void
 }) {
   const held = bundle.inventory?.find(i => i.articleId === article.id)
-  const ownCharacter = portal && article.id === bundle.player.pc_article_id
+  const ownCharacter = article.id === bundle.player.pc_article_id
   const backlinks = bundle.backlinks[article.id] ?? []
   const c = colorForType(article.article_type)
   const updated = new Date(article.updated_at)
+  const tracks = article.infoTracks ?? []
+  const milestones = article.milestones ?? []
+  const hasTop = !!article.portrait_image || tracks.length > 0 || milestones.length > 0
   return (
     <article className="article">
+      <header className="art-bar">
+        <h1 className="art-title">{article.title}</h1>
+        <div className="art-bar-right">
+          {article.audience === 'you' && <span className="you-pill" title="No other player can see this page">✦ Only you</span>}
+          <span className="type-pill" style={{ color: c, borderColor: c + '55', background: c + '14' }}>{labelForType(article.article_type)}</span>
+        </div>
+      </header>
       {article.cover_image
         ? <div className="cover"><img src={article.cover_image} alt="" /></div>
         : <div className="type-bar" style={{ background: c + '55' }} />}
-      <div className="article-body">
-        <div className="article-head">
-          {article.portrait_image && <img className="portrait" src={article.portrait_image} alt="" style={{ borderColor: c + '66' }} />}
-          <div>
-            <span className="type-pill" style={{ color: c, borderColor: c + '55', background: c + '14' }}>{labelForType(article.article_type)}</span>
-            {article.audience === 'you' && <span className="you-pill" title="No other player can see this page">✦ Only you</span>}
-            <h1 className="title">{article.title}</h1>
-            {!isNaN(updated.getTime()) && (
-              <div className="updated">Updated {updated.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</div>
-            )}
-          </div>
+
+      <div className={'art-cols' + (hasTop ? '' : ' no-top')}>
+        <div className="art-main">
+          <PlayerContent json={article.content} onWikiLink={onOpenTitle} />
+
+          {article.statblock && <>
+            <SectionDivider label="Stat Block" />
+            <StatBlock json={article.statblock} />
+          </>}
+
+          {(article.itemBlock || held) && <>
+            <SectionDivider label="Item Stats" />
+            <div className="item-on-page">
+              {held && <HeldLine held={held} />}
+              {article.itemBlock && <ItemBlock block={article.itemBlock} />}
+            </div>
+          </>}
+
+          {ownCharacter && <NotesSection />}
         </div>
 
-        {article.tags.length > 0 && (
-          <div className="tags">{article.tags.map(t => <span key={t} className="tag">#{t}</span>)}</div>
-        )}
-
-        {((article.infoTracks?.length ?? 0) > 0 || (article.milestones?.length ?? 0) > 0) && (
-          <div className="infobox">
-            {article.infoTracks?.map(tr => (
-              <div key={tr.label} className="info-row"><span className="info-label">{tr.label}</span><span className="info-value">{tr.value}</span></div>
-            ))}
-            {(article.milestones?.length ?? 0) > 0 && (
-              <div className="info-timeline">
-                <div className="info-label">Timeline</div>
-                {article.milestones!.map((m, i) => (
+        {hasTop && (
+          <aside className="art-side art-side-top">
+            {article.portrait_image && (
+              <div className="side-sec side-portrait-sec">
+                <div className="side-label">{article.title}</div>
+                <img className="side-portrait" src={article.portrait_image} alt="" />
+              </div>
+            )}
+            {tracks.length > 0 && (
+              <div className="side-sec">
+                <div className="side-label">Details</div>
+                <div className="side-pills">
+                  {tracks.map(tr => (
+                    <span key={tr.label} className="side-pill"><span className="sp-k">{tr.label}: </span>{tr.value}</span>
+                  ))}
+                </div>
+              </div>
+            )}
+            {milestones.length > 0 && (
+              <div className="side-sec">
+                <div className="side-label">Timeline</div>
+                {milestones.map((m, i) => (
                   <div key={i} className="info-ms"><span className="ms-label">{m.label || 'Milestone'}</span>{m.date && <span className="ms-date">{m.date}</span>}</div>
                 ))}
               </div>
             )}
-          </div>
+          </aside>
         )}
 
-        <PlayerContent json={article.content} onWikiLink={onOpenTitle} />
-
-        {article.statblock && <StatBlock json={article.statblock} />}
-
-        {(article.itemBlock || held) && (
-          <div className="item-on-page">
-            {held && <HeldLine held={held} />}
-            {article.itemBlock && <ItemBlock block={article.itemBlock} />}
-          </div>
-        )}
-
-        {ownCharacter && <NotesSection />}
-
-        {backlinks.length > 0 && (
-          <div className="backlinks">
-            <div className="backlinks-head">Referenced by</div>
-            {backlinks.map(b => (
-              <button key={b.id} className="backlink" onClick={() => onOpenTitle(b.title)}>{b.title}</button>
-            ))}
-          </div>
-        )}
+        <aside className="art-side art-side-bottom">
+          {backlinks.length > 0 && (
+            <div className="side-sec">
+              <div className="side-label">Linked from</div>
+              <div className="side-links">
+                {backlinks.map(b => {
+                  const t = byId.get(b.id)?.article_type
+                  const bc = t ? colorForType(t) : 'var(--text-muted)'
+                  return (
+                    <button key={b.id} className="side-link" onClick={() => (byId.has(b.id) ? onOpen(b.id) : onOpenTitle(b.title))}>
+                      <span className="al-dot" style={{ background: bc }} />
+                      <span className="side-link-t">{b.title}</span>
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          )}
+          {article.tags.length > 0 && (
+            <div className="side-sec">
+              <div className="side-label">Tags</div>
+              <div className="side-tags">{article.tags.map(t => <span key={t} className="tag">#{t}</span>)}</div>
+            </div>
+          )}
+          {!isNaN(updated.getTime()) && (
+            <div className="side-sec side-dates">Updated {updated.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</div>
+          )}
+        </aside>
       </div>
     </article>
   )
 }
 
-// ── Account (portal only) ─────────────────────────────────────────────────────
+// ── Account ─────────────────────────────────────────────────────
 
 function AccountView({ onLogout, showNotes }: { onLogout: () => void; showNotes: boolean }) {
   const [me, setMe] = useState<portalApi.Me | null>(null)

@@ -272,7 +272,14 @@
    "dnd2014:relentless-rage": {
     "id": "dnd2014:relentless-rage",
     "name": "Relentless Rage",
-    "desc": "Starting at 11th level, your rage can keep you fighting despite grievous wounds. If you drop to 0 hit points while you're raging and don't die outright, you can make a DC 10 Constitution saving throw. If you succeed, you drop to 1 hit point instead.\n\nEach time you use this feature after the first, the DC increases by 5. When you finish a short or long rest, the DC resets to 10."
+    "desc": "Starting at 11th level, your rage can keep you fighting despite grievous wounds. If you drop to 0 hit points while you're raging and don't die outright, you can make a DC 10 Constitution saving throw. If you succeed, you drop to 1 hit point instead.\n\nEach time you use this feature after the first, the DC increases by 5. When you finish a short or long rest, the DC resets to 10.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "other",
+      "summary": "Dropped to 0 HP while raging (and not killed): DC 10 CON save to drop to 1 HP instead. The DC rises by 5 each time until a rest."
+     }
+    ]
    },
    "dnd2014:barbarian-ability-score-improvement-3": {
     "id": "dnd2014:barbarian-ability-score-improvement-3",
@@ -787,7 +794,14 @@
    "dnd2014:magical-secrets-1": {
     "id": "dnd2014:magical-secrets-1",
     "name": "Magical Secrets",
-    "desc": "By 10th level, you have plundered magical knowledge from a wide spectrum of disciplines. Choose two spells from any class, including this one. A spell you choose must be of a level you can cast, as shown on the Bard table, or a cantrip.\n\nThe chosen spells count as bard spells for you and are included in the number in the Spells Known column of the Bard table.\n\nYou learn two additional spells from any class at 14th level and again at 18th level."
+    "desc": "By 10th level, you have plundered magical knowledge from a wide spectrum of disciplines. Choose two spells from any class, including this one. A spell you choose must be of a level you can cast, as shown on the Bard table, or a cantrip.\n\nThe chosen spells count as bard spells for you and are included in the number in the Spells Known column of the Bard table.\n\nYou learn two additional spells from any class at 14th level and again at 18th level.",
+    "choice": {
+     "kind": "spell",
+     "pick": 2,
+     "filter": {
+      "castable": true
+     }
+    }
    },
    "dnd2014:bard-ability-score-improvement-3": {
     "id": "dnd2014:bard-ability-score-improvement-3",
@@ -818,7 +832,14 @@
    "dnd2014:magical-secrets-2": {
     "id": "dnd2014:magical-secrets-2",
     "name": "Magical Secrets",
-    "desc": "By 10th level, you have plundered magical knowledge from a wide spectrum of disciplines. Choose two spells from any class, including this one. A spell you choose must be of a level you can cast, as shown on the Bard table, or a cantrip.\n\nThe chosen spells count as bard spells for you and are included in the number in the Spells Known column of the Bard table.\n\nYou learn two additional spells from any class at 14th level and again at 18th level."
+    "desc": "By 10th level, you have plundered magical knowledge from a wide spectrum of disciplines. Choose two spells from any class, including this one. A spell you choose must be of a level you can cast, as shown on the Bard table, or a cantrip.\n\nThe chosen spells count as bard spells for you and are included in the number in the Spells Known column of the Bard table.\n\nYou learn two additional spells from any class at 14th level and again at 18th level.",
+    "choice": {
+     "kind": "spell",
+     "pick": 2,
+     "filter": {
+      "castable": true
+     }
+    }
    },
    "dnd2014:bard-college-improvement-2": {
     "id": "dnd2014:bard-college-improvement-2",
@@ -875,7 +896,14 @@
    "dnd2014:magical-secrets-3": {
     "id": "dnd2014:magical-secrets-3",
     "name": "Magical Secrets",
-    "desc": "By 10th level, you have plundered magical knowledge from a wide spectrum of disciplines. Choose two spells from any class, including this one. A spell you choose must be of a level you can cast, as shown on the Bard table, or a cantrip.\n\nThe chosen spells count as bard spells for you and are included in the number in the Spells Known column of the Bard table.\n\nYou learn two additional spells from any class at 14th level and again at 18th level."
+    "desc": "By 10th level, you have plundered magical knowledge from a wide spectrum of disciplines. Choose two spells from any class, including this one. A spell you choose must be of a level you can cast, as shown on the Bard table, or a cantrip.\n\nThe chosen spells count as bard spells for you and are included in the number in the Spells Known column of the Bard table.\n\nYou learn two additional spells from any class at 14th level and again at 18th level.",
+    "choice": {
+     "kind": "spell",
+     "pick": 2,
+     "filter": {
+      "castable": true
+     }
+    }
    },
    "dnd2014:bard-ability-score-improvement-5": {
     "id": "dnd2014:bard-ability-score-improvement-5",
@@ -1336,6 +1364,14 @@
     "id": "dnd2014:channel-divinity-1-rest",
     "name": "Channel Divinity (1/rest)",
     "desc": "At 2nd level, you gain the ability to channel divine energy directly from your deity, using that energy to fuel magical effects. You start with two such effects: Turn Undead and an effect determined by your domain. Some domains grant you additional effects as you advance in levels, as noted in the domain description.\n\nWhen you use your Channel Divinity, you choose which effect to create. You must then finish a short or long rest to use your Channel Divinity again.\n\nSome Channel Divinity effects require saving throws. When you use such an effect from this class, the DC equals your cleric spell save DC.\n\nBeginning at 6th level, you can use your Channel Divinity twice between rests, and beginning at 18th level, you can use it three times between rests. When you finish a short or long rest, you regain your expended uses.",
+    "grants": [
+     {
+      "type": "resource",
+      "name": "Channel Divinity",
+      "max": "{counter:channel_divinity_charges}",
+      "per": "short rest"
+     }
+    ],
     "hidden": true
    },
    "dnd2014:channel-divinity-turn-undead": {
@@ -1437,6 +1473,13 @@
       "type": "action",
       "economy": "action",
       "summary": "Call on your deity; succeeds if you roll d100 at or under your cleric level."
+     },
+     {
+      "type": "resource",
+      "name": "Divine Intervention",
+      "max": "1",
+      "per": "long rest",
+      "note": "If your deity answers, not again for 7 days."
      }
     ]
    },
@@ -2594,7 +2637,7 @@
       "economy": "other",
       "name": "Indomitable",
       "summary": "Reroll a failed saving throw.",
-      "uses": "1/long rest"
+      "uses": "{counter:indomitable_uses}/long rest"
      }
     ]
    },
@@ -2863,6 +2906,28 @@
     30,
     30,
     30
+   ],
+   "martial_arts_die": [
+    4,
+    4,
+    4,
+    4,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    10,
+    10,
+    10,
+    10
    ]
   },
   "features": {
@@ -2874,27 +2939,64 @@
    "dnd2014:martial-arts": {
     "id": "dnd2014:martial-arts",
     "name": "Martial Arts",
-    "desc": "At 1st level, your practice of martial arts gives you mastery of combat styles that use unarmed strikes and monk weapons, which are shortswords and any simple melee weapons that don't have the two- handed or heavy property.\n\nYou gain the following benefits while you are unarmed or wielding only monk weapons and you aren't wearing armor or wielding a shield:\n\n- You can use Dexterity instead of Strength for the attack and damage rolls of your unarmed strikes and monk weapons.\n\n- You can roll a d4 in place of the normal damage of your unarmed strike or monk weapon. This die changes as you gain monk levels, as shown in the Martial Arts column of Table: The Monk.\n\n- When you use the Attack action with an unarmed strike or a monk weapon on your turn, you can make one unarmed strike as a bonus action. For example, if you take the Attack action and attack with a quarterstaff, you can also make an unarmed strike as a bonus action, assuming you haven't already taken a bonus action this turn.\n\nCertain monasteries use specialized forms of the monk weapons. For example, you might use a club that is two lengths of wood connected by a short chain (called a nunchaku) or a sickle with a shorter, straighter blade (called a kama). Whatever name you use for a monk weapon, you can use the game statistics provided for the weapon."
+    "desc": "At 1st level, your practice of martial arts gives you mastery of combat styles that use unarmed strikes and monk weapons, which are shortswords and any simple melee weapons that don't have the two- handed or heavy property.\n\nYou gain the following benefits while you are unarmed or wielding only monk weapons and you aren't wearing armor or wielding a shield:\n\n- You can use Dexterity instead of Strength for the attack and damage rolls of your unarmed strikes and monk weapons.\n\n- You can roll a d4 in place of the normal damage of your unarmed strike or monk weapon. This die changes as you gain monk levels, as shown in the Martial Arts column of Table: The Monk.\n\n- When you use the Attack action with an unarmed strike or a monk weapon on your turn, you can make one unarmed strike as a bonus action. For example, if you take the Attack action and attack with a quarterstaff, you can also make an unarmed strike as a bonus action, assuming you haven't already taken a bonus action this turn.\n\nCertain monasteries use specialized forms of the monk weapons. For example, you might use a club that is two lengths of wood connected by a short chain (called a nunchaku) or a sickle with a shorter, straighter blade (called a kama). Whatever name you use for a monk weapon, you can use the game statistics provided for the weapon.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "bonus",
+      "name": "Martial Arts strike",
+      "summary": "After the Attack action with an unarmed strike or monk weapon, make one unarmed strike. These use DEX if you like and deal d{counter:martial_arts_die}."
+     }
+    ]
    },
    "dnd2014:ki": {
     "id": "dnd2014:ki",
     "name": "Ki",
-    "desc": "Starting at 2nd level, your training allows you to harness the mystic energy of ki. Your access to this energy is represented by a number of ki points. Your monk level determines the number of points you have, as shown in the Ki Points column of Table: The Monk.\n\nYou can spend these points to fuel various ki features. You start knowing three such features: Flurry of Blows, Patient Defense, and Step of the Wind. You learn more ki features as you gain levels in this class.\n\nWhen you spend a ki point, it is unavailable until you finish a short or long rest, at the end of which you draw all of your expended ki back into yourself. You must spend at least 30 minutes of the rest meditating to regain your ki points.\n\nSome of your ki features require your target to make a saving throw to resist the feature's effects. The saving throw DC is calculated as follows:\n\nKi save DC = 8 + your proficiency bonus + your Wisdom modifier"
+    "desc": "Starting at 2nd level, your training allows you to harness the mystic energy of ki. Your access to this energy is represented by a number of ki points. Your monk level determines the number of points you have, as shown in the Ki Points column of Table: The Monk.\n\nYou can spend these points to fuel various ki features. You start knowing three such features: Flurry of Blows, Patient Defense, and Step of the Wind. You learn more ki features as you gain levels in this class.\n\nWhen you spend a ki point, it is unavailable until you finish a short or long rest, at the end of which you draw all of your expended ki back into yourself. You must spend at least 30 minutes of the rest meditating to regain your ki points.\n\nSome of your ki features require your target to make a saving throw to resist the feature's effects. The saving throw DC is calculated as follows:\n\nKi save DC = 8 + your proficiency bonus + your Wisdom modifier",
+    "grants": [
+     {
+      "type": "resource",
+      "name": "Ki points",
+      "max": "{counter:ki_points}",
+      "per": "short rest"
+     }
+    ]
    },
    "dnd2014:flurry-of-blows": {
     "id": "dnd2014:flurry-of-blows",
     "name": "Flurry of Blows",
-    "desc": "Immediately after you take the Attack action on your turn, you can spend 1 ki point to make two unarmed strikes as a bonus action."
+    "desc": "Immediately after you take the Attack action on your turn, you can spend 1 ki point to make two unarmed strikes as a bonus action.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "bonus",
+      "summary": "After the Attack action, spend 1 ki to make two unarmed strikes."
+     }
+    ]
    },
    "dnd2014:patient-defense": {
     "id": "dnd2014:patient-defense",
     "name": "Patient Defense",
-    "desc": "You can spend 1 ki point to take the Dodge action as a bonus action on your turn."
+    "desc": "You can spend 1 ki point to take the Dodge action as a bonus action on your turn.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "bonus",
+      "summary": "Spend 1 ki to take the Dodge action."
+     }
+    ]
    },
    "dnd2014:step-of-the-wind": {
     "id": "dnd2014:step-of-the-wind",
     "name": "Step of the Wind",
-    "desc": "You can spend 1 ki point to take the Disengage or Dash action as a bonus action on your turn, and your jump distance is doubled for the turn."
+    "desc": "You can spend 1 ki point to take the Disengage or Dash action as a bonus action on your turn, and your jump distance is doubled for the turn.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "bonus",
+      "summary": "Spend 1 ki to Dash or Disengage; your jump distance doubles this turn."
+     }
+    ]
    },
    "dnd2014:unarmored-movement-1": {
     "id": "dnd2014:unarmored-movement-1",
@@ -2909,7 +3011,14 @@
    "dnd2014:deflect-missiles": {
     "id": "dnd2014:deflect-missiles",
     "name": "Deflect Missiles",
-    "desc": "Starting at 3rd level, you can use your reaction to deflect or catch the missile when you are hit by a ranged weapon attack. When you do so, the damage you take from the attack is reduced by 1d10 + your Dexterity modifier + your monk level.\n\nIf you reduce the damage to 0, you can catch the missile if it is small enough for you to hold in one hand and you have at least one hand free. If you catch a missile in this way, you can spend 1 ki point to make a ranged attack with the weapon or piece of ammunition you just caught, as part of the same reaction. You make this attack with proficiency, regardless of your weapon proficiencies, and the missile counts as a monk weapon for the attack, which has a normal range of 20 feet and a long range of 60 feet."
+    "desc": "Starting at 3rd level, you can use your reaction to deflect or catch the missile when you are hit by a ranged weapon attack. When you do so, the damage you take from the attack is reduced by 1d10 + your Dexterity modifier + your monk level.\n\nIf you reduce the damage to 0, you can catch the missile if it is small enough for you to hold in one hand and you have at least one hand free. If you catch a missile in this way, you can spend 1 ki point to make a ranged attack with the weapon or piece of ammunition you just caught, as part of the same reaction. You make this attack with proficiency, regardless of your weapon proficiencies, and the missile counts as a monk weapon for the attack, which has a normal range of 20 feet and a long range of 60 feet.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "reaction",
+      "summary": "When a ranged weapon attack hits you, reduce the damage by 1d10 + {mod:dex} + {level:monk}. At 0, catch it and spend 1 ki to throw it back."
+     }
+    ]
    },
    "dnd2014:monk-ability-score-improvement-1": {
     "id": "dnd2014:monk-ability-score-improvement-1",
@@ -2923,17 +3032,37 @@
    "dnd2014:slow-fall": {
     "id": "dnd2014:slow-fall",
     "name": "Slow Fall",
-    "desc": "Beginning at 4th level, you can use your reaction when you fall to reduce any falling damage you take by an amount equal to five times your monk level."
+    "desc": "Beginning at 4th level, you can use your reaction when you fall to reduce any falling damage you take by an amount equal to five times your monk level.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "reaction",
+      "summary": "When you fall, reduce the falling damage by five times your monk level."
+     }
+    ]
    },
    "dnd2014:monk-extra-attack": {
     "id": "dnd2014:monk-extra-attack",
     "name": "Extra Attack",
-    "desc": "Beginning at 5th level, you can attack twice, instead of once, whenever you take the Attack action on your turn."
+    "desc": "Beginning at 5th level, you can attack twice, instead of once, whenever you take the Attack action on your turn.",
+    "grants": [
+     {
+      "type": "extraAttack",
+      "attacks": 2
+     }
+    ]
    },
    "dnd2014:stunning-strike": {
     "id": "dnd2014:stunning-strike",
     "name": "Stunning Strike",
-    "desc": "Starting at 5th level, you can interfere with the flow of ki in an opponent's body. When you hit another creature with a melee weapon attack, you can spend 1 ki point to attempt a stunning strike. The target must succeed on a Constitution saving throw or be stunned until the end of your next turn."
+    "desc": "Starting at 5th level, you can interfere with the flow of ki in an opponent's body. When you hit another creature with a melee weapon attack, you can spend 1 ki point to attempt a stunning strike. The target must succeed on a Constitution saving throw or be stunned until the end of your next turn.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "other",
+      "summary": "When you hit with a melee weapon attack, spend 1 ki: the target makes a CON save or is stunned until the end of your next turn."
+     }
+    ]
    },
    "dnd2014:ki-empowered-strikes": {
     "id": "dnd2014:ki-empowered-strikes",
@@ -2954,7 +3083,14 @@
    "dnd2014:stillness-of-mind": {
     "id": "dnd2014:stillness-of-mind",
     "name": "Stillness of Mind",
-    "desc": "Starting at 7th level, you can use your action to end one effect on yourself that is causing you to be charmed or frightened."
+    "desc": "Starting at 7th level, you can use your action to end one effect on yourself that is causing you to be charmed or frightened.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "action",
+      "summary": "End one effect on yourself that charms or frightens you."
+     }
+    ]
    },
    "dnd2014:monk-ability-score-improvement-2": {
     "id": "dnd2014:monk-ability-score-improvement-2",
@@ -2998,7 +3134,14 @@
    "dnd2014:diamond-soul": {
     "id": "dnd2014:diamond-soul",
     "name": "Diamond Soul",
-    "desc": "Beginning at 14th level, your mastery of ki grants you proficiency in all saving throws.\n\nAdditionally, whenever you make a saving throw and fail, you can spend 1 ki point to reroll it and take the second result."
+    "desc": "Beginning at 14th level, your mastery of ki grants you proficiency in all saving throws.\n\nAdditionally, whenever you make a saving throw and fail, you can spend 1 ki point to reroll it and take the second result.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "other",
+      "summary": "Spend 1 ki to reroll a failed saving throw (you keep the new roll)."
+     }
+    ]
    },
    "dnd2014:monk-timeless-body": {
     "id": "dnd2014:monk-timeless-body",
@@ -3023,7 +3166,14 @@
    "dnd2014:empty-body": {
     "id": "dnd2014:empty-body",
     "name": "Empty Body",
-    "desc": "Beginning at 18th level, you can use your action to spend 4 ki points to become invisible for 1 minute. During that time, you also have resistance to all damage but force damage.\n\nAdditionally, you can spend 8 ki points to cast the astral projection spell, without needing material components. When you do so, you can't take any other creatures with you."
+    "desc": "Beginning at 18th level, you can use your action to spend 4 ki points to become invisible for 1 minute. During that time, you also have resistance to all damage but force damage.\n\nAdditionally, you can spend 8 ki points to cast the astral projection spell, without needing material components. When you do so, you can't take any other creatures with you.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "action",
+      "summary": "Spend 4 ki: invisible and resistant to all damage but force for 1 minute. Or spend 8 ki to cast astral projection on yourself."
+     }
+    ]
    },
    "dnd2014:monk-ability-score-improvement-5": {
     "id": "dnd2014:monk-ability-score-improvement-5",
@@ -3173,12 +3323,40 @@
    "dnd2014:divine-sense": {
     "id": "dnd2014:divine-sense",
     "name": "Divine Sense",
-    "desc": "The presence of strong evil registers on your senses like a noxious odor, and powerful good rings like heavenly music in your ears. As an action, you can open your awareness to detect such forces. Until the end of your next turn, you know the location of any celestial, fiend, or undead within 60 feet of you that is not behind total cover. You know the type (celestial, fiend, or undead) of any being whose presence you sense, but not its identity. Within the same radius, you also detect the presence of any place or object that has been consecrated or desecrated, as with the hallow spell.\n\nYou can use this feature a number of times equal to 1 + your Charisma modifier. When you finish a long rest, you regain all expended uses."
+    "desc": "The presence of strong evil registers on your senses like a noxious odor, and powerful good rings like heavenly music in your ears. As an action, you can open your awareness to detect such forces. Until the end of your next turn, you know the location of any celestial, fiend, or undead within 60 feet of you that is not behind total cover. You know the type (celestial, fiend, or undead) of any being whose presence you sense, but not its identity. Within the same radius, you also detect the presence of any place or object that has been consecrated or desecrated, as with the hallow spell.\n\nYou can use this feature a number of times equal to 1 + your Charisma modifier. When you finish a long rest, you regain all expended uses.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "action",
+      "summary": "Until the end of your next turn, know where any celestial, fiend or undead within 60 ft is (not behind total cover), and any consecrated or desecrated place."
+     },
+     {
+      "type": "resource",
+      "name": "Divine Sense",
+      "max": "1+{mod:cha}",
+      "per": "long rest"
+     }
+    ]
    },
    "dnd2014:lay-on-hands": {
     "id": "dnd2014:lay-on-hands",
     "name": "Lay on Hands",
-    "desc": "Your blessed touch can heal wounds. You have a pool of healing power that replenishes when you take a long rest. With that pool, you can restore a total number of hit points equal to your paladin level x 5.\n\nAs an action, you can touch a creature and draw power from the pool to restore a number of hit points to that creature, up to the maximum amount remaining in your pool.\n\nAlternatively, you can expend 5 hit points from your pool of healing to cure the target of one disease or neutralize one poison affecting it. You can cure multiple diseases and neutralize multiple poisons with a single use of Lay on Hands, expending hit points separately for each one.\n\nThis feature has no effect on undead and constructs."
+    "desc": "Your blessed touch can heal wounds. You have a pool of healing power that replenishes when you take a long rest. With that pool, you can restore a total number of hit points equal to your paladin level x 5.\n\nAs an action, you can touch a creature and draw power from the pool to restore a number of hit points to that creature, up to the maximum amount remaining in your pool.\n\nAlternatively, you can expend 5 hit points from your pool of healing to cure the target of one disease or neutralize one poison affecting it. You can cure multiple diseases and neutralize multiple poisons with a single use of Lay on Hands, expending hit points separately for each one.\n\nThis feature has no effect on undead and constructs.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "action",
+      "summary": "Touch a creature to restore hit points from your pool, or spend 5 of them to cure one disease or neutralize one poison."
+     },
+     {
+      "type": "resource",
+      "name": "Lay on Hands",
+      "max": "{level:paladin}*5",
+      "unit": "hit points",
+      "per": "long rest",
+      "note": "5 of them cure one disease or neutralize one poison."
+     }
+    ]
    },
    "dnd2014:paladin-fighting-style": {
     "id": "dnd2014:paladin-fighting-style",
@@ -3227,7 +3405,14 @@
    "dnd2014:divine-smite": {
     "id": "dnd2014:divine-smite",
     "name": "Divine Smite",
-    "desc": "Starting at 2nd level, when you hit a creature with a melee weapon attack, you can expend one spell slot to deal radiant damage to the target, in addition to the weapon's damage. The extra damage is 2d8 for a 1st-level spell slot, plus 1d8 for each spell level higher than 1st, to a maximum of 5d8. The damage increases by 1d8 if the target is an undead or a fiend."
+    "desc": "Starting at 2nd level, when you hit a creature with a melee weapon attack, you can expend one spell slot to deal radiant damage to the target, in addition to the weapon's damage. The extra damage is 2d8 for a 1st-level spell slot, plus 1d8 for each spell level higher than 1st, to a maximum of 5d8. The damage increases by 1d8 if the target is an undead or a fiend.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "other",
+      "summary": "When you hit with a melee weapon attack, expend a spell slot: +2d8 radiant, +1d8 for each slot level above 1st (max 5d8), +1d8 more against undead or fiends."
+     }
+    ]
    },
    "dnd2014:divine-health": {
     "id": "dnd2014:divine-health",
@@ -3247,7 +3432,15 @@
    "dnd2014:channel-divinity": {
     "id": "dnd2014:channel-divinity",
     "name": "Channel Divinity",
-    "desc": "Your oath allows you to channel divine energy to fuel magical effects. Each Channel Divinity option provided by your oath explains how to use it.\n\nWhen you use your Channel Divinity, you choose which option to use. You must then finish a short or long rest to use your Channel Divinity again.\n\nSome Channel Divinity effects require saving throws. When you use such an effect from this class, the DC equals your paladin spell save DC."
+    "desc": "Your oath allows you to channel divine energy to fuel magical effects. Each Channel Divinity option provided by your oath explains how to use it.\n\nWhen you use your Channel Divinity, you choose which option to use. You must then finish a short or long rest to use your Channel Divinity again.\n\nSome Channel Divinity effects require saving throws. When you use such an effect from this class, the DC equals your paladin spell save DC.",
+    "grants": [
+     {
+      "type": "resource",
+      "name": "Channel Divinity",
+      "max": "1",
+      "per": "short rest"
+     }
+    ]
    },
    "dnd2014:paladin-ability-score-improvement-1": {
     "id": "dnd2014:paladin-ability-score-improvement-1",
@@ -3261,7 +3454,13 @@
    "dnd2014:paladin-extra-attack": {
     "id": "dnd2014:paladin-extra-attack",
     "name": "Extra Attack",
-    "desc": "Beginning at 5th level, you can attack twice, instead of once, whenever you take the Attack action on your turn."
+    "desc": "Beginning at 5th level, you can attack twice, instead of once, whenever you take the Attack action on your turn.",
+    "grants": [
+     {
+      "type": "extraAttack",
+      "attacks": 2
+     }
+    ]
    },
    "dnd2014:aura-of-protection": {
     "id": "dnd2014:aura-of-protection",
@@ -3291,7 +3490,14 @@
    "dnd2014:improved-divine-smite": {
     "id": "dnd2014:improved-divine-smite",
     "name": "Improved Divine Smite",
-    "desc": "By 11th level, you are so suffused with righteous might that all your melee weapon strikes carry divine power with them. Whenever you hit a creature with a melee weapon, the creature takes an extra 1d8 radiant damage. If you also use your Divine Smite with an attack, you add this damage to the extra damage of your Divine Smite."
+    "desc": "By 11th level, you are so suffused with righteous might that all your melee weapon strikes carry divine power with them. Whenever you hit a creature with a melee weapon, the creature takes an extra 1d8 radiant damage. If you also use your Divine Smite with an attack, you add this damage to the extra damage of your Divine Smite.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "other",
+      "summary": "Every melee weapon hit deals an extra 1d8 radiant."
+     }
+    ]
    },
    "dnd2014:paladin-ability-score-improvement-3": {
     "id": "dnd2014:paladin-ability-score-improvement-3",
@@ -3305,7 +3511,20 @@
    "dnd2014:cleansing-touch": {
     "id": "dnd2014:cleansing-touch",
     "name": "Cleansing Touch",
-    "desc": "Beginning at 14th level, you can use your action to end one spell on yourself or on one willing creature that you touch.\n\nYou can use this feature a number of times equal to your Charisma modifier (a minimum of once). You regain expended uses when you finish a long rest."
+    "desc": "Beginning at 14th level, you can use your action to end one spell on yourself or on one willing creature that you touch.\n\nYou can use this feature a number of times equal to your Charisma modifier (a minimum of once). You regain expended uses when you finish a long rest.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "action",
+      "summary": "End one spell on yourself or on a willing creature you touch."
+     },
+     {
+      "type": "resource",
+      "name": "Cleansing Touch",
+      "max": "{mod:cha}",
+      "per": "long rest"
+     }
+    ]
    },
    "dnd2014:sacred-oath-improvement-2": {
     "id": "dnd2014:sacred-oath-improvement-2",
@@ -4153,7 +4372,14 @@
    "dnd2014:hide-in-plain-sight": {
     "id": "dnd2014:hide-in-plain-sight",
     "name": "Hide in Plain Sight",
-    "desc": "Starting at 10th level, you can spend 1 minute creating camouflage for yourself. You must have access to fresh mud, dirt, plants, soot, and other naturally occurring materials with which to create your camouflage.\n\nOnce you are camouflaged in this way, you can try to hide by pressing yourself up against a solid surface, such as a tree or wall, that is at least as tall and wide as you are. You gain a +10 bonus to Dexterity (Stealth) checks as long as you remain there without moving or taking actions. Once you move or take an action or a reaction, you must camouflage yourself again to gain this benefit."
+    "desc": "Starting at 10th level, you can spend 1 minute creating camouflage for yourself. You must have access to fresh mud, dirt, plants, soot, and other naturally occurring materials with which to create your camouflage.\n\nOnce you are camouflaged in this way, you can try to hide by pressing yourself up against a solid surface, such as a tree or wall, that is at least as tall and wide as you are. You gain a +10 bonus to Dexterity (Stealth) checks as long as you remain there without moving or taking actions. Once you move or take an action or a reaction, you must camouflage yourself again to gain this benefit.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "other",
+      "summary": "Spend 1 minute camouflaging yourself: +10 to Stealth checks while you stay still against a solid surface."
+     }
+    ]
    },
    "dnd2014:ranger-archetype-improvement-2": {
     "id": "dnd2014:ranger-archetype-improvement-2",
@@ -4258,7 +4484,14 @@
    "dnd2014:vanish": {
     "id": "dnd2014:vanish",
     "name": "Vanish",
-    "desc": "Starting at 14th level, you can use the Hide action as a bonus action on your turn. Also, you can't be tracked by nonmagical means, unless you choose to leave a trail."
+    "desc": "Starting at 14th level, you can use the Hide action as a bonus action on your turn. Also, you can't be tracked by nonmagical means, unless you choose to leave a trail.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "bonus",
+      "summary": "Take the Hide action. You can’t be tracked by nonmagical means unless you choose to leave a trail."
+     }
+    ]
    },
    "dnd2014:ranger-archetype-improvement-3": {
     "id": "dnd2014:ranger-archetype-improvement-3",
@@ -4292,7 +4525,14 @@
    "dnd2014:foe-slayer": {
     "id": "dnd2014:foe-slayer",
     "name": "Foe Slayer",
-    "desc": "At 20th level, you become an unparalleled hunter of your enemies. Once on each of your turns, you can add your Wisdom modifier to the attack roll or the damage roll of an attack you make against one of your favored enemies. You can choose to use this feature before or after the roll, but before any effects of the roll are applied."
+    "desc": "At 20th level, you become an unparalleled hunter of your enemies. Once on each of your turns, you can add your Wisdom modifier to the attack roll or the damage roll of an attack you make against one of your favored enemies. You can choose to use this feature before or after the roll, but before any effects of the roll are applied.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "other",
+      "summary": "Once on each of your turns, add {mod:wis} to an attack or damage roll against one of your favored enemies."
+     }
+    ]
    }
   },
   "spellcasting": {
@@ -4671,7 +4911,30 @@
     "dnd2014:stroke-of-luck"
    ]
   },
-  "counters": {},
+  "counters": {
+   "sneak_attack_dice": [
+    1,
+    1,
+    2,
+    2,
+    3,
+    3,
+    4,
+    4,
+    5,
+    5,
+    6,
+    6,
+    7,
+    7,
+    8,
+    8,
+    9,
+    9,
+    10,
+    10
+   ]
+  },
   "features": {
    "dnd2014:rogue-expertise-1": {
     "id": "dnd2014:rogue-expertise-1",
@@ -4705,7 +4968,14 @@
    "dnd2014:sneak-attack": {
     "id": "dnd2014:sneak-attack",
     "name": "Sneak Attack",
-    "desc": "Beginning at 1st level, you know how to strike subtly and exploit a foe's distraction. Once per turn, you can deal an extra 1d6 damage to one creature you hit with an attack if you have advantage on the attack roll. The attack must use a finesse or a ranged weapon.\n\nYou don't need advantage on the attack roll if another enemy of the target is within 5 feet of it, that enemy isn't incapacitated, and you don't have disadvantage on the attack roll.\n\nThe amount of the extra damage increases as you gain levels in this class, as shown in the Sneak Attack column of the Rogue table."
+    "desc": "Beginning at 1st level, you know how to strike subtly and exploit a foe's distraction. Once per turn, you can deal an extra 1d6 damage to one creature you hit with an attack if you have advantage on the attack roll. The attack must use a finesse or a ranged weapon.\n\nYou don't need advantage on the attack roll if another enemy of the target is within 5 feet of it, that enemy isn't incapacitated, and you don't have disadvantage on the attack roll.\n\nThe amount of the extra damage increases as you gain levels in this class, as shown in the Sneak Attack column of the Rogue table.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "other",
+      "summary": "Once per turn, +{counter:sneak_attack_dice}d6 on a hit with a finesse or ranged weapon, if you have advantage, or an ally is within 5 ft of the target and you don’t have disadvantage."
+     }
+    ]
    },
    "dnd2014:thieves-cant": {
     "id": "dnd2014:thieves-cant",
@@ -4715,7 +4985,14 @@
    "dnd2014:cunning-action": {
     "id": "dnd2014:cunning-action",
     "name": "Cunning Action",
-    "desc": "Starting at 2nd level, your quick thinking and agility allow you to move and act quickly. You can take a bonus action on each of your turns in combat. This action can be used only to take the Dash, Disengage, or Hide action."
+    "desc": "Starting at 2nd level, your quick thinking and agility allow you to move and act quickly. You can take a bonus action on each of your turns in combat. This action can be used only to take the Dash, Disengage, or Hide action.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "bonus",
+      "summary": "Dash, Disengage or Hide."
+     }
+    ]
    },
    "dnd2014:roguish-archetype": {
     "id": "dnd2014:roguish-archetype",
@@ -4734,7 +5011,14 @@
    "dnd2014:uncanny-dodge": {
     "id": "dnd2014:uncanny-dodge",
     "name": "Uncanny Dodge",
-    "desc": "Starting at 5th level, when an attacker that you can see hits you with an attack, you can use your reaction to halve the attack's damage against you."
+    "desc": "Starting at 5th level, when an attacker that you can see hits you with an attack, you can use your reaction to halve the attack's damage against you.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "reaction",
+      "summary": "When an attacker you can see hits you, halve the attack’s damage."
+     }
+    ]
    },
    "dnd2014:rogue-expertise-2": {
     "id": "dnd2014:rogue-expertise-2",
@@ -4856,7 +5140,15 @@
    "dnd2014:stroke-of-luck": {
     "id": "dnd2014:stroke-of-luck",
     "name": "Stroke of Luck",
-    "desc": "At 20th level, you have an uncanny knack for succeeding when you need to. If your attack misses a target within range, you can turn the miss into a hit. Alternatively, if you fail an ability check, you can treat the d20 roll as a 20.\n\nOnce you use this feature, you can't use it again until you finish a short or long rest."
+    "desc": "At 20th level, you have an uncanny knack for succeeding when you need to. If your attack misses a target within range, you can turn the miss into a hit. Alternatively, if you fail an ability check, you can treat the d20 roll as a 20.\n\nOnce you use this feature, you can't use it again until you finish a short or long rest.",
+    "grants": [
+     {
+      "type": "resource",
+      "name": "Stroke of Luck",
+      "max": "1",
+      "per": "short rest"
+     }
+    ]
    }
   }
  },
@@ -5009,17 +5301,41 @@
    "dnd2014:font-of-magic": {
     "id": "dnd2014:font-of-magic",
     "name": "Font of Magic",
-    "desc": "At 2nd level, you tap into a deep wellspring of magic within yourself. This wellspring is represented by sorcery points, which allow you to create a variety of magical effects.\n\nSorcery Points\n\nYou have 2 sorcery points, and you gain more as you reach higher levels, as shown in the Sorcery Points column of the Sorcerer table. You can never have more sorcery points than shown on the table for your level. You regain all spent sorcery points when you finish a long rest."
+    "desc": "At 2nd level, you tap into a deep wellspring of magic within yourself. This wellspring is represented by sorcery points, which allow you to create a variety of magical effects.\n\nSorcery Points\n\nYou have 2 sorcery points, and you gain more as you reach higher levels, as shown in the Sorcery Points column of the Sorcerer table. You can never have more sorcery points than shown on the table for your level. You regain all spent sorcery points when you finish a long rest.",
+    "grants": [
+     {
+      "type": "resource",
+      "name": "Sorcery points",
+      "max": "{counter:sorcery_points}",
+      "per": "long rest"
+     }
+    ]
    },
    "dnd2014:flexible-casting-creating-spell-slots": {
     "id": "dnd2014:flexible-casting-creating-spell-slots",
     "name": "Flexible Casting: Creating Spell Slots",
-    "desc": "You can transform unexpended sorcery points into one spell slot as a bonus action on your turn. The Creating Spell Slots table shows the cost of creating a spell slot of a given level. You can create spell slots no higher in level than 5th.\n\nAny spell slot you create with this feature vanishes when you finish a long rest."
+    "desc": "You can transform unexpended sorcery points into one spell slot as a bonus action on your turn. The Creating Spell Slots table shows the cost of creating a spell slot of a given level. You can create spell slots no higher in level than 5th.\n\nAny spell slot you create with this feature vanishes when you finish a long rest.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "bonus",
+      "name": "Flexible Casting: make a slot",
+      "summary": "Spend sorcery points for a spell slot: 1st 2, 2nd 3, 3rd 5, 4th 6, 5th 7 (no higher than 5th; they vanish at a long rest)."
+     }
+    ]
    },
    "dnd2014:flexible-casting-converting-spell-slot": {
     "id": "dnd2014:flexible-casting-converting-spell-slot",
     "name": "Flexible Casting: Converting Spell Slot",
-    "desc": "As a bonus action on your turn, you can expend one spell slot and gain a number of sorcery points equal to the slot's level.."
+    "desc": "As a bonus action on your turn, you can expend one spell slot and gain a number of sorcery points equal to the slot's level..",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "bonus",
+      "name": "Flexible Casting: slot to points",
+      "summary": "Expend a spell slot to gain sorcery points equal to its level."
+     }
+    ]
    },
    "dnd2014:metamagic-1": {
     "id": "dnd2014:metamagic-1",
@@ -5032,42 +5348,106 @@
       {
        "id": "dnd2014:metamagic-careful-spell",
        "name": "Metamagic: Careful Spell",
-       "desc": "When you cast a spell that forces other creatures to make a saving throw, you can protect some of those creatures from the spell's full force. To do so, you spend 1 sorcery point and choose a number of those creatures up to your Charisma modifier (minimum of one creature). A chosen creature automatically succeeds on its saving throw against the spell."
+       "desc": "When you cast a spell that forces other creatures to make a saving throw, you can protect some of those creatures from the spell's full force. To do so, you spend 1 sorcery point and choose a number of those creatures up to your Charisma modifier (minimum of one creature). A chosen creature automatically succeeds on its saving throw against the spell.",
+       "grants": [
+        {
+         "type": "action",
+         "economy": "other",
+         "name": "Careful Spell",
+         "summary": "1 sorcery point, casting a spell that forces a save: up to {mod:cha} creatures of your choice automatically succeed."
+        }
+       ]
       },
       {
        "id": "dnd2014:metamagic-distant-spell",
        "name": "Metamagic: Distant Spell",
-       "desc": "When you cast a spell that has a range of 5 feet or greater, you can spend 1 sorcery point to double the range of the spell.\n\nWhen you cast a spell that has a range of touch, you can spend 1 sorcery point to make the range of the spell 30 feet."
+       "desc": "When you cast a spell that has a range of 5 feet or greater, you can spend 1 sorcery point to double the range of the spell.\n\nWhen you cast a spell that has a range of touch, you can spend 1 sorcery point to make the range of the spell 30 feet.",
+       "grants": [
+        {
+         "type": "action",
+         "economy": "other",
+         "name": "Distant Spell",
+         "summary": "1 sorcery point: double a spell’s range, or give a touch spell a range of 30 ft."
+        }
+       ]
       },
       {
        "id": "dnd2014:metamagic-empowered-spell",
        "name": "Metamagic: Empowered Spell",
-       "desc": "When you roll damage for a spell, you can spend 1 sorcery point to reroll a number of the damage dice up to your Charisma modifier (minimum of one). You must use the new rolls.\n\nYou can use Empowered Spell even if you have already used a different Metamagic option during the casting of the spell."
+       "desc": "When you roll damage for a spell, you can spend 1 sorcery point to reroll a number of the damage dice up to your Charisma modifier (minimum of one). You must use the new rolls.\n\nYou can use Empowered Spell even if you have already used a different Metamagic option during the casting of the spell.",
+       "grants": [
+        {
+         "type": "action",
+         "economy": "other",
+         "name": "Empowered Spell",
+         "summary": "1 sorcery point: reroll up to {mod:cha} of a spell’s damage dice (works with another Metamagic)."
+        }
+       ]
       },
       {
        "id": "dnd2014:metamagic-extended-spell",
        "name": "Metamagic: Extended Spell",
-       "desc": "When you cast a spell that has a duration of 1 minute or longer, you can spend 1 sorcery point to double its duration, to a maximum duration of 24 hours."
+       "desc": "When you cast a spell that has a duration of 1 minute or longer, you can spend 1 sorcery point to double its duration, to a maximum duration of 24 hours.",
+       "grants": [
+        {
+         "type": "action",
+         "economy": "other",
+         "name": "Extended Spell",
+         "summary": "1 sorcery point: double a duration of 1 minute or longer (up to 24 hours)."
+        }
+       ]
       },
       {
        "id": "dnd2014:metamagic-heightened-spell",
        "name": "Metamagic: Heightened Spell",
-       "desc": "When you cast a spell that forces a creature to make a saving throw to resist its effects, you can spend 3 sorcery points to give one target of the spell disadvantage on its first saving throw made against the spell."
+       "desc": "When you cast a spell that forces a creature to make a saving throw to resist its effects, you can spend 3 sorcery points to give one target of the spell disadvantage on its first saving throw made against the spell.",
+       "grants": [
+        {
+         "type": "action",
+         "economy": "other",
+         "name": "Heightened Spell",
+         "summary": "3 sorcery points: one target has disadvantage on its first save against the spell."
+        }
+       ]
       },
       {
        "id": "dnd2014:metamagic-quickened-spell",
        "name": "Metamagic: Quickened Spell",
-       "desc": "When you cast a spell that has a casting time of 1 action, you can spend 2 sorcery points to change the casting time to 1 bonus action for this casting."
+       "desc": "When you cast a spell that has a casting time of 1 action, you can spend 2 sorcery points to change the casting time to 1 bonus action for this casting.",
+       "grants": [
+        {
+         "type": "action",
+         "economy": "bonus",
+         "name": "Quickened Spell",
+         "summary": "2 sorcery points: cast a spell with a casting time of 1 action as a bonus action."
+        }
+       ]
       },
       {
        "id": "dnd2014:metamagic-subtle-spell",
        "name": "Metamagic: Subtle Spell",
-       "desc": "When you cast a spell, you can spend 1 sorcery point to cast it without any somatic or verbal components."
+       "desc": "When you cast a spell, you can spend 1 sorcery point to cast it without any somatic or verbal components.",
+       "grants": [
+        {
+         "type": "action",
+         "economy": "other",
+         "name": "Subtle Spell",
+         "summary": "1 sorcery point: cast a spell without verbal or somatic components."
+        }
+       ]
       },
       {
        "id": "dnd2014:metamagic-twinned-spell",
        "name": "Metamagic: Twinned Spell",
-       "desc": "When you cast a spell that targets only one creature and doesn't have a range of self, you can spend a number of sorcery points equal to the spell's level to target a second creature in range with the same spell (1 sorcery point if the spell is a cantrip).\n\nTo be eligible, a spell must be incapable of targeting more than one creature at the spell's current level. For example, magic missile and scorching ray aren't eligible, but ray of frost is."
+       "desc": "When you cast a spell that targets only one creature and doesn't have a range of self, you can spend a number of sorcery points equal to the spell's level to target a second creature in range with the same spell (1 sorcery point if the spell is a cantrip).\n\nTo be eligible, a spell must be incapable of targeting more than one creature at the spell's current level. For example, magic missile and scorching ray aren't eligible, but ray of frost is.",
+       "grants": [
+        {
+         "type": "action",
+         "economy": "other",
+         "name": "Twinned Spell",
+         "summary": "Sorcery points equal to the spell’s level (1 for a cantrip): a spell that targets one creature (and not only you) targets a second one in range."
+        }
+       ]
       }
      ]
     }
@@ -5107,42 +5487,106 @@
       {
        "id": "dnd2014:metamagic-careful-spell",
        "name": "Metamagic: Careful Spell",
-       "desc": "When you cast a spell that forces other creatures to make a saving throw, you can protect some of those creatures from the spell's full force. To do so, you spend 1 sorcery point and choose a number of those creatures up to your Charisma modifier (minimum of one creature). A chosen creature automatically succeeds on its saving throw against the spell."
+       "desc": "When you cast a spell that forces other creatures to make a saving throw, you can protect some of those creatures from the spell's full force. To do so, you spend 1 sorcery point and choose a number of those creatures up to your Charisma modifier (minimum of one creature). A chosen creature automatically succeeds on its saving throw against the spell.",
+       "grants": [
+        {
+         "type": "action",
+         "economy": "other",
+         "name": "Careful Spell",
+         "summary": "1 sorcery point, casting a spell that forces a save: up to {mod:cha} creatures of your choice automatically succeed."
+        }
+       ]
       },
       {
        "id": "dnd2014:metamagic-distant-spell",
        "name": "Metamagic: Distant Spell",
-       "desc": "When you cast a spell that has a range of 5 feet or greater, you can spend 1 sorcery point to double the range of the spell.\n\nWhen you cast a spell that has a range of touch, you can spend 1 sorcery point to make the range of the spell 30 feet."
+       "desc": "When you cast a spell that has a range of 5 feet or greater, you can spend 1 sorcery point to double the range of the spell.\n\nWhen you cast a spell that has a range of touch, you can spend 1 sorcery point to make the range of the spell 30 feet.",
+       "grants": [
+        {
+         "type": "action",
+         "economy": "other",
+         "name": "Distant Spell",
+         "summary": "1 sorcery point: double a spell’s range, or give a touch spell a range of 30 ft."
+        }
+       ]
       },
       {
        "id": "dnd2014:metamagic-empowered-spell",
        "name": "Metamagic: Empowered Spell",
-       "desc": "When you roll damage for a spell, you can spend 1 sorcery point to reroll a number of the damage dice up to your Charisma modifier (minimum of one). You must use the new rolls.\n\nYou can use Empowered Spell even if you have already used a different Metamagic option during the casting of the spell."
+       "desc": "When you roll damage for a spell, you can spend 1 sorcery point to reroll a number of the damage dice up to your Charisma modifier (minimum of one). You must use the new rolls.\n\nYou can use Empowered Spell even if you have already used a different Metamagic option during the casting of the spell.",
+       "grants": [
+        {
+         "type": "action",
+         "economy": "other",
+         "name": "Empowered Spell",
+         "summary": "1 sorcery point: reroll up to {mod:cha} of a spell’s damage dice (works with another Metamagic)."
+        }
+       ]
       },
       {
        "id": "dnd2014:metamagic-extended-spell",
        "name": "Metamagic: Extended Spell",
-       "desc": "When you cast a spell that has a duration of 1 minute or longer, you can spend 1 sorcery point to double its duration, to a maximum duration of 24 hours."
+       "desc": "When you cast a spell that has a duration of 1 minute or longer, you can spend 1 sorcery point to double its duration, to a maximum duration of 24 hours.",
+       "grants": [
+        {
+         "type": "action",
+         "economy": "other",
+         "name": "Extended Spell",
+         "summary": "1 sorcery point: double a duration of 1 minute or longer (up to 24 hours)."
+        }
+       ]
       },
       {
        "id": "dnd2014:metamagic-heightened-spell",
        "name": "Metamagic: Heightened Spell",
-       "desc": "When you cast a spell that forces a creature to make a saving throw to resist its effects, you can spend 3 sorcery points to give one target of the spell disadvantage on its first saving throw made against the spell."
+       "desc": "When you cast a spell that forces a creature to make a saving throw to resist its effects, you can spend 3 sorcery points to give one target of the spell disadvantage on its first saving throw made against the spell.",
+       "grants": [
+        {
+         "type": "action",
+         "economy": "other",
+         "name": "Heightened Spell",
+         "summary": "3 sorcery points: one target has disadvantage on its first save against the spell."
+        }
+       ]
       },
       {
        "id": "dnd2014:metamagic-quickened-spell",
        "name": "Metamagic: Quickened Spell",
-       "desc": "When you cast a spell that has a casting time of 1 action, you can spend 2 sorcery points to change the casting time to 1 bonus action for this casting."
+       "desc": "When you cast a spell that has a casting time of 1 action, you can spend 2 sorcery points to change the casting time to 1 bonus action for this casting.",
+       "grants": [
+        {
+         "type": "action",
+         "economy": "bonus",
+         "name": "Quickened Spell",
+         "summary": "2 sorcery points: cast a spell with a casting time of 1 action as a bonus action."
+        }
+       ]
       },
       {
        "id": "dnd2014:metamagic-subtle-spell",
        "name": "Metamagic: Subtle Spell",
-       "desc": "When you cast a spell, you can spend 1 sorcery point to cast it without any somatic or verbal components."
+       "desc": "When you cast a spell, you can spend 1 sorcery point to cast it without any somatic or verbal components.",
+       "grants": [
+        {
+         "type": "action",
+         "economy": "other",
+         "name": "Subtle Spell",
+         "summary": "1 sorcery point: cast a spell without verbal or somatic components."
+        }
+       ]
       },
       {
        "id": "dnd2014:metamagic-twinned-spell",
        "name": "Metamagic: Twinned Spell",
-       "desc": "When you cast a spell that targets only one creature and doesn't have a range of self, you can spend a number of sorcery points equal to the spell's level to target a second creature in range with the same spell (1 sorcery point if the spell is a cantrip).\n\nTo be eligible, a spell must be incapable of targeting more than one creature at the spell's current level. For example, magic missile and scorching ray aren't eligible, but ray of frost is."
+       "desc": "When you cast a spell that targets only one creature and doesn't have a range of self, you can spend a number of sorcery points equal to the spell's level to target a second creature in range with the same spell (1 sorcery point if the spell is a cantrip).\n\nTo be eligible, a spell must be incapable of targeting more than one creature at the spell's current level. For example, magic missile and scorching ray aren't eligible, but ray of frost is.",
+       "grants": [
+        {
+         "type": "action",
+         "economy": "other",
+         "name": "Twinned Spell",
+         "summary": "Sorcery points equal to the spell’s level (1 for a cantrip): a spell that targets one creature (and not only you) targets a second one in range."
+        }
+       ]
       }
      ]
     }
@@ -5182,42 +5626,106 @@
       {
        "id": "dnd2014:metamagic-careful-spell",
        "name": "Metamagic: Careful Spell",
-       "desc": "When you cast a spell that forces other creatures to make a saving throw, you can protect some of those creatures from the spell's full force. To do so, you spend 1 sorcery point and choose a number of those creatures up to your Charisma modifier (minimum of one creature). A chosen creature automatically succeeds on its saving throw against the spell."
+       "desc": "When you cast a spell that forces other creatures to make a saving throw, you can protect some of those creatures from the spell's full force. To do so, you spend 1 sorcery point and choose a number of those creatures up to your Charisma modifier (minimum of one creature). A chosen creature automatically succeeds on its saving throw against the spell.",
+       "grants": [
+        {
+         "type": "action",
+         "economy": "other",
+         "name": "Careful Spell",
+         "summary": "1 sorcery point, casting a spell that forces a save: up to {mod:cha} creatures of your choice automatically succeed."
+        }
+       ]
       },
       {
        "id": "dnd2014:metamagic-distant-spell",
        "name": "Metamagic: Distant Spell",
-       "desc": "When you cast a spell that has a range of 5 feet or greater, you can spend 1 sorcery point to double the range of the spell.\n\nWhen you cast a spell that has a range of touch, you can spend 1 sorcery point to make the range of the spell 30 feet."
+       "desc": "When you cast a spell that has a range of 5 feet or greater, you can spend 1 sorcery point to double the range of the spell.\n\nWhen you cast a spell that has a range of touch, you can spend 1 sorcery point to make the range of the spell 30 feet.",
+       "grants": [
+        {
+         "type": "action",
+         "economy": "other",
+         "name": "Distant Spell",
+         "summary": "1 sorcery point: double a spell’s range, or give a touch spell a range of 30 ft."
+        }
+       ]
       },
       {
        "id": "dnd2014:metamagic-empowered-spell",
        "name": "Metamagic: Empowered Spell",
-       "desc": "When you roll damage for a spell, you can spend 1 sorcery point to reroll a number of the damage dice up to your Charisma modifier (minimum of one). You must use the new rolls.\n\nYou can use Empowered Spell even if you have already used a different Metamagic option during the casting of the spell."
+       "desc": "When you roll damage for a spell, you can spend 1 sorcery point to reroll a number of the damage dice up to your Charisma modifier (minimum of one). You must use the new rolls.\n\nYou can use Empowered Spell even if you have already used a different Metamagic option during the casting of the spell.",
+       "grants": [
+        {
+         "type": "action",
+         "economy": "other",
+         "name": "Empowered Spell",
+         "summary": "1 sorcery point: reroll up to {mod:cha} of a spell’s damage dice (works with another Metamagic)."
+        }
+       ]
       },
       {
        "id": "dnd2014:metamagic-extended-spell",
        "name": "Metamagic: Extended Spell",
-       "desc": "When you cast a spell that has a duration of 1 minute or longer, you can spend 1 sorcery point to double its duration, to a maximum duration of 24 hours."
+       "desc": "When you cast a spell that has a duration of 1 minute or longer, you can spend 1 sorcery point to double its duration, to a maximum duration of 24 hours.",
+       "grants": [
+        {
+         "type": "action",
+         "economy": "other",
+         "name": "Extended Spell",
+         "summary": "1 sorcery point: double a duration of 1 minute or longer (up to 24 hours)."
+        }
+       ]
       },
       {
        "id": "dnd2014:metamagic-heightened-spell",
        "name": "Metamagic: Heightened Spell",
-       "desc": "When you cast a spell that forces a creature to make a saving throw to resist its effects, you can spend 3 sorcery points to give one target of the spell disadvantage on its first saving throw made against the spell."
+       "desc": "When you cast a spell that forces a creature to make a saving throw to resist its effects, you can spend 3 sorcery points to give one target of the spell disadvantage on its first saving throw made against the spell.",
+       "grants": [
+        {
+         "type": "action",
+         "economy": "other",
+         "name": "Heightened Spell",
+         "summary": "3 sorcery points: one target has disadvantage on its first save against the spell."
+        }
+       ]
       },
       {
        "id": "dnd2014:metamagic-quickened-spell",
        "name": "Metamagic: Quickened Spell",
-       "desc": "When you cast a spell that has a casting time of 1 action, you can spend 2 sorcery points to change the casting time to 1 bonus action for this casting."
+       "desc": "When you cast a spell that has a casting time of 1 action, you can spend 2 sorcery points to change the casting time to 1 bonus action for this casting.",
+       "grants": [
+        {
+         "type": "action",
+         "economy": "bonus",
+         "name": "Quickened Spell",
+         "summary": "2 sorcery points: cast a spell with a casting time of 1 action as a bonus action."
+        }
+       ]
       },
       {
        "id": "dnd2014:metamagic-subtle-spell",
        "name": "Metamagic: Subtle Spell",
-       "desc": "When you cast a spell, you can spend 1 sorcery point to cast it without any somatic or verbal components."
+       "desc": "When you cast a spell, you can spend 1 sorcery point to cast it without any somatic or verbal components.",
+       "grants": [
+        {
+         "type": "action",
+         "economy": "other",
+         "name": "Subtle Spell",
+         "summary": "1 sorcery point: cast a spell without verbal or somatic components."
+        }
+       ]
       },
       {
        "id": "dnd2014:metamagic-twinned-spell",
        "name": "Metamagic: Twinned Spell",
-       "desc": "When you cast a spell that targets only one creature and doesn't have a range of self, you can spend a number of sorcery points equal to the spell's level to target a second creature in range with the same spell (1 sorcery point if the spell is a cantrip).\n\nTo be eligible, a spell must be incapable of targeting more than one creature at the spell's current level. For example, magic missile and scorching ray aren't eligible, but ray of frost is."
+       "desc": "When you cast a spell that targets only one creature and doesn't have a range of self, you can spend a number of sorcery points equal to the spell's level to target a second creature in range with the same spell (1 sorcery point if the spell is a cantrip).\n\nTo be eligible, a spell must be incapable of targeting more than one creature at the spell's current level. For example, magic missile and scorching ray aren't eligible, but ray of frost is.",
+       "grants": [
+        {
+         "type": "action",
+         "economy": "other",
+         "name": "Twinned Spell",
+         "summary": "Sorcery points equal to the spell’s level (1 for a cantrip): a spell that targets one creature (and not only you) targets a second one in range."
+        }
+       ]
       }
      ]
     }
@@ -5768,6 +6276,14 @@
        "desc": "You can now inscribe magical rituals in your Book of Shadows. Choose two 1st-level spells that have the ritual tag from any class's spell list (the two needn't be from the same list). The spells appear in the book and don't count against the number of spells you know. With your Book of Shadows in hand, you can cast the chosen spells as rituals. You can't cast the spells except as rituals, unless you've learned them by some other means. You can also cast a warlock spell you know as a ritual if it has the ritual tag.\n\nOn your adventures, you can add other ritual spells to your Book of Shadows. When you find such a spell, you can add it to the book if the spell's level is equal to or less than half your warlock level (rounded up) and if you can spare the time to transcribe the spell. For each level of the spell, the transcription process takes 2 hours and costs 50 gp for the rare inks needed to inscribe it.",
        "prereq": {
         "option": "dnd2014:pact-of-the-tome"
+       },
+       "choice": {
+        "kind": "spell",
+        "pick": 2,
+        "filter": {
+         "level": 1,
+         "ritual": true
+        }
        }
       },
       {
@@ -5982,6 +6498,11 @@
        "desc": "You learn the find familiar spell and can cast it as a ritual. The spell doesn't count against your number of spells known.\n\nWhen you cast the spell, you can choose one of the normal forms for your familiar or one of the following special forms: imp, pseudodragon, quasit, or sprite.\n\nAdditionally, when you take the Attack action, you can forgo one of your own attacks to allow your familiar to make one attack of its own with its reaction.\n\nYour familiar is more cunning than a typical familiar. Its default form can be a reflection of your patron, with imps and quasits tied to the Fiend.",
        "grants": [
         {
+         "type": "spell",
+         "spell": "dnd2014:find-familiar",
+         "note": "ritual; doesn't count against spells known"
+        },
+        {
          "type": "action",
          "economy": "other",
          "name": "Pact familiar",
@@ -6005,7 +6526,14 @@
       {
        "id": "dnd2014:pact-of-the-tome",
        "name": "Pact of the Tome",
-       "desc": "Your patron gives you a grimoire called a Book of Shadows. When you gain this feature, choose three cantrips from any class's spell list (the three needn't be from the same list). While the book is on your person, you can cast those cantrips at will. They don't count against your number of cantrips known. If they don't appear on the warlock spell list, they are nonetheless warlock spells for you.\n\nIf you lose your Book of Shadows, you can perform a 1-hour ceremony to receive a replacement from your patron. This ceremony can be performed during a short or long rest, and it destroys the previous book. The book turns to ash when you die.\n\nYour Book of Shadows could be a weighty tome bound in demon hide studded with iron, holding spells of conjuration and a wealth of forbidden lore about the sinister regions of the cosmos, a gift of the Fiend."
+       "desc": "Your patron gives you a grimoire called a Book of Shadows. When you gain this feature, choose three cantrips from any class's spell list (the three needn't be from the same list). While the book is on your person, you can cast those cantrips at will. They don't count against your number of cantrips known. If they don't appear on the warlock spell list, they are nonetheless warlock spells for you.\n\nIf you lose your Book of Shadows, you can perform a 1-hour ceremony to receive a replacement from your patron. This ceremony can be performed during a short or long rest, and it destroys the previous book. The book turns to ash when you die.\n\nYour Book of Shadows could be a weighty tome bound in demon hide studded with iron, holding spells of conjuration and a wealth of forbidden lore about the sinister regions of the cosmos, a gift of the Fiend.",
+       "choice": {
+        "kind": "spell",
+        "pick": 3,
+        "filter": {
+         "level": 0
+        }
+       }
       }
      ]
     }
@@ -6043,7 +6571,23 @@
    "dnd2014:mystic-arcanum-6th-level": {
     "id": "dnd2014:mystic-arcanum-6th-level",
     "name": "Mystic Arcanum (6th level)",
-    "desc": "At 11th level, your patron bestows upon you a magical secret called an arcanum. Choose one 6th- level spell from the warlock spell list as this arcanum.\n\nYou can cast your arcanum spell once without expending a spell slot. You must finish a long rest before you can do so again.\n\nAt higher levels, you gain more warlock spells of your choice that can be cast in this way: one 7th- level spell at 13th level, one 8th-level spell at 15th level, and one 9th-level spell at 17th level. You regain all uses of your Mystic Arcanum when you finish a long rest."
+    "desc": "At 11th level, your patron bestows upon you a magical secret called an arcanum. Choose one 6th- level spell from the warlock spell list as this arcanum.\n\nYou can cast your arcanum spell once without expending a spell slot. You must finish a long rest before you can do so again.\n\nAt higher levels, you gain more warlock spells of your choice that can be cast in this way: one 7th- level spell at 13th level, one 8th-level spell at 15th level, and one 9th-level spell at 17th level. You regain all uses of your Mystic Arcanum when you finish a long rest.",
+    "grants": [
+     {
+      "type": "resource",
+      "name": "Mystic Arcanum (6th level)",
+      "max": "1",
+      "per": "long rest"
+     }
+    ],
+    "choice": {
+     "kind": "spell",
+     "pick": 1,
+     "filter": {
+      "class": "dnd2014:warlock",
+      "level": 6
+     }
+    }
    },
    "dnd2014:warlock-ability-score-improvement-3": {
     "id": "dnd2014:warlock-ability-score-improvement-3",
@@ -6057,7 +6601,23 @@
    "dnd2014:mystic-arcanum-7th-level": {
     "id": "dnd2014:mystic-arcanum-7th-level",
     "name": "Mystic Arcanum (7th level)",
-    "desc": "At 11th level, your patron bestows upon you a magical secret called an arcanum. Choose one 6th- level spell from the warlock spell list as this arcanum.\n\nYou can cast your arcanum spell once without expending a spell slot. You must finish a long rest before you can do so again.\n\nAt higher levels, you gain more warlock spells of your choice that can be cast in this way: one 7th- level spell at 13th level, one 8th-level spell at 15th level, and one 9th-level spell at 17th level. You regain all uses of your Mystic Arcanum when you finish a long rest."
+    "desc": "At 11th level, your patron bestows upon you a magical secret called an arcanum. Choose one 6th- level spell from the warlock spell list as this arcanum.\n\nYou can cast your arcanum spell once without expending a spell slot. You must finish a long rest before you can do so again.\n\nAt higher levels, you gain more warlock spells of your choice that can be cast in this way: one 7th- level spell at 13th level, one 8th-level spell at 15th level, and one 9th-level spell at 17th level. You regain all uses of your Mystic Arcanum when you finish a long rest.",
+    "grants": [
+     {
+      "type": "resource",
+      "name": "Mystic Arcanum (7th level)",
+      "max": "1",
+      "per": "long rest"
+     }
+    ],
+    "choice": {
+     "kind": "spell",
+     "pick": 1,
+     "filter": {
+      "class": "dnd2014:warlock",
+      "level": 7
+     }
+    }
    },
    "dnd2014:otherworldly-patron-improvement-3": {
     "id": "dnd2014:otherworldly-patron-improvement-3",
@@ -6068,7 +6628,23 @@
    "dnd2014:mystic-arcanum-8th-level": {
     "id": "dnd2014:mystic-arcanum-8th-level",
     "name": "Mystic Arcanum (8th level)",
-    "desc": "At 11th level, your patron bestows upon you a magical secret called an arcanum. Choose one 6th- level spell from the warlock spell list as this arcanum.\n\nYou can cast your arcanum spell once without expending a spell slot. You must finish a long rest before you can do so again.\n\nAt higher levels, you gain more warlock spells of your choice that can be cast in this way: one 7th- level spell at 13th level, one 8th-level spell at 15th level, and one 9th-level spell at 17th level. You regain all uses of your Mystic Arcanum when you finish a long rest."
+    "desc": "At 11th level, your patron bestows upon you a magical secret called an arcanum. Choose one 6th- level spell from the warlock spell list as this arcanum.\n\nYou can cast your arcanum spell once without expending a spell slot. You must finish a long rest before you can do so again.\n\nAt higher levels, you gain more warlock spells of your choice that can be cast in this way: one 7th- level spell at 13th level, one 8th-level spell at 15th level, and one 9th-level spell at 17th level. You regain all uses of your Mystic Arcanum when you finish a long rest.",
+    "grants": [
+     {
+      "type": "resource",
+      "name": "Mystic Arcanum (8th level)",
+      "max": "1",
+      "per": "long rest"
+     }
+    ],
+    "choice": {
+     "kind": "spell",
+     "pick": 1,
+     "filter": {
+      "class": "dnd2014:warlock",
+      "level": 8
+     }
+    }
    },
    "dnd2014:warlock-ability-score-improvement-4": {
     "id": "dnd2014:warlock-ability-score-improvement-4",
@@ -6082,7 +6658,23 @@
    "dnd2014:mystic-arcanum-9th-level": {
     "id": "dnd2014:mystic-arcanum-9th-level",
     "name": "Mystic Arcanum (9th level)",
-    "desc": "At 11th level, your patron bestows upon you a magical secret called an arcanum. Choose one 6th- level spell from the warlock spell list as this arcanum.\n\nYou can cast your arcanum spell once without expending a spell slot. You must finish a long rest before you can do so again.\n\nAt higher levels, you gain more warlock spells of your choice that can be cast in this way: one 7th- level spell at 13th level, one 8th-level spell at 15th level, and one 9th-level spell at 17th level. You regain all uses of your Mystic Arcanum when you finish a long rest."
+    "desc": "At 11th level, your patron bestows upon you a magical secret called an arcanum. Choose one 6th- level spell from the warlock spell list as this arcanum.\n\nYou can cast your arcanum spell once without expending a spell slot. You must finish a long rest before you can do so again.\n\nAt higher levels, you gain more warlock spells of your choice that can be cast in this way: one 7th- level spell at 13th level, one 8th-level spell at 15th level, and one 9th-level spell at 17th level. You regain all uses of your Mystic Arcanum when you finish a long rest.",
+    "grants": [
+     {
+      "type": "resource",
+      "name": "Mystic Arcanum (9th level)",
+      "max": "1",
+      "per": "long rest"
+     }
+    ],
+    "choice": {
+     "kind": "spell",
+     "pick": 1,
+     "filter": {
+      "class": "dnd2014:warlock",
+      "level": 9
+     }
+    }
    },
    "dnd2014:warlock-ability-score-improvement-5": {
     "id": "dnd2014:warlock-ability-score-improvement-5",
@@ -6096,7 +6688,15 @@
    "dnd2014:eldritch-master": {
     "id": "dnd2014:eldritch-master",
     "name": "Eldritch Master",
-    "desc": "At 20th level, you can draw on your inner reserve of mystical power while entreating your patron to regain expended spell slots. You can spend 1 minute entreating your patron for aid to regain all your expended spell slots from your Pact Magic feature.\n\nOnce you regain spell slots with this feature, you must finish a long rest before you can do so again."
+    "desc": "At 20th level, you can draw on your inner reserve of mystical power while entreating your patron to regain expended spell slots. You can spend 1 minute entreating your patron for aid to regain all your expended spell slots from your Pact Magic feature.\n\nOnce you regain spell slots with this feature, you must finish a long rest before you can do so again.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "other",
+      "summary": "Spend 1 minute entreating your patron to regain all your Pact Magic spell slots.",
+      "uses": "1/long rest"
+     }
+    ]
    }
   },
   "spellcasting": {
@@ -6353,6 +6953,13 @@
       "type": "action",
       "economy": "other",
       "summary": "Once per day during a short rest, recover spell slots totalling up to {counter:arcane_recovery_levels} levels (none 6th or higher)."
+     },
+     {
+      "type": "resource",
+      "name": "Arcane Recovery",
+      "max": "1",
+      "per": "day",
+      "note": "On a short rest: spell slots totalling up to {counter:arcane_recovery_levels} levels, none 6th or higher."
      }
     ]
    },
@@ -6418,7 +7025,25 @@
    "dnd2014:spell-mastery": {
     "id": "dnd2014:spell-mastery",
     "name": "Spell Mastery",
-    "desc": "At 18th level, you have achieved such mastery over certain spells that you can cast them at will. Choose a 1st-level wizard spell and a 2nd-level wizard spell that are in your spellbook. You can cast those spells at their lowest level without expending a spell slot when you have them prepared. If you want to cast either spell at a higher level, you must expend a spell slot as normal.\n\nBy spending 8 hours in study, you can exchange one or both of the spells you chose for different spells of the same levels."
+    "desc": "At 18th level, you have achieved such mastery over certain spells that you can cast them at will. Choose a 1st-level wizard spell and a 2nd-level wizard spell that are in your spellbook. You can cast those spells at their lowest level without expending a spell slot when you have them prepared. If you want to cast either spell at a higher level, you must expend a spell slot as normal.\n\nBy spending 8 hours in study, you can exchange one or both of the spells you chose for different spells of the same levels.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "other",
+      "summary": "Cast your chosen 1st-level and 2nd-level spell at their lowest level without expending a slot, when you have them prepared."
+     }
+    ],
+    "choice": {
+     "kind": "spell",
+     "pick": 2,
+     "filter": {
+      "class": "dnd2014:wizard",
+      "levels": [
+       1,
+       2
+      ]
+     }
+    }
    },
    "dnd2014:wizard-ability-score-improvement-5": {
     "id": "dnd2014:wizard-ability-score-improvement-5",
@@ -6432,7 +7057,23 @@
    "dnd2014:signature-spell": {
     "id": "dnd2014:signature-spell",
     "name": "Signature Spell",
-    "desc": "When you reach 20th level, you gain mastery over two powerful spells and can cast them with little effort. Choose two 3rd-level wizard spells in your spellbook as your signature spells. You always have these spells prepared, they don't count against the number of spells you have prepared, and you can cast each of them once at 3rd level without expending a spell slot. When you do so, you can't do so again until you finish a short or long rest.\n\nIf you want to cast either spell at a higher level, you must expend a spell slot as normal."
+    "desc": "When you reach 20th level, you gain mastery over two powerful spells and can cast them with little effort. Choose two 3rd-level wizard spells in your spellbook as your signature spells. You always have these spells prepared, they don't count against the number of spells you have prepared, and you can cast each of them once at 3rd level without expending a spell slot. When you do so, you can't do so again until you finish a short or long rest.\n\nIf you want to cast either spell at a higher level, you must expend a spell slot as normal.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "other",
+      "summary": "Your two chosen 3rd-level spells are always prepared; cast each once at 3rd level without a slot.",
+      "uses": "each 1/short rest"
+     }
+    ],
+    "choice": {
+     "kind": "spell",
+     "pick": 2,
+     "filter": {
+      "class": "dnd2014:wizard",
+      "level": 3
+     }
+    }
    }
   },
   "spellcasting": {

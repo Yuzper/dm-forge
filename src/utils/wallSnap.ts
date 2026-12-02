@@ -15,6 +15,7 @@
 // corner of a wall you have already drawn, you mean that corner, even when a
 // gridline happens to be nearer.
 import type { MapWall } from '../types'
+import type { MapGrid } from '../vtt/protocol'
 
 export interface SnapPoint { x: number; y: number }
 
@@ -28,6 +29,9 @@ export interface GridStep {
   /** One grid square, as a percent of image width / height. */
   x: number
   y: number
+  /** Where the first gridline falls, in the same percent. Absent = the corner. */
+  ox?: number
+  oy?: number
 }
 
 export interface SnapOptions {
@@ -76,8 +80,10 @@ export function snapWallPoint(
   // not sit on the grid, which plenty of map art needs.
   const g = opts.grid
   if (g && g.x > 0 && g.y > 0) {
-    const gx = Math.round(point.x / g.x) * g.x
-    const gy = Math.round(point.y / g.y) * g.y
+    const ox = g.ox ?? 0
+    const oy = g.oy ?? 0
+    const gx = ox + Math.round((point.x - ox) / g.x) * g.x
+    const gy = oy + Math.round((point.y - oy) / g.y) * g.y
     if (Math.abs(gx - point.x) <= g.x * GRID_SNAP_FRACTION &&
         Math.abs(gy - point.y) <= g.y * GRID_SNAP_FRACTION) {
       return { x: gx, y: gy, snappedTo: 'grid' }
@@ -88,20 +94,19 @@ export function snapWallPoint(
 }
 
 /**
- * One grid square as a percent of the image, from the map's stored grid
- * calibration. Null when the map has never been calibrated.
+ * One grid square, and where the gridlines start, as a percent of the image.
+ * Null when the map has no grid.
  */
 export function gridStepPercent(
-  gridJson: string | null | undefined,
+  grid: MapGrid | null | undefined,
   natural: { w: number; h: number } | null,
 ): GridStep | null {
-  if (!gridJson || !natural || natural.w <= 0 || natural.h <= 0) return null
-  try {
-    const g = JSON.parse(gridJson)
-    const square = Number(g?.square)
-    if (!Number.isFinite(square) || square <= 0) return null
-    return { x: (square / natural.w) * 100, y: (square / natural.h) * 100 }
-  } catch {
-    return null
+  if (!grid || !natural || natural.w <= 0 || natural.h <= 0) return null
+  if (!Number.isFinite(grid.square) || grid.square <= 0) return null
+  return {
+    x: (grid.square / natural.w) * 100,
+    y: (grid.square / natural.h) * 100,
+    ox: (grid.offsetX / natural.w) * 100,
+    oy: (grid.offsetY / natural.h) * 100,
   }
 }

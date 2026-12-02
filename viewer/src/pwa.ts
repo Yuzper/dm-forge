@@ -1,12 +1,11 @@
-// Installable app + offline copy, portal only. The static export stays a plain
-// web page: it has no server to sign out of, and its bundles are files anyway.
+// Installable app + offline copy for the portal.
 let deferredPrompt: any = null
 const listeners = new Set<() => void>()
 const notify = () => listeners.forEach(f => f())
 
 export function setupPwa() {
-  // Added from code rather than index.html so the static site doesn't request
-  // a manifest it doesn't have.
+  // Added from code rather than index.html (a holdover from the static export,
+  // which had no manifest); harmless either way.
   if (!document.querySelector('link[rel="manifest"]')) {
     const link = document.createElement('link')
     link.rel = 'manifest'

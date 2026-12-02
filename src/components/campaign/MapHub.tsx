@@ -16,14 +16,14 @@
 
 import { useState } from 'react'
 import { useStore } from '../../store/store'
-import { Flag, LayoutGrid, List, Scroll, Timer, Users, X } from 'lucide-react'
+import { Flag, LayoutGrid, List, Timer, X } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { POI } from '../../types'
 import HubWorldMap from './HubWorldMap'
 import { CLOCKS_INFO } from '../clocks/ClocksSection'
 import { InfoHint } from '../InfoHint'
 import { type HubPanelKey, ActiveQuestsPanel, ClocksPanel } from './HubPanels'
-import { NAV_ITEMS, type SectionView } from '../../constants/sections'
+import { useSidebarNav } from '../sidebar/sidebarShared'
 
 // ── Panel toggle group ───────────────────────────────────────────────────────
 
@@ -113,19 +113,25 @@ export interface MapHubStats {
   soundboardCount: number
 }
 
-// Shorter than the labels NAV_ITEMS carries — the dock is a pill, not a page.
-const DOCK_LABELS: Partial<Record<SectionView, string>> = {
+// Shorter than the sidebar's labels — the dock is a pill, not a page.
+const DOCK_LABELS: Record<string, string> = {
+  'rules':       'Rules',
   'dm-notes':    'Notes',
   'loot-tables': 'Tables',
   'soundboard':  'Sound',
 }
 
-// Driven by NAV_ITEMS rather than hand-listed, which is how Timeline came to be
-// missing here while the classic hub's dock had it.
+// The sidebar's own list (useSidebarNav), not a copy of it: the dock used to be
+// hand-built from Sessions plus the sections, which is how Players and Game
+// Rules came to be in the sidebar and missing here.
 function NavDock({ stats }: { stats: MapHubStats }) {
-  const { sessions, setView, setCampaignSubView } = useStore()
+  const nav = useSidebarNav()
+  const sessions = useStore(s => s.sessions)
+  const players = useStore(s => s.players)
   const plural = (n: number, word: string) => `${n} ${word}${n !== 1 ? 's' : ''}`
-  const counts: Partial<Record<SectionView, [number, string]>> = {
+  const counts: Record<string, [number, string]> = {
+    'sessions':    [sessions.length, 'session'],
+    'players':     [players.length, 'player'],
     'wiki':        [stats.articleCount, 'article'],
     'dm-notes':    [stats.noteCount, 'note'],
     'loot-tables': [stats.lootCount, 'table'],
@@ -138,19 +144,16 @@ function NavDock({ stats }: { stats: MapHubStats }) {
       display: 'flex', gap: 2, padding: '4px 8px', borderRadius: 99, zIndex: 15,
       ...glassStyle,
     }}>
-      <DockItem icon={<Scroll size={15} />} label="Sessions" accent="var(--gold)"
-        stat={sessions.length > 0 ? plural(sessions.length, 'session') : undefined}
-        onClick={() => setCampaignSubView('sessions')} />
-      {NAV_ITEMS.map(({ view, label, icon: Icon, accent }) => {
-        const count = counts[view]
+      {nav.map(({ key, label, icon: Icon, accent, onClick }) => {
+        const count = counts[key]
         return (
           <DockItem
-            key={view}
+            key={key}
             icon={<Icon size={15} />}
-            label={DOCK_LABELS[view] ?? label}
+            label={DOCK_LABELS[key] ?? label}
             accent={accent}
             stat={count && count[0] > 0 ? plural(count[0], count[1]) : undefined}
-            onClick={() => setView(view)}
+            onClick={onClick}
           />
         )
       })}
@@ -167,7 +170,6 @@ export default function MapHubView({ panels, onHasMapsChange, onSwitchLayout, st
   stats: MapHubStats
 }) {
   const { currentCampaign } = useStore()
-  const setPlayersManagerOpen = useStore(s => s.setPlayersManagerOpen)
 
   const [openPanels, setOpenPanels] = useState<Record<PanelKey, boolean>>(() =>
     currentCampaign ? loadOpenPanels(currentCampaign.id) : { contents: false, quests: false, clocks: false }
@@ -286,10 +288,6 @@ export default function MapHubView({ panels, onHasMapsChange, onSwitchLayout, st
           <button onClick={onSwitchLayout} title="Switch to the classic hub layout"
             style={overlayButton} className="hover-gold-border">
             <LayoutGrid size={11} /> Classic view
-          </button>
-          <button onClick={() => setPlayersManagerOpen(true)} title="Manage players for the player-facing site"
-            style={overlayButton} className="hover-gold-border">
-            <Users size={11} /> Players
           </button>
         </div>
       </div>

@@ -5,7 +5,7 @@
 // leave comments the player sees at once, and can copy the build into this
 // page's stat block. Updated by Players → Portal → Sync.
 import { useEffect, useMemo, useState } from 'react'
-import { Swords, AlertTriangle, ChevronRight, Check, X, Send, Loader2, ClipboardCopy } from 'lucide-react'
+import { Swords, AlertTriangle, ChevronRight, Check, X, Send, Loader2, ClipboardCopy, Minus, Plus, BookOpen } from 'lucide-react'
 import { resolve, diffSheets, type Sheet, type CheatEntry } from '../../../shared/rules/engine'
 import { ABILITIES, type Build } from '../../../shared/rules/types'
 import { useRules } from '../rules/useRules'
@@ -48,7 +48,8 @@ export function statBlockFromSheet(sheet: Sheet): Partial<StatBlock> {
     bonusActions: mine(sheet.cheat.bonus),
     reactions: mine(sheet.cheat.reaction),
     cantrips: names(l => l.cantrips),
-    preparedSpells: names(l => [...l.spells, ...l.always]),
+    // A wizard's prepared spells once marked, otherwise the whole spellbook.
+    preparedSpells: names(l => [...(l.prepared ?? l.spells), ...l.always]),
   }
 }
 
@@ -73,11 +74,12 @@ export default function BuildSummaryPanel({ articleId, onApplyToSheet }: {
   const { rules, info } = useRules(row?.campaign_id)
 
   const build = useMemo(() => parse<Build | null>(row?.build, null), [row?.build])
-  const sheet = useMemo(() => (build && rules ? resolve(build, rules, { partyLevel: info?.partyLevel }) : null), [build, rules, info?.partyLevel])
+  const spellbookExtra = row?.spellbook_extra ?? 0
+  const sheet = useMemo(() => (build && rules ? resolve(build, rules, { partyLevel: info?.partyLevel, spellbookExtra }) : null), [build, rules, info?.partyLevel, spellbookExtra])
   const reviewed = useMemo(() => {
     const b = parse<Build | null>(row?.reviewed_build, null)
-    return b && rules ? resolve(b, rules, { partyLevel: info?.partyLevel }) : null
-  }, [row?.reviewed_build, rules, info?.partyLevel])
+    return b && rules ? resolve(b, rules, { partyLevel: info?.partyLevel, spellbookExtra }) : null
+  }, [row?.reviewed_build, rules, info?.partyLevel, spellbookExtra])
   const changes = useMemo(() => (sheet && row?.reviewed_version != null && row.reviewed_version !== row.version && reviewed ? diffSheets(reviewed, sheet) : []), [sheet, reviewed, row])
   const comments = parse<BuildComment[]>(row?.comments, [])
 
@@ -87,6 +89,13 @@ export default function BuildSummaryPanel({ articleId, onApplyToSheet }: {
   const classes = sheet.classLevels.map(c => `${c.name} ${c.level}${c.subclass ? ` (${c.subclass.name})` : ''}`).join(' / ')
 
   const markReviewed = async () => { await window.api.markBuildReviewed(row.player_id); setReload(r => r + 1) }
+  // A wizard's spellbook: 6 + 2 per level, plus the places you allow for spells
+  // copied from scrolls or other books found in play.
+  const book = sheet.spellcasting.find(sc => sc.mode === 'spellbook')
+  const setExtra = async (n: number) => {
+    const v = await window.api.setSpellbookExtra(row.player_id, Math.max(0, n))
+    setRow(r => (r ? { ...r, spellbook_extra: v } : r))
+  }
   const send = async () => {
     if (!comment.trim()) return
     setSending(true); setCommentError('')
@@ -143,6 +152,26 @@ export default function BuildSummaryPanel({ articleId, onApplyToSheet }: {
       {build?.requests && (
         <div style={{ fontSize: 11.5, color: 'var(--text-secondary)', margin: '6px 0', fontStyle: 'italic' }}>Asks you: “{build.requests}”</div>
       )}
+
+      {book && (() => {
+        const inBook = build?.spells?.[book.classId]?.spells.length ?? 0
+        const fromLevels = (book.spellsAllowed ?? 0) - spellbookExtra
+        return <>
+          <div style={label}><BookOpen size={10} style={{ verticalAlign: -1 }} /> {book.className} spellbook</div>
+          <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 6, fontSize: 12, color: 'var(--text-secondary)' }}>
+            <span>{inBook} of {book.spellsAllowed} places used: {fromLevels} from levels +</span>
+            <button className="btn btn-sm btn-ghost" style={{ padding: '0 4px' }} disabled={spellbookExtra === 0}
+              title="One fewer copied spell" onClick={() => setExtra(spellbookExtra - 1)}><Minus size={11} /></button>
+            <span style={{ minWidth: 14, textAlign: 'center', color: 'var(--text-primary)', fontWeight: 600 }}>{spellbookExtra}</span>
+            <button className="btn btn-sm btn-ghost" style={{ padding: '0 4px' }}
+              title="Allow one more copied spell" onClick={() => setExtra(spellbookExtra + 1)}><Plus size={11} /></button>
+            <span>copied from scrolls or other books</span>
+          </div>
+          <div style={{ fontSize: 10.5, color: MUTED, marginTop: 2 }}>
+            Allow a place for each spell {who} copies into their book in play. They see it after your next push to the portal.
+          </div>
+        </>
+      })()}
 
       {/* Review */}
       <div style={label}>Review</div>

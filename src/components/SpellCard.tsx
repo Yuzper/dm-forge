@@ -1,6 +1,7 @@
 // path: src/components/SpellCard.tsx
 // Shared spell preview card — the standard way a spell is shown on hover.
 // Scrollable body + highlighted dice-damage and area/range patterns.
+import { splitSpellText } from '../../shared/spellText'
 
 export type Spell = {
   name: string
@@ -16,26 +17,14 @@ export type Spell = {
 
 const CARD_W = 320
 
-// Matches, in one pass:
-//  • dice + optional flat modifier (2d4, 6d12, 1d4 + 1, 8d6 + 5)
-//  • saving throws (Dexterity saving throw, Constitution saving throw…)
-//  • area/range phrases (20-foot-radius sphere, 15-foot cone, 60-foot line, 30 feet…)
-const TOKEN_RE =
-  /(\d+d\d+(?:\s*\+\s*\d+)?|(?:Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma)\s+saving\s+throw|\d+[-\s]?(?:foot|feet)\b(?:[-\s](?:radius|diameter|tall|high|wide|long|deep|thick|sphere|cone|line|cube|cylinder|wall|emanation|square)){0,2})/gi
+// Dice, saving throws and areas in colour (the pattern lives in
+// shared/spellText.ts; the player portal's spell cards use it too).
+const RUN_COLOR = { dice: 'var(--gold)', save: '#e0795b', area: 'var(--info)' } as const
 
 export function highlightSpellText(text: string) {
-  return text.split(TOKEN_RE).map((part, i) => {
-    if (/^\d+d\d+/i.test(part)) {
-      return <strong key={i} style={{ color: 'var(--gold)', fontWeight: 700 }}>{part}</strong>
-    }
-    if (/saving\s+throw/i.test(part)) {
-      return <strong key={i} style={{ color: '#e0795b', fontWeight: 700 }}>{part}</strong>
-    }
-    if (/^\d/.test(part) && /(?:foot|feet)/i.test(part)) {
-      return <strong key={i} style={{ color: 'var(--info)', fontWeight: 700 }}>{part}</strong>
-    }
-    return part
-  })
+  return splitSpellText(text).map((run, i) => run.kind
+    ? <strong key={i} style={{ color: RUN_COLOR[run.kind], fontWeight: 700 }}>{run.text}</strong>
+    : run.text)
 }
 
 function levelLabel(level: number): string {

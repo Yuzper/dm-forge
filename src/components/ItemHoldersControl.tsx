@@ -3,16 +3,17 @@
 // AudienceControl in the article header. Holding an item is separate from being
 // allowed to see its page, but it implies it: the owner always gets the page and
 // its item block (DM-only text stays hidden as usual). Quantity, attunement and
-// the note to the player are edited in the Players window.
+// the note to the player are edited on the Players page.
 import { useEffect, useRef, useState } from 'react'
 import { Gift, Check, UserCog } from 'lucide-react'
 import { useStore } from '../store/store'
+import { useOpenPlayersPage } from './PlayersPage'
 import DropdownPortal from './DropdownPortal'
 
 export default function ItemHoldersControl({ articleId }: { articleId: number }) {
   const players = useStore(s => s.players)
   const currentCampaign = useStore(s => s.currentCampaign)
-  const setPlayersManagerOpen = useStore(s => s.setPlayersManagerOpen)
+  const openPlayersPage = useOpenPlayersPage()
   const [holders, setHolders] = useState<number[]>([])
   const [open, setOpen] = useState(false)
   const btnRef = useRef<HTMLButtonElement>(null)
@@ -96,7 +97,7 @@ export default function ItemHoldersControl({ articleId }: { articleId: number })
           </div>
           <div style={{ height: 1, background: 'var(--border)', margin: '3px 0' }} />
           <button
-            onClick={() => { setOpen(false); setPlayersManagerOpen(true) }}
+            onClick={() => { setOpen(false); openPlayersPage('given-items') }}
             style={{ ...rowStyle, color: 'var(--text-muted)' }}
             className="hover-bg"
           >

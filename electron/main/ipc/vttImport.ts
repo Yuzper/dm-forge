@@ -161,7 +161,9 @@ export function registerVTTImportIPC(imagesPath: string) {
         image_path: storedPath,
         animation_path: animationPath,
         sort_order: m + 1,
-        grid: JSON.stringify({ square: gridSquare, offsetX: 0, offsetY: 0 }),
+        // `source` tells the DM's Grid tool this one is exact and should be left
+        // alone; the table never sees it (castProjection.parseMapGrid drops it).
+        grid: JSON.stringify({ square: gridSquare, offsetX: 0, offsetY: 0, source: 'import' }),
       })
       const mapId = Number(res.lastInsertRowid)
 

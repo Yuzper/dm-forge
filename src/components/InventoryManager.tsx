@@ -1,10 +1,11 @@
 // path: src/components/InventoryManager.tsx
-// The "Given items" section of the Players window: every special item the DM
-// has handed out, with quantity, attunement and a note the player sees. Items
-// are item/artifact articles; mundane gear stays on the paper sheet.
+// The "Given items" card of the Players page: every special item the DM has
+// handed out, with quantity, attunement and a note the player sees. Items are
+// item/artifact articles; mundane gear stays on the paper sheet.
 import { useEffect, useState } from 'react'
-import { Gift, Trash2, Plus, ChevronRight } from 'lucide-react'
+import { Trash2, Plus } from 'lucide-react'
 import { useStore } from '../store/store'
+import Card from './SectionCard'
 import type { InventoryEntry, Player } from '../types'
 
 const GIVABLE = new Set(['item', 'artifact'])
@@ -45,7 +46,6 @@ export default function InventoryManager({ players }: { players: Player[] }) {
   const currentCampaign = useStore(s => s.currentCampaign)
   const allArticles = useStore(s => s.allArticles)
   const [entries, setEntries] = useState<InventoryEntry[]>([])
-  const [open, setOpen] = useState(false)
   const [itemId, setItemId] = useState<number | ''>('')
   const [playerId, setPlayerId] = useState<number | ''>('')
 
@@ -79,42 +79,31 @@ export default function InventoryManager({ players }: { players: Player[] }) {
   }
 
   return (
-    <div style={{ marginTop: 16, paddingTop: 12, borderTop: '1px solid var(--border)' }}>
-      <button onClick={() => setOpen(o => !o)}
-        style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: 'var(--text-secondary)', fontSize: 12 }}>
-        <ChevronRight size={13} style={{ transform: open ? 'rotate(90deg)' : undefined, transition: 'transform 120ms ease' }} />
-        <Gift size={12} style={{ color: entries.length ? 'var(--gold)' : 'var(--text-muted)' }} />
-        Given items <span style={{ color: 'var(--text-muted)' }}>({entries.length})</span>
-      </button>
-
-      {open && (
-        <div style={{ marginTop: 10 }}>
-          <p style={{ fontSize: 11, color: 'var(--text-muted)', margin: '0 0 8px' }}>
-            Special items only — mundane gear stays on the paper sheet. A player sees an item they hold,
-            its page and its item stats, in their portal inventory after your next push.
-          </p>
-          {entries.length > 0 && (
-            <div style={{ display: 'grid', gridTemplateColumns: '1.3fr 1fr 52px 70px 1.4fr auto', gap: 8, fontSize: 10, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--text-muted)', paddingBottom: 4 }}>
-              <span>Item</span><span>Held by</span><span>Qty</span><span /><span>Note</span><span />
-            </div>
-          )}
-          {entries.map(e => (
-            <Row key={e.id} entry={e} playerName={nameFor(e.player_id)} onChange={change} onRemove={remove} />
-          ))}
-
-          <div style={{ display: 'grid', gridTemplateColumns: '1.3fr 1fr auto', gap: 8, alignItems: 'center', marginTop: 10 }}>
-            <select className="input" value={itemId} onChange={e => setItemId(e.target.value ? Number(e.target.value) : '')} style={{ height: 30, fontSize: 12 }}>
-              <option value="">{items.length ? '— Item —' : 'No item pages yet'}</option>
-              {items.map(a => <option key={a.id} value={a.id}>{a.title}</option>)}
-            </select>
-            <select className="input" value={playerId} onChange={e => setPlayerId(e.target.value ? Number(e.target.value) : '')} style={{ height: 30, fontSize: 12 }}>
-              <option value="">— Player —</option>
-              {players.map(p => <option key={p.id} value={p.id}>{p.display_name || p.username}</option>)}
-            </select>
-            <button className="btn btn-sm" onClick={give} disabled={itemId === '' || playerId === ''}><Plus size={13} /> Give</button>
-          </div>
+    <Card id="players-given-items" title="Given items" right={<span style={{ fontSize: 11, color: 'var(--text-muted)' }}>{entries.length} given</span>}>
+      <div style={{ fontSize: 12, color: 'var(--text-muted)', margin: '2px 0 10px', lineHeight: 1.5 }}>
+        Special items only — mundane gear stays on the paper sheet. A player sees an item they hold,
+        its page and its item stats, in their portal inventory after your next push.
+      </div>
+      {entries.length > 0 && (
+        <div style={{ display: 'grid', gridTemplateColumns: '1.3fr 1fr 52px 70px 1.4fr auto', gap: 8, fontSize: 10, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--text-muted)', paddingBottom: 4 }}>
+          <span>Item</span><span>Held by</span><span>Qty</span><span /><span>Note</span><span />
         </div>
       )}
-    </div>
+      {entries.map(e => (
+        <Row key={e.id} entry={e} playerName={nameFor(e.player_id)} onChange={change} onRemove={remove} />
+      ))}
+
+      <div style={{ display: 'grid', gridTemplateColumns: '1.3fr 1fr auto', gap: 8, alignItems: 'center', marginTop: 10 }}>
+        <select className="input" value={itemId} onChange={e => setItemId(e.target.value ? Number(e.target.value) : '')} style={{ height: 30, fontSize: 12 }}>
+          <option value="">{items.length ? '— Item —' : 'No item pages yet'}</option>
+          {items.map(a => <option key={a.id} value={a.id}>{a.title}</option>)}
+        </select>
+        <select className="input" value={playerId} onChange={e => setPlayerId(e.target.value ? Number(e.target.value) : '')} style={{ height: 30, fontSize: 12 }}>
+          <option value="">— Player —</option>
+          {players.map(p => <option key={p.id} value={p.id}>{p.display_name || p.username}</option>)}
+        </select>
+        <button className="btn btn-sm" onClick={give} disabled={itemId === '' || playerId === ''}><Plus size={13} /> Give</button>
+      </div>
+    </Card>
   )
 }

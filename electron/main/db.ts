@@ -342,6 +342,9 @@ export function initDatabase() {
       display_name  TEXT    NOT NULL DEFAULT '',
       password      TEXT    NOT NULL DEFAULT '',
       pc_article_id INTEGER          REFERENCES articles(id) ON DELETE SET NULL,
+      -- Spellbook places the DM allows on top of a wizard's 6 + 2 per level
+      -- (spells copied from scrolls or other books). Shipped in the bundle.
+      spellbook_extra INTEGER NOT NULL DEFAULT 0,
       created_at    TEXT    NOT NULL DEFAULT (datetime('now')),
       UNIQUE(campaign_id, username)
     );
@@ -587,25 +590,42 @@ export function initDatabase() {
   if (!campaignCols.some(c => c.name === 'timeline_show_lifespans')) {
     db.exec(`ALTER TABLE campaigns ADD COLUMN timeline_show_lifespans INTEGER NOT NULL DEFAULT 0`)
   }
-  // Where this campaign's player site was last published. Remembered so the
-  // usual publish is one click into the same folder — which is also what lets
-  // the exporter prune bundles and images it no longer produces (a renamed
-  // player's old bundle is still decryptable with the password they have).
-  if (!campaignCols.some(c => c.name === 'player_site_path')) {
-    db.exec(`ALTER TABLE campaigns ADD COLUMN player_site_path TEXT`)
-  }
-  // Remote the player site pushes to. Stored so the DM sets it once in the app
-  // rather than running git by hand; the app owns clone/init/remote/commit/push
-  // from here on. Creating the repo and switching Pages on stay manual — neither
-  // is a git operation, and doing them would mean holding an API token.
-  if (!campaignCols.some(c => c.name === 'player_site_repo')) {
-    db.exec(`ALTER TABLE campaigns ADD COLUMN player_site_repo TEXT`)
-  }
+  // campaigns.player_site_path / player_site_repo belonged to the static site
+  // export, removed 2026-12-01. Older databases still have the columns; nothing
+  // reads them, and backup import copies only columns both sides share.
   // The level the party may reach in the portal's builder. NULL = derived from
   // the player-character stat blocks at push time (the highest level there).
   if (!campaignCols.some(c => c.name === 'party_level')) {
     db.exec(`ALTER TABLE campaigns ADD COLUMN party_level INTEGER`)
   }
+  // Game Rules: the books this campaign uses (JSON array of book ids such as
+  // "XGE"; the SRD is always on) and the spells the DM took out of its list
+  // (JSON array of spell ids). rule_books NULL = never chosen, every book on, so
+  // campaigns from before Game Rules play exactly as they did; new campaigns get
+  // their edition's core book (campaigns:create).
+  if (!campaignCols.some(c => c.name === 'rule_books')) {
+    db.exec(`ALTER TABLE campaigns ADD COLUMN rule_books TEXT`)
+  }
+  if (!campaignCols.some(c => c.name === 'removed_spells')) {
+    db.exec(`ALTER TABLE campaigns ADD COLUMN removed_spells TEXT`)
+  }
+  // Game Rules > Previous rulings: the DM's calls at the table, a JSON array of
+  // { id, text, at } (ipc/rules.ts). On the campaign row, so backups and
+  // campaign exports carry it like any other column. NULL = none yet.
+  if (!campaignCols.some(c => c.name === 'rulings')) {
+    db.exec(`ALTER TABLE campaigns ADD COLUMN rulings TEXT`)
+  }
+  // The DM's own spells for a campaign (shared/rules SpellDef as JSON, id
+  // "custom:<slug>"). Part of the campaign's spell list everywhere.
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS custom_spells (
+      campaign_id INTEGER NOT NULL REFERENCES campaigns(id) ON DELETE CASCADE,
+      spell_id    TEXT    NOT NULL,
+      spell       TEXT    NOT NULL,
+      updated_at  TEXT    NOT NULL DEFAULT (datetime('now')),
+      PRIMARY KEY (campaign_id, spell_id)
+    )
+  `)
   // Calendar definition (JSON: unitName, spans[], campaign start date). NULL
   // falls back to a single 365-day span anchored to timeline_base_year.
   if (!campaignCols.some(c => c.name === 'timeline_calendar')) {
@@ -826,6 +846,9 @@ export function initDatabase() {
   const playerCols = db.pragma('table_info(players)') as { name: string }[]
   if (playerCols.length > 0 && !playerCols.some(c => c.name === 'pc_article_id')) {
     db.exec(`ALTER TABLE players ADD COLUMN pc_article_id INTEGER REFERENCES articles(id) ON DELETE SET NULL`)
+  }
+  if (playerCols.length > 0 && !playerCols.some(c => c.name === 'spellbook_extra')) {
+    db.exec(`ALTER TABLE players ADD COLUMN spellbook_extra INTEGER NOT NULL DEFAULT 0`)
   }
 
   // Location `Size` was a catch-all that mixed magnitude words (City, Kingdom…)

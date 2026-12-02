@@ -30,10 +30,6 @@ export function parseMapGrid(raw: string | null | undefined): MapGrid | null {
   }
 }
 
-export function serializeMapGrid(grid: MapGrid): string {
-  return JSON.stringify({ square: grid.square, offsetX: grid.offsetX, offsetY: grid.offsetY })
-}
-
 /**
  * One POI, reduced to what a player may see. Spelled out field by field for
  * the same reason as the scene: a new column on `pois` must not be able to

@@ -5,10 +5,10 @@ import { fileURLToPath } from 'url'
 
 const dir = dirname(fileURLToPath(import.meta.url))
 
-// The player-facing viewer: a standalone static web app (no Electron, no
-// window.api). Built output is bundled into DM-Forge as a resource and copied
-// into each published player site. `base: './'` keeps asset paths relative so
-// the site works from a GitHub Pages sub-path.
+// The player-facing viewer: a standalone web app (no Electron, no window.api)
+// that the portal server serves. Built output is bundled into DM-Forge as a
+// resource and uploaded to the portal on every push. `base: './'` keeps asset
+// paths relative, so it works wherever the server mounts it.
 export default defineConfig({
   root: dir,
   base: './',

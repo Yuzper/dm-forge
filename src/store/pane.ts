@@ -31,7 +31,7 @@ export type View = 'campaigns' | 'campaign' | 'session' | 'wiki' | 'dm-notes' | 
  * back would silently reset the filter.
  */
 export interface TabViewState {
-  campaignSubView: 'hub' | 'sessions'
+  campaignSubView: 'hub' | 'sessions' | 'rules' | 'players'
   wikiFilter: ArticleType | 'all'
   wikiSearch: string
   wikiTagFilter: string | null
@@ -59,8 +59,8 @@ export interface PaneSlice {
   // Navigation
   view: View
   setView: (v: View) => void
-  campaignSubView: 'hub' | 'sessions'
-  setCampaignSubView: (v: 'hub' | 'sessions') => void
+  campaignSubView: 'hub' | 'sessions' | 'rules' | 'players'
+  setCampaignSubView: (v: 'hub' | 'sessions' | 'rules' | 'players') => void
   navigateToSessionById: (sessionId: number) => Promise<void>
 
   // Tabs. Only the active tab is materialised into the pane; the rest are

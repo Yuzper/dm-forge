@@ -19,13 +19,15 @@ function screenPoints(shape: PShape, nat: { w: number; h: number }, t: { k: numb
   }
 }
 
-export default function MapView({ bundle, onOpen }: {
+// Which map is shown is the caller's: maps are picked from the page list.
+export default function MapView({ bundle, index, onIndex, onOpen }: {
   bundle: Bundle
+  index: number
+  onIndex: (i: number) => void
   onOpen: (id: number) => void
 }) {
   const maps = bundle.maps ?? []
-  const [mapIdx, setMapIdx] = useState(0)
-  const map = maps[mapIdx]
+  const map = maps[index] ?? maps[0]
 
   const viewportRef = useRef<HTMLDivElement>(null)
   const imgRef = useRef<HTMLImageElement>(null)
@@ -71,7 +73,7 @@ export default function MapView({ bundle, onOpen }: {
     <div className="map-wrap">
       <div className="map-toolbar">
         {maps.length > 1 && (
-          <select value={mapIdx} onChange={e => { setMapIdx(Number(e.target.value)); setNat(null) }}>
+          <select value={index} onChange={e => { onIndex(Number(e.target.value)); setNat(null) }}>
             {maps.map((m, i) => <option key={m.id} value={i}>{m.name}</option>)}
           </select>
         )}

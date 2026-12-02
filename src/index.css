@@ -298,6 +298,10 @@ input[type="number"].ghost-input { -moz-appearance: textfield; }
 .pin-row .pin-unpin        { opacity: 0; transition: opacity var(--transition), color var(--transition); }
 .pin-row:hover .pin-unpin  { opacity: 0.65; }
 .pin-row .pin-unpin:hover  { opacity: 1; color: var(--danger-soft); }
+/* Game Rules > Previous rulings: edit/delete show on hover (or keyboard focus),
+   so the list reads as notes rather than a column of buttons. */
+.ruling-row .ruling-actions { opacity: 0; transition: opacity var(--transition); }
+.ruling-row:hover .ruling-actions, .ruling-row:focus-within .ruling-actions { opacity: 1; }
 
 /* Accent-coloured hovers: set `--hover-accent` in the element's inline style */
 .hover-accent:hover             { color: var(--hover-accent) !important; }

@@ -4,6 +4,7 @@
 import { useRef, useState } from 'react'
 import { Eye, EyeOff, Users, Check, UserCog, Link2 } from 'lucide-react'
 import { useStore } from '../store/store'
+import { useOpenPlayersPage } from './PlayersPage'
 import DropdownPortal from './DropdownPortal'
 import type { VisibilityEntityType, Grantee } from '../types'
 
@@ -21,7 +22,7 @@ export default function AudienceControl({ entityType, entityId }: {
   const players = useStore(s => s.players)
   const grants = useStore(s => s.grants)
   const setEntityAudience = useStore(s => s.setEntityAudience)
-  const setPlayersManagerOpen = useStore(s => s.setPlayersManagerOpen)
+  const openPlayersPage = useOpenPlayersPage()
   const [open, setOpen] = useState(false)
   const btnRef = useRef<HTMLButtonElement>(null)
 
@@ -126,7 +127,7 @@ export default function AudienceControl({ entityType, entityId }: {
 
           <div style={{ height: 1, background: 'var(--border)', margin: '3px 0' }} />
           <button
-            onClick={() => { setOpen(false); setPlayersManagerOpen(true) }}
+            onClick={() => { setOpen(false); openPlayersPage() }}
             style={{ ...rowStyle, color: 'var(--text-muted)' }}
             className="hover-bg"
           >
