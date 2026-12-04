@@ -47,6 +47,7 @@
   --texture-grain:        rgba(255,255,255,0.02);
   --texture-shade:        rgba(0,0,0,0.06);
   --texture-shade-strong: rgba(0,0,0,0.12);
+  --backdrop-veil:        35%;
 
   --shadow-sm:   0 2px 8px rgba(0,0,0,0.4);
   --shadow-md:   0 4px 20px rgba(0,0,0,0.6);
@@ -81,6 +82,23 @@ html, body, #root {
   font-size: 14px;
   -webkit-font-smoothing: antialiased;
 }
+
+/* ─── Picture backdrops ───────────────────────────────────────────────────── */
+/* Settings › Appearance › Backdrop. The images are referenced here rather than
+   imported in TS so Vite bundles them without image typings. The veil lays the
+   base colour over the stone (--backdrop-veil, set per mode) so it sits with
+   whichever base is chosen. */
+.backdrop-carved-d20, .backdrop-carved-book {
+  --veil: color-mix(in srgb, var(--bg-base) var(--backdrop-veil), transparent);
+  background-color: var(--bg-base);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+.backdrop-carved-d20 { background-image: linear-gradient(var(--veil), var(--veil)), url('./assets/d20-rock.jpg'); }
+.backdrop-carved-book { background-image: linear-gradient(var(--veil), var(--veil)), url('./assets/book-rock.jpg'); }
+/* Settings tile: zoom in so the carving shows in a 26px swatch. */
+.backdrop-thumb { background-size: auto 170%; }
 
 /* ─── Scrollbars ──────────────────────────────────────────────────────────── */
 ::-webkit-scrollbar { width: 6px; height: 6px; }

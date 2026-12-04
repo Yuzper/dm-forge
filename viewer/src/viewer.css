@@ -28,6 +28,16 @@ body {
   line-height: 1.6;
 }
 
+/* ── Backdrop ──────────────────────────────────────────────────────────────── */
+/* The carved-d20 stone (the same picture DM Forge offers as a backdrop) behind
+   the sign-in screen and the page area, darkened towards the palette so text
+   on it stays readable. On .content it stays put while the page scrolls. */
+.login-screen, .content {
+  background:
+    linear-gradient(rgba(13, 11, 9, 0.5), rgba(13, 11, 9, 0.5)),
+    url('../../src/assets/d20-rock.jpg') center / cover no-repeat var(--bg-base);
+}
+
 /* ── Login ─────────────────────────────────────────────────────────────────── */
 .login-screen { height: 100%; display: flex; align-items: center; justify-content: center; padding: 24px; }
 .login-card {

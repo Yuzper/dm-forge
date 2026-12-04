@@ -108,6 +108,8 @@ const DARK_TEXTURE = {
   '--texture-grain':        'rgba(255,255,255,0.02)',
   '--texture-shade':        'rgba(0,0,0,0.06)',
   '--texture-shade-strong': 'rgba(0,0,0,0.12)',
+  // How much of the base colour is laid over the carved-stone picture backdrops.
+  '--backdrop-veil':        '35%',
 }
 
 const LIGHT_TEXTURE = {
@@ -115,6 +117,8 @@ const LIGHT_TEXTURE = {
   '--texture-grain':        'rgba(74,58,32,0.07)',
   '--texture-shade':        'rgba(74,58,32,0.05)',
   '--texture-shade-strong': 'rgba(74,58,32,0.10)',
+  // The stone is dark, so a light base needs most of it washed out.
+  '--backdrop-veil':        '72%',
 }
 
 export interface BaseTheme {
@@ -636,9 +640,10 @@ export function applyAppearance(a: Appearance): void {
 // ── Storage ───────────────────────────────────────────────────────────────────
 
 // Every campaign keeps its own look: a change in Settings lands on the open
-// campaign only. A campaign that has never been changed shows the app-wide look,
-// which is also what the campaign list uses before any campaign is open (and
-// what every campaign showed before looks became per campaign). To reuse a look
+// campaign only. A campaign that has never been changed shows the app-wide look
+// (what every campaign showed before looks became per campaign). Before any
+// campaign is open, the list wears the last-open campaign's look; see
+// loadLastCampaignId in store/shared.ts. To reuse a look
 // in another campaign, save it as a template — templates are shared by all.
 const KEY = 'dmforge:appearance:v2'
 const campaignKey = (id: number) => `${KEY}:campaign:${id}`

@@ -33,8 +33,8 @@ const RECENT_ACCENTS_KEY = 'dmforge:recent-accents'
 // The backdrop texture is part of a campaign's look, stored beside it the same
 // way: per campaign, falling back to the app-wide one (the old single key) for
 // a campaign that has never changed it.
-type Backdrop = 'none' | 'parchment' | 'vignette' | 'stone' | 'wood'
-const BACKDROPS: Backdrop[] = ['none', 'parchment', 'vignette', 'stone', 'wood']
+export type Backdrop = 'none' | 'parchment' | 'vignette' | 'stone' | 'wood' | 'carved-d20' | 'carved-book'
+const BACKDROPS: Backdrop[] = ['none', 'parchment', 'vignette', 'stone', 'wood', 'carved-d20', 'carved-book']
 const BACKDROP_KEY = 'bgStyle'
 const backdropKey = (campaignId: number) => `${BACKDROP_KEY}:campaign:${campaignId}`
 function loadBackdrop(campaignId: number | null | undefined): Backdrop {
@@ -43,6 +43,21 @@ function loadBackdrop(campaignId: number | null | undefined): Backdrop {
 }
 function saveBackdrop(style: Backdrop, campaignId: number | null | undefined) {
   try { localStorage.setItem(campaignId ? backdropKey(campaignId) : BACKDROP_KEY, style) } catch { /* private mode */ }
+}
+
+// Before any campaign is open, the campaign list wears the look and backdrop of
+// the campaign you last had open, so starting the app looks the same as coming
+// back to the list from a campaign (which keeps that campaign's look). With none
+// remembered, or one never changed, that falls back to the app-wide look.
+const LAST_CAMPAIGN_KEY = 'dmforge:last-campaign'
+export function loadLastCampaignId(): number | null {
+  try { const n = Number(localStorage.getItem(LAST_CAMPAIGN_KEY)); return Number.isInteger(n) && n > 0 ? n : null } catch { return null }
+}
+function saveLastCampaignId(id: number | null) {
+  try {
+    if (id) localStorage.setItem(LAST_CAMPAIGN_KEY, String(id))
+    else localStorage.removeItem(LAST_CAMPAIGN_KEY)
+  } catch { /* private mode */ }
 }
 
 // Grid writes waiting out their debounce, by map id. Flushed if the window is
@@ -274,7 +289,7 @@ export interface SharedSlice {
 
   // UI preferences
   bgStyle: Backdrop
-  setBgStyle: (s: 'none' | 'parchment' | 'vignette' | 'stone' | 'wood') => void
+  setBgStyle: (s: Backdrop) => void
 
   /** Base surface family, accent colour, text palette, fonts and page look. */
   appearance: Appearance
@@ -356,6 +371,7 @@ export const sharedStore = createStore<SharedSlice>()((set, get) => ({
     setActivePaneId(activePaneId)
     // Every campaign wears its own look and backdrop; one never changed shows
     // the app-wide look until its first edit (see themes.ts, Storage).
+    saveLastCampaignId(campaign.id)
     const appearance = loadAppearance(campaign.id)
     applyAppearance(appearance)
     set(s => ({
@@ -452,6 +468,7 @@ export const sharedStore = createStore<SharedSlice>()((set, get) => ({
     await window.api.deleteCampaign(id)
     clearCampaignAppearance(id)
     try { localStorage.removeItem(backdropKey(id)) } catch { /* nothing to do */ }
+    if (loadLastCampaignId() === id) saveLastCampaignId(null)
     set(s => ({
       campaigns: s.campaigns.filter(c => c.id !== id),
       currentCampaign: null,
@@ -908,11 +925,11 @@ export const sharedStore = createStore<SharedSlice>()((set, get) => ({
 
   // ── UI preferences ──────────────────────────────────────────────────────────
 
-  bgStyle: loadBackdrop(null),
+  bgStyle: loadBackdrop(loadLastCampaignId()),
   // Part of the look, so it lands on the open campaign like every other edit.
   setBgStyle: (bgStyle) => { saveBackdrop(bgStyle, get().currentCampaign?.id); set({ bgStyle }) },
 
-  appearance: loadAppearance(),
+  appearance: loadAppearance(loadLastCampaignId()),
   themeVersion: 0,
   recentAccents: (() => {
     try { return JSON.parse(localStorage.getItem(RECENT_ACCENTS_KEY) ?? '[]') } catch { return [] }

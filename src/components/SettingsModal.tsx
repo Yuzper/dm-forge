@@ -12,6 +12,7 @@ import {
   RotateCcw, Check, ScrollText, Sparkles, CaseUpper, NotebookPen, Map as MapIcon, Keyboard, Plus, X, Link2,
 } from 'lucide-react'
 import { useStore, useStorePick } from '../store/store'
+import type { Backdrop } from '../store/shared'
 import Modal from './Modal'
 import SwatchPicker from './SwatchPicker'
 import {
@@ -263,7 +264,7 @@ function AppearanceTab() {
         <span>
           {currentCampaign
             ? <>Changes here apply to <strong style={{ color: 'var(--text-primary)' }}>{currentCampaign.name}</strong> only. Templates are shared by every campaign, so save a look as one to use it elsewhere.</>
-            : <>No campaign is open: this is the look of the campaign list and of any campaign you haven&rsquo;t changed yet.</>}
+            : <>No campaign is open. The campaign list wears the look of the campaign you last had open; changes here set the look of new campaigns and of any you haven&rsquo;t changed yet.</>}
         </span>
       </div>
 
@@ -674,8 +675,9 @@ function AppearanceTab() {
             const active = bgStyle === opt.value
             return (
               <Tile key={opt.value} active={active} onClick={() => setBgStyle(opt.value)}>
-                <div style={{
-                  width: '100%', height: 26, borderRadius: 3, background: opt.preview,
+                <div className={opt.className && `${opt.className} backdrop-thumb`} style={{
+                  width: '100%', height: 26, borderRadius: 3,
+                  ...(opt.className ? {} : { background: opt.preview }),
                   border: '1px solid var(--border)',
                 }} />
                 <TileLabel active={active}>{opt.label}</TileLabel>
@@ -689,14 +691,17 @@ function AppearanceTab() {
   )
 }
 
-type BgStyle = 'none' | 'parchment' | 'vignette' | 'stone' | 'wood'
+type BgStyle = Backdrop
 
-const BG_OPTIONS: { value: BgStyle; label: string; preview: string }[] = [
+// Picture backdrops draw their swatch from the same CSS class as the backdrop.
+const BG_OPTIONS: { value: BgStyle; label: string; preview: string; className?: string }[] = [
   { value: 'none',      label: 'None',      preview: 'var(--bg-base)' },
   { value: 'parchment', label: 'Noise',     preview: 'var(--bg-elevated)' },
   { value: 'vignette',  label: 'Vignette',  preview: 'radial-gradient(circle, var(--bg-elevated) 0%, var(--bg-base) 100%)' },
   { value: 'stone',     label: 'Stone',     preview: 'repeating-linear-gradient(0deg, var(--bg-base) 0px, var(--bg-base) 9px, var(--bg-surface) 10px), repeating-linear-gradient(90deg, var(--bg-base) 0px, var(--bg-base) 14px, var(--bg-surface) 15px)' },
   { value: 'wood',      label: 'Wood',      preview: 'repeating-linear-gradient(90deg, var(--bg-base) 0px, var(--bg-surface) 2px, var(--bg-base) 4px, var(--bg-base) 10px)' },
+  { value: 'carved-d20',  label: 'Carved d20',  preview: '', className: 'backdrop-carved-d20' },
+  { value: 'carved-book', label: 'Carved book', preview: '', className: 'backdrop-carved-book' },
 ]
 
 // ── Data ──────────────────────────────────────────────────────────────────────

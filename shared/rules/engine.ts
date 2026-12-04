@@ -115,6 +115,22 @@ export function validatePack(pack: PackDef, rules: Pick<Rules, 'ruleset' | 'clas
   if (!pack.id || !/^[a-z0-9-]+$/.test(pack.id)) out.push('! "id" must be lowercase letters, digits and dashes')
   if (pack.extends !== rules.ruleset.id) out.push(`! "extends" is "${pack.extends}", but the campaign uses "${rules.ruleset.id}"`)
   if (out.length) return out
+  // Where "optionsFrom" looks: what's loaded so far plus this pack's own
+  // entries, which loadRules only adds after checking the pack (a subclass
+  // borrowing its own earlier feature's options was flagged as unknown).
+  // Built once, on the first borrow; earlier entries win, as in loadRules.
+  let borrowable: Pick<Rules, 'classes' | 'subclasses' | 'species' | 'feats'> | null = null
+  const withOwn = <T extends { id: string }>(loaded: Map<string, T>, own: T[] | undefined, ok: (x: T) => boolean) => {
+    const m = new Map(loaded)
+    for (const x of own ?? []) if (x && typeof x.id === 'string' && ok(x) && !m.has(x.id)) m.set(x.id, x)
+    return m
+  }
+  const lookup = () => borrowable ??= {
+    classes: withOwn(rules.classes, pack.classes, c => !!c.features && typeof c.features === 'object'),
+    subclasses: withOwn(rules.subclasses, pack.subclasses, s => !!s.features && typeof s.features === 'object'),
+    species: withOwn(rules.species, pack.species, s => Array.isArray(s.features)),
+    feats: withOwn(rules.feats, pack.feats, () => true),
+  }
   const ns = `${pack.id}:`
   const ownIds = new Set<string>()
   const checkId = (kind: string, id: unknown) => {
@@ -142,7 +158,7 @@ export function validatePack(pack: PackDef, rules: Pick<Rules, 'ruleset' | 'clas
     if (!CHOICE_KINDS.has(c.kind)) out.push(`${where}: unknown choice kind "${c.kind}"`)
     if (typeof c.pick !== 'number' && !c.pickFromCounter) out.push(`${where}: choice needs "pick"`)
     if (c.kind === 'option' && !(c.options?.length) && !c.optionsFrom) out.push(`${where}: an option choice needs "options" (or "optionsFrom")`)
-    if (c.optionsFrom && !choiceOptions(rules as Rules, c).length) out.push(`${where}: "optionsFrom" names "${c.optionsFrom}", which isn't a feature with options`)
+    if (c.optionsFrom && !choiceOptions(lookup(), c).length) out.push(`${where}: "optionsFrom" names "${c.optionsFrom}", which isn't a feature with options`)
     for (const o of c.options ?? []) {
       needText('option', `${where} › ${o.id}`, o.name, o.desc)
       checkGrants(`${where} › ${o.name}`, o.grants)

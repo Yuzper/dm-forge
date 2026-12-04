@@ -2,12 +2,13 @@
 import { Fragment, useEffect } from 'react'
 import type React from 'react'
 import { useStorePick } from './store/store'
-import { sharedStore } from './store/shared'
+import { sharedStore, loadLastCampaignId } from './store/shared'
 import { applyAppearance, loadAppearance } from './constants/themes'
 
 // Base, accent, text palette and section colours all land in one pass, before
-// the first render, so there's no flash of the default theme.
-applyAppearance(loadAppearance())
+// the first render, so there's no flash of the default theme. It's the look of
+// the campaign last open, which is what the campaign list wears (shared.ts).
+applyAppearance(loadAppearance(loadLastCampaignId()))
 import Sidebar from './components/sidebar/Sidebar'
 import StatBlockPage from './pages/StatBlockPage'
 import TablePage from './pages/TablePage'
@@ -74,7 +75,8 @@ export default function App() {
     {/* themeVersion is here to be *read*: an appearance change bumps it, which
         re-renders this tree so anything that reads theme colours as plain values
         in JS (rather than through CSS variables) picks up the new ones. */}
-    <div data-theme-version={themeVersion} style={{ display: 'flex', height: '100vh', overflow: 'hidden', ...bgStyleCSS(bgStyle) }}>
+    <div data-theme-version={themeVersion} className={bgStyleClass(bgStyle)}
+      style={{ display: 'flex', height: '100vh', overflow: 'hidden', ...bgStyleCSS(bgStyle) }}>
       <Sidebar />
       <UpdateBanner />
       {/* Persists across the campaign (not just the session) so music keeps
@@ -110,6 +112,13 @@ export default function App() {
 function TabShortcuts() {
   useTabShortcuts()
   return null
+}
+
+// The carved-stone pictures are CSS classes (index.css), so Vite bundles the
+// images; their inline style is left empty so it doesn't override them.
+const PICTURE_BACKDROPS = new Set(['carved-d20', 'carved-book'])
+function bgStyleClass(style: string): string | undefined {
+  return PICTURE_BACKDROPS.has(style) ? `backdrop-${style}` : undefined
 }
 
 // The hairlines take their colour from the theme (--texture-line /
@@ -151,6 +160,9 @@ function bgStyleCSS(style: string): React.CSSProperties {
           grain('0.02 0.4', 200, 0.05, 'turbulence', 3),
         ].join(', '),
       }
+    case 'carved-d20':
+    case 'carved-book':
+      return {}
     default:
       return { background: 'var(--bg-base)' }
   }

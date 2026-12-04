@@ -146,8 +146,11 @@ export default function CharacterPage({ bundle, name }: { bundle: Bundle; name: 
               : `Not finished: ${openChoices ? `${openChoices} choice${openChoices === 1 ? '' : 's'} still to make` : 'pick your spells, species and background'}. You can save and come back.`}
         </div>
       )}
+      {/* Only a pack-wide problem skips a pack; the rest load as written. */}
       {rules.packProblems.length > 0 && (
-        <div className="ch-status">Some of your DM's extra rules have problems and were skipped. They've been told in DM Forge.</div>
+        <div className="ch-status">{rules.packs.length < (cfg?.packs?.length ?? 0)
+          ? "Some of your DM's extra rules couldn't be loaded, so they're missing here. Your DM can see why in DM Forge."
+          : "A few of your DM's extra rules have mistakes, so some choices may not work as expected. Your DM can see them in DM Forge."}</div>
       )}
       {justSaved && mode === 'view' && <div className="account-ok">Saved. Your DM sees it after their next sync.</div>}
       {error && <div className="login-error" style={{ textAlign: 'left' }}>{error}</div>}
