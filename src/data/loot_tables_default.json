@@ -49,6 +49,114 @@
         "chance": 10,
         "price": "5 cp",
         "weight": "—"
+      },
+      {
+        "name": "Tools of their trade",
+        "description": "Hammer, awl, shears or similar",
+        "quantity": "1",
+        "chance": 20,
+        "price": "1 gp",
+        "weight": "3 lb",
+        "added": 2
+      },
+      {
+        "name": "Prayer beads",
+        "description": "Wooden beads strung for a local god",
+        "quantity": "1",
+        "chance": 10,
+        "price": "1 sp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Lucky coin",
+        "description": "Worn smooth; they swear by it",
+        "quantity": "1",
+        "chance": 10,
+        "price": "1 cp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "IOU note",
+        "description": "Someone owes them money",
+        "quantity": "1",
+        "chance": 5,
+        "price": "1 cp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Sprig of mistletoe",
+        "description": "A folk charm over the door. Druidic focus.",
+        "quantity": "1",
+        "chance": 5,
+        "price": "1 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Cheese and sausage",
+        "description": "Wrapped in cloth for the day’s work",
+        "quantity": "1",
+        "chance": 25,
+        "price": "1 sp",
+        "weight": "1 lb",
+        "added": 3
+      },
+      {
+        "name": "Clay pipe and pipe-weed",
+        "description": "A cheap smoke at the end of the day",
+        "quantity": "1",
+        "chance": 15,
+        "price": "1 sp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Common clothes (spare)",
+        "description": "Patched but clean",
+        "quantity": "1",
+        "chance": 15,
+        "price": "5 sp",
+        "weight": "3 lb",
+        "added": 3
+      },
+      {
+        "name": "Child’s toy",
+        "description": "A wooden horse or rag doll — someone is missing it",
+        "quantity": "1",
+        "chance": 10,
+        "price": "1 cp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "House key",
+        "description": "To their home; the address isn’t on it",
+        "quantity": "1",
+        "chance": 10,
+        "price": "1 cp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Tax receipt",
+        "description": "Proof they paid the lord’s levy — or a demand that they haven’t",
+        "quantity": "1",
+        "chance": 10,
+        "price": "1 cp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Shepherd’s flute",
+        "description": "Carved from reed or bone",
+        "quantity": "1",
+        "chance": 5,
+        "price": "2 gp",
+        "weight": "1 lb",
+        "added": 3
       }
     ]
   },
@@ -118,6 +226,141 @@
         "chance": 15,
         "price": "25 gp",
         "weight": "1 lb"
+      },
+      {
+        "name": "Shortbow and arrows (20)",
+        "description": "A hunting bow and a quiver of twenty arrows",
+        "quantity": "1",
+        "chance": 25,
+        "price": "26 gp",
+        "weight": "3 lb",
+        "added": 2
+      },
+      {
+        "name": "Mask or hood",
+        "description": "Hides their face on the road",
+        "quantity": "1",
+        "chance": 30,
+        "price": "2 sp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Loaded dice",
+        "description": "Weighted to roll high",
+        "quantity": "1",
+        "chance": 15,
+        "price": "5 sp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Merchant’s ledger",
+        "description": "Stolen from a caravan; lists cargo, routes and buyers",
+        "quantity": "1",
+        "chance": 10,
+        "price": "1 gp",
+        "weight": "1 lb",
+        "added": 2
+      },
+      {
+        "name": "Hidden-stash map",
+        "description": "Marks where the gang buries its take",
+        "quantity": "1",
+        "chance": 10,
+        "price": "5 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Pearl (100 gp)",
+        "description": "Spell component: Identify (with an owl feather). Pried from a stolen ring.",
+        "quantity": "1",
+        "chance": 5,
+        "price": "100 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Leather armour",
+        "description": "Scuffed boiled leather. AC 11 + Dex modifier.",
+        "quantity": "1",
+        "chance": 40,
+        "price": "10 gp",
+        "weight": "10 lb",
+        "added": 3
+      },
+      {
+        "name": "Rations (1 day)",
+        "description": "Jerky, hard cheese and stale bread",
+        "quantity": "1d3",
+        "chance": 40,
+        "price": "5 sp",
+        "weight": "2 lb",
+        "added": 3
+      },
+      {
+        "name": "Short sword",
+        "description": "1d6 piercing — finesse, light.",
+        "quantity": "1",
+        "chance": 30,
+        "price": "10 gp",
+        "weight": "2 lb",
+        "added": 3
+      },
+      {
+        "name": "Caltrops (bag of 20)",
+        "description": "Scattered behind them when they flee",
+        "quantity": "1",
+        "chance": 15,
+        "price": "1 gp",
+        "weight": "2 lb",
+        "added": 3
+      },
+      {
+        "name": "Signal horn",
+        "description": "Calls the rest of the gang",
+        "quantity": "1",
+        "chance": 10,
+        "price": "3 gp",
+        "weight": "2 lb",
+        "added": 3
+      },
+      {
+        "name": "Stolen horse",
+        "description": "Tied up nearby, branded with someone else’s mark",
+        "quantity": "1",
+        "chance": 10,
+        "price": "75 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Crowbar",
+        "description": "For strongboxes and wagon locks",
+        "quantity": "1",
+        "chance": 10,
+        "price": "2 gp",
+        "weight": "5 lb",
+        "added": 3
+      },
+      {
+        "name": "Ransom note",
+        "description": "Unsent; names a hostage and a price",
+        "quantity": "1",
+        "chance": 5,
+        "price": "1 cp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Hand crossbow",
+        "description": "1d6 piercing — light, loading (30/120). Easy to hide.",
+        "quantity": "1",
+        "chance": 5,
+        "price": "75 gp",
+        "weight": "3 lb",
+        "added": 3
       }
     ]
   },
@@ -179,6 +422,150 @@
         "chance": 10,
         "price": "1 sp",
         "weight": "—"
+      },
+      {
+        "name": "Shaman’s totem",
+        "description": "Feathers, bones and a bat skull; works as a druidic focus.",
+        "quantity": "1",
+        "chance": 15,
+        "price": "1 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Sack of stolen trinkets",
+        "description": "Buttons, spoons, a child’s doll",
+        "quantity": "1",
+        "chance": 20,
+        "price": "5 gp",
+        "weight": "2 lb",
+        "added": 2
+      },
+      {
+        "name": "Wolf-tooth necklace",
+        "description": "Worn by the pack’s favourites",
+        "quantity": "1",
+        "chance": 15,
+        "price": "1 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Poisoned arrowheads",
+        "description": "Crusted with a weak toxin",
+        "quantity": "1d6",
+        "chance": 10,
+        "price": "5 sp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "War banner",
+        "description": "Proof that a larger warband is near",
+        "quantity": "1",
+        "chance": 5,
+        "price": "5 gp",
+        "weight": "3 lb",
+        "added": 2
+      },
+      {
+        "name": "Uncut gem",
+        "description": "Valuable, though they never knew it",
+        "quantity": "1",
+        "chance": 5,
+        "price": "10 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Javelins",
+        "description": "1d6 piercing — thrown (30/120).",
+        "quantity": "1d4",
+        "chance": 30,
+        "price": "5 sp",
+        "weight": "2 lb",
+        "added": 3
+      },
+      {
+        "name": "Shortbow",
+        "description": "1d6 piercing — ammunition (80/320), two-handed.",
+        "quantity": "1",
+        "chance": 25,
+        "price": "25 gp",
+        "weight": "2 lb",
+        "added": 3
+      },
+      {
+        "name": "Crude shield",
+        "description": "Planks and hide; still +2 AC",
+        "quantity": "1",
+        "chance": 25,
+        "price": "5 gp",
+        "weight": "6 lb",
+        "added": 3
+      },
+      {
+        "name": "Rat skewers",
+        "description": "Roasted, mostly",
+        "quantity": "1d4",
+        "chance": 20,
+        "price": "1 cp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Patchwork hide armour",
+        "description": "Stitched from several animals. AC 12 + Dex (max 2).",
+        "quantity": "1",
+        "chance": 20,
+        "price": "10 gp",
+        "weight": "12 lb",
+        "added": 3
+      },
+      {
+        "name": "Hobgoblin longsword",
+        "description": "Well kept; hobgoblins look after their steel. 1d8 slashing.",
+        "quantity": "1",
+        "chance": 15,
+        "price": "15 gp",
+        "weight": "3 lb",
+        "added": 3
+      },
+      {
+        "name": "Mushroom brew (skin)",
+        "description": "Fermented, rank and surprisingly strong",
+        "quantity": "1",
+        "chance": 15,
+        "price": "1 sp",
+        "weight": "2 lb",
+        "added": 3
+      },
+      {
+        "name": "Trap parts",
+        "description": "Springs, tripwire and a pit cover — kobold work",
+        "quantity": "1",
+        "chance": 10,
+        "price": "1 gp",
+        "weight": "3 lb",
+        "added": 3
+      },
+      {
+        "name": "Iron chains",
+        "description": "For captives",
+        "quantity": "1",
+        "chance": 10,
+        "price": "5 gp",
+        "weight": "10 lb",
+        "added": 3
+      },
+      {
+        "name": "Dragon scale relic",
+        "description": "A single scale the tribe worships",
+        "quantity": "1",
+        "chance": 5,
+        "price": "25 gp",
+        "weight": "—",
+        "added": 3
       }
     ]
   },
@@ -241,6 +628,132 @@
         "chance": 10,
         "price": "10 gp",
         "weight": "—"
+      },
+      {
+        "name": "Grave dirt (pouch)",
+        "description": "Freshly turned; necromantic rituals call for it",
+        "quantity": "1",
+        "chance": 25,
+        "price": "1 cp",
+        "weight": "1 lb",
+        "added": 2
+      },
+      {
+        "name": "Burial shroud",
+        "description": "Embroidered with a family name",
+        "quantity": "1",
+        "chance": 20,
+        "price": "1 gp",
+        "weight": "2 lb",
+        "added": 2
+      },
+      {
+        "name": "Tarnished holy symbol",
+        "description": "From a priest’s grave; still works as a holy symbol",
+        "quantity": "1",
+        "chance": 15,
+        "price": "1 gp",
+        "weight": "1 lb",
+        "added": 2
+      },
+      {
+        "name": "Ancient coins",
+        "description": "Minted by a fallen kingdom; collectors pay more",
+        "quantity": "1d6",
+        "chance": 15,
+        "price": "1 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Pearl (100 gp)",
+        "description": "Spell component: Identify (with an owl feather). A burial pearl from the mouth of the dead.",
+        "quantity": "1",
+        "chance": 5,
+        "price": "100 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Black onyx (150 gp)",
+        "description": "Spell component: Create Undead, one per corpse. Set in the skull by whoever raised it.",
+        "quantity": "1",
+        "chance": 5,
+        "price": "150 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Gilded skull (300 gp)",
+        "description": "Spell component: Summon Undead.",
+        "quantity": "1",
+        "chance": 3,
+        "price": "300 gp",
+        "weight": "1 lb",
+        "added": 2
+      },
+      {
+        "name": "Wedding ring",
+        "description": "Still on a bony finger",
+        "quantity": "1",
+        "chance": 15,
+        "price": "25 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Mummy wrappings",
+        "description": "Resin-soaked linen; burns readily",
+        "quantity": "1",
+        "chance": 15,
+        "price": "1 sp",
+        "weight": "1 lb",
+        "added": 3
+      },
+      {
+        "name": "Unsent letter",
+        "description": "Unfinished business — perhaps why it rose",
+        "quantity": "1",
+        "chance": 10,
+        "price": "1 cp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Lost legion badge",
+        "description": "From a company that never came home",
+        "quantity": "1",
+        "chance": 10,
+        "price": "10 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Ectoplasm (vial)",
+        "description": "Glows faintly; sages and necromancers want it",
+        "quantity": "1",
+        "chance": 10,
+        "price": "10 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Antique weapon",
+        "description": "An old make; collectors pay well",
+        "quantity": "1",
+        "chance": 10,
+        "price": "50 gp",
+        "weight": "3 lb",
+        "added": 3
+      },
+      {
+        "name": "Canopic jar",
+        "description": "Holds preserved organs; the jar itself is the prize",
+        "quantity": "1",
+        "chance": 5,
+        "price": "50 gp",
+        "weight": "3 lb",
+        "added": 3
       }
     ]
   },
@@ -326,6 +839,141 @@
         "chance": 10,
         "price": "25 gp",
         "weight": "1 lb"
+      },
+      {
+        "name": "Crossbow bolts (10)",
+        "description": "Standard-issue ammunition",
+        "quantity": "1",
+        "chance": 30,
+        "price": "5 sp",
+        "weight": "1 lb",
+        "added": 2
+      },
+      {
+        "name": "Signal whistle",
+        "description": "Calls the rest of the watch",
+        "quantity": "1",
+        "chance": 20,
+        "price": "5 cp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Bribe purse",
+        "description": "Coins taken to look the other way",
+        "quantity": "1d6",
+        "chance": 15,
+        "price": "1 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Manacles",
+        "description": "With the key, usually",
+        "quantity": "1",
+        "chance": 15,
+        "price": "2 gp",
+        "weight": "6 lb",
+        "added": 2
+      },
+      {
+        "name": "Holy symbol (amulet)",
+        "description": "A soldier’s talisman; works as a holy symbol",
+        "quantity": "1",
+        "chance": 10,
+        "price": "5 gp",
+        "weight": "1 lb",
+        "added": 2
+      },
+      {
+        "name": "Potion of Healing",
+        "description": "Restores 2d4 + 2 hit points when drunk as an action.",
+        "quantity": "1",
+        "chance": 5,
+        "price": "50 gp",
+        "weight": "½ lb",
+        "added": 2
+      },
+      {
+        "name": "Spear",
+        "description": "1d6 piercing — thrown (20/60), versatile (1d8).",
+        "quantity": "1",
+        "chance": 40,
+        "price": "1 gp",
+        "weight": "3 lb",
+        "added": 3
+      },
+      {
+        "name": "Shield",
+        "description": "Painted with the garrison’s colours. +2 AC.",
+        "quantity": "1",
+        "chance": 30,
+        "price": "10 gp",
+        "weight": "6 lb",
+        "added": 3
+      },
+      {
+        "name": "Waterskin",
+        "description": "Half full",
+        "quantity": "1",
+        "chance": 30,
+        "price": "2 sp",
+        "weight": "5 lb",
+        "added": 3
+      },
+      {
+        "name": "Key ring",
+        "description": "Opens the barracks, the cells or the armoury",
+        "quantity": "1",
+        "chance": 20,
+        "price": "1 sp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Bone dice",
+        "description": "For passing the night watch",
+        "quantity": "1",
+        "chance": 20,
+        "price": "1 sp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Duty roster",
+        "description": "Who stands watch where, and when",
+        "quantity": "1",
+        "chance": 15,
+        "price": "1 cp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Chain shirt",
+        "description": "Worn under the tabard. AC 13 + Dex (max 2).",
+        "quantity": "1",
+        "chance": 15,
+        "price": "50 gp",
+        "weight": "20 lb",
+        "added": 3
+      },
+      {
+        "name": "Arrest warrant",
+        "description": "Names someone — perhaps one of the party",
+        "quantity": "1",
+        "chance": 10,
+        "price": "1 cp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Medal of valour",
+        "description": "Silver, on a faded ribbon",
+        "quantity": "1",
+        "chance": 5,
+        "price": "15 gp",
+        "weight": "—",
+        "added": 3
       }
     ]
   },
@@ -412,6 +1060,186 @@
         "chance": 10,
         "price": "25 gp",
         "weight": "—"
+      },
+      {
+        "name": "Component pouch",
+        "description": "Watertight belt pouch holding every material component without a listed cost.",
+        "quantity": "1",
+        "chance": 50,
+        "price": "25 gp",
+        "weight": "2 lb",
+        "added": 2
+      },
+      {
+        "name": "Spellbook",
+        "description": "The caster’s own book: 1d4 + 2 spells a wizard could copy",
+        "quantity": "1",
+        "chance": 20,
+        "price": "50 gp",
+        "weight": "3 lb",
+        "added": 2
+      },
+      {
+        "name": "Spellbook copying inks",
+        "description": "Rare inks a wizard needs to copy a spell into a spellbook: 50 gp per spell level.",
+        "quantity": "1d3",
+        "chance": 25,
+        "price": "50 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Owl feather",
+        "description": "Spell component: Identify (with a 100 gp pearl).",
+        "quantity": "1",
+        "chance": 20,
+        "price": "1 cp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Charcoal, incense and herbs (10 gp)",
+        "description": "Spell component: Find Familiar (consumed). Burned in a brass brazier.",
+        "quantity": "1",
+        "chance": 20,
+        "price": "10 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Pearl (100 gp)",
+        "description": "Spell component: Identify (with an owl feather).",
+        "quantity": "1",
+        "chance": 15,
+        "price": "100 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Gold dust (25 gp)",
+        "description": "Spell component: Arcane Lock (consumed).",
+        "quantity": "1",
+        "chance": 15,
+        "price": "25 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Lead-based ink (10 gp)",
+        "description": "Spell component: Illusory Script (consumed).",
+        "quantity": "1",
+        "chance": 15,
+        "price": "10 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Diamond (50 gp)",
+        "description": "Spell component: Chromatic Orb.",
+        "quantity": "1",
+        "chance": 10,
+        "price": "50 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Ruby dust (50 gp)",
+        "description": "Spell component: Continual Flame (consumed).",
+        "quantity": "1",
+        "chance": 10,
+        "price": "50 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Jade dust (10 gp)",
+        "description": "Spell component: Magic Mouth, with honeycomb (consumed).",
+        "quantity": "1",
+        "chance": 10,
+        "price": "10 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Diamond dust (100 gp)",
+        "description": "Spell component: Stoneskin, Greater Restoration (consumed).",
+        "quantity": "1",
+        "chance": 5,
+        "price": "100 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Wizard’s robes",
+        "description": "Star-stitched; more fashion than function",
+        "quantity": "1",
+        "chance": 40,
+        "price": "10 gp",
+        "weight": "4 lb",
+        "added": 3
+      },
+      {
+        "name": "Quarterstaff",
+        "description": "1d6 bludgeoning — versatile (1d8).",
+        "quantity": "1",
+        "chance": 30,
+        "price": "2 sp",
+        "weight": "4 lb",
+        "added": 3
+      },
+      {
+        "name": "Dagger",
+        "description": "1d4 piercing — finesse, light, thrown (20/60).",
+        "quantity": "1",
+        "chance": 30,
+        "price": "2 gp",
+        "weight": "1 lb",
+        "added": 3
+      },
+      {
+        "name": "Ink and quill",
+        "description": "For notes, letters and spellbook margins",
+        "quantity": "1",
+        "chance": 30,
+        "price": "10 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Spell scroll (cantrip)",
+        "description": "Random cantrip",
+        "quantity": "1",
+        "chance": 25,
+        "price": "25 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Hourglass",
+        "description": "For timing rituals",
+        "quantity": "1",
+        "chance": 15,
+        "price": "25 gp",
+        "weight": "1 lb",
+        "added": 3
+      },
+      {
+        "name": "Letter from a rival",
+        "description": "Threats, academic and otherwise",
+        "quantity": "1",
+        "chance": 10,
+        "price": "1 cp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Wand of Magic Missiles",
+        "description": "1d6 + 1 charges left",
+        "quantity": "1",
+        "chance": 3,
+        "price": "500 gp",
+        "weight": "1 lb",
+        "added": 3
       }
     ]
   },
@@ -537,6 +1365,123 @@
         "chance": 25,
         "price": "75 gp",
         "weight": "5 lb"
+      },
+      {
+        "name": "Pearl (100 gp)",
+        "description": "Spell component: Identify (with an owl feather). A pearl earring.",
+        "quantity": "1",
+        "chance": 10,
+        "price": "100 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Platinum rings, matched pair (50 gp each)",
+        "description": "Spell component: Warding Bond (worn by caster and target). Wedding bands.",
+        "quantity": "1",
+        "chance": 5,
+        "price": "100 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Diamond (300 gp)",
+        "description": "Spell component: Revivify (consumed). A diamond brooch.",
+        "quantity": "1",
+        "chance": 3,
+        "price": "300 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Sapphire (1000 gp)",
+        "description": "Spell component: Instant Summons. A family heirloom.",
+        "quantity": "1",
+        "chance": 1,
+        "price": "1000 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Deed or title",
+        "description": "To land, a ship or a business",
+        "quantity": "1",
+        "chance": 10,
+        "price": "50 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Invitation to a ball",
+        "description": "Gilt-edged; names the host and the date",
+        "quantity": "1",
+        "chance": 15,
+        "price": "1 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Fine clothes",
+        "description": "Tailored, embroidered and impractical",
+        "quantity": "1",
+        "chance": 30,
+        "price": "15 gp",
+        "weight": "6 lb",
+        "added": 3
+      },
+      {
+        "name": "Calling cards",
+        "description": "Engraved with name and titles",
+        "quantity": "1d6",
+        "chance": 30,
+        "price": "1 sp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Rapier",
+        "description": "1d8 piercing — finesse. Gilded guard.",
+        "quantity": "1",
+        "chance": 25,
+        "price": "25 gp",
+        "weight": "2 lb",
+        "added": 3
+      },
+      {
+        "name": "Crest brooch",
+        "description": "Gold, enamelled with the family arms",
+        "quantity": "1",
+        "chance": 20,
+        "price": "50 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Snuff box",
+        "description": "Silver, with a hidden compartment",
+        "quantity": "1",
+        "chance": 15,
+        "price": "10 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Keys to the manor",
+        "description": "Front door, wine cellar and study",
+        "quantity": "1",
+        "chance": 15,
+        "price": "1 sp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Gambling debts",
+        "description": "IOUs to a dangerous creditor",
+        "quantity": "1",
+        "chance": 10,
+        "price": "1 cp",
+        "weight": "—",
+        "added": 3
       }
     ]
   },
@@ -616,6 +1561,114 @@
         "chance": 15,
         "price": "10 gp",
         "weight": "3 lb"
+      },
+      {
+        "name": "Sinew",
+        "description": "Bowstrings and bindings",
+        "quantity": "1d4",
+        "chance": 40,
+        "price": "1 sp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Antlers or horns",
+        "description": "Carvers and trophy hunters pay for good ones",
+        "quantity": "1",
+        "chance": 25,
+        "price": "5 gp",
+        "weight": "3 lb",
+        "added": 2
+      },
+      {
+        "name": "Musk gland",
+        "description": "Perfumers pay well",
+        "quantity": "1",
+        "chance": 15,
+        "price": "5 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Spider silk",
+        "description": "From giant spiders; strong as rope",
+        "quantity": "1",
+        "chance": 15,
+        "price": "10 gp",
+        "weight": "1 lb",
+        "added": 2
+      },
+      {
+        "name": "Swallowed gem",
+        "description": "Found in the gizzard",
+        "quantity": "1",
+        "chance": 5,
+        "price": "50 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Feathers",
+        "description": "Fletching and quills, from birds and griffons",
+        "quantity": "1d6",
+        "chance": 40,
+        "price": "1 cp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Fat",
+        "description": "Rendered into tallow for candles and soap",
+        "quantity": "1d4",
+        "chance": 30,
+        "price": "2 cp",
+        "weight": "1 lb",
+        "added": 3
+      },
+      {
+        "name": "Shell or carapace",
+        "description": "From giant crabs, beetles or turtles; armourers buy it",
+        "quantity": "1",
+        "chance": 20,
+        "price": "10 gp",
+        "weight": "10 lb",
+        "added": 3
+      },
+      {
+        "name": "Eyes (intact)",
+        "description": "Alchemists pay for these",
+        "quantity": "1d2",
+        "chance": 15,
+        "price": "5 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Ivory tusk",
+        "description": "From a boar, mammoth or elephant",
+        "quantity": "1",
+        "chance": 10,
+        "price": "25 gp",
+        "weight": "10 lb",
+        "added": 3
+      },
+      {
+        "name": "Collar",
+        "description": "This beast belonged to someone",
+        "quantity": "1",
+        "chance": 5,
+        "price": "1 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Wyvern stinger",
+        "description": "Venom still in it",
+        "quantity": "1",
+        "chance": 5,
+        "price": "50 gp",
+        "weight": "2 lb",
+        "added": 3
       }
     ]
   },
@@ -686,6 +1739,132 @@
         "chance": 15,
         "price": "25 gp",
         "weight": "—"
+      },
+      {
+        "name": "Hooded robes",
+        "description": "Marked with the cult’s sign",
+        "quantity": "1",
+        "chance": 50,
+        "price": "1 gp",
+        "weight": "4 lb",
+        "added": 2
+      },
+      {
+        "name": "Coded ledger",
+        "description": "Payments, meeting times and safe houses",
+        "quantity": "1",
+        "chance": 10,
+        "price": "5 gp",
+        "weight": "1 lb",
+        "added": 2
+      },
+      {
+        "name": "Divination incense (25 gp)",
+        "description": "Spell component: Divination, with an offering (consumed).",
+        "quantity": "1",
+        "chance": 15,
+        "price": "25 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Black onyx (150 gp)",
+        "description": "Spell component: Create Undead, one per corpse.",
+        "quantity": "1",
+        "chance": 5,
+        "price": "150 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Ruby vial (600 gp)",
+        "description": "Spell component: Summon Fiend. Holds humanoid blood.",
+        "quantity": "1",
+        "chance": 2,
+        "price": "600 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Ruby (999 gp)",
+        "description": "Spell component: Infernal Calling. Blood-red and cut for a summoning.",
+        "quantity": "1",
+        "chance": 1,
+        "price": "999 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Ceremonial mask",
+        "description": "Hides the face during rites",
+        "quantity": "1",
+        "chance": 40,
+        "price": "5 gp",
+        "weight": "1 lb",
+        "added": 3
+      },
+      {
+        "name": "Initiation token",
+        "description": "Shows rank in the cult; good for bluffing your way in",
+        "quantity": "1",
+        "chance": 30,
+        "price": "1 sp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Manacles",
+        "description": "For the next offering",
+        "quantity": "1",
+        "chance": 15,
+        "price": "2 gp",
+        "weight": "6 lb",
+        "added": 3
+      },
+      {
+        "name": "Sacrificial bowl",
+        "description": "Stained dark",
+        "quantity": "1",
+        "chance": 15,
+        "price": "25 gp",
+        "weight": "2 lb",
+        "added": 3
+      },
+      {
+        "name": "Map to the shrine",
+        "description": "Hidden entrances marked",
+        "quantity": "1",
+        "chance": 15,
+        "price": "5 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Orders from the leader",
+        "description": "A name, a place and a date",
+        "quantity": "1",
+        "chance": 10,
+        "price": "1 cp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Tattoo needles and ink",
+        "description": "For marking initiates",
+        "quantity": "1",
+        "chance": 10,
+        "price": "5 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Basic poison (vial)",
+        "description": "Coats one blade or three pieces of ammunition; 1d4 poison damage on a hit.",
+        "quantity": "1",
+        "chance": 10,
+        "price": "100 gp",
+        "weight": "—",
+        "added": 3
       }
     ]
   },
@@ -821,6 +2000,231 @@
         "chance": 30,
         "price": "1000 gp",
         "weight": "1 lb"
+      },
+      {
+        "name": "Candles (x10)",
+        "description": "Each burns for 1 hour, shedding light in a 5-ft radius.",
+        "quantity": "1",
+        "chance": 100,
+        "price": "1 sp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Blanket",
+        "description": "Wool, warm enough for a night in the open",
+        "quantity": "1",
+        "chance": 100,
+        "price": "5 sp",
+        "weight": "3 lb",
+        "added": 2
+      },
+      {
+        "name": "Mess kit",
+        "description": "Tin cup, plate and cutlery",
+        "quantity": "1",
+        "chance": 100,
+        "price": "2 sp",
+        "weight": "1 lb",
+        "added": 2
+      },
+      {
+        "name": "Pole (10 ft)",
+        "description": "For prodding things you’d rather not touch",
+        "quantity": "1",
+        "chance": 100,
+        "price": "5 cp",
+        "weight": "7 lb",
+        "added": 2
+      },
+      {
+        "name": "Bell",
+        "description": "Strung across a doorway, it warns of intruders",
+        "quantity": "1",
+        "chance": 100,
+        "price": "1 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Ball bearings (bag of 1,000)",
+        "description": "Spilled on the floor, they trip anyone running across",
+        "quantity": "1",
+        "chance": 80,
+        "price": "1 gp",
+        "weight": "2 lb",
+        "added": 2
+      },
+      {
+        "name": "Tent (two-person)",
+        "description": "Canvas shelter for two",
+        "quantity": "1",
+        "chance": 70,
+        "price": "2 gp",
+        "weight": "20 lb",
+        "added": 2
+      },
+      {
+        "name": "Climber’s kit",
+        "description": "Pitons, boot tips, gloves and a harness",
+        "quantity": "1",
+        "chance": 40,
+        "price": "25 gp",
+        "weight": "12 lb",
+        "added": 2
+      },
+      {
+        "name": "Arrows (20)",
+        "description": "Fletched hunting arrows",
+        "quantity": "1",
+        "chance": 100,
+        "price": "1 gp",
+        "weight": "1 lb",
+        "added": 3
+      },
+      {
+        "name": "Sacks (x5)",
+        "description": "Burlap; each holds a cubic foot",
+        "quantity": "1",
+        "chance": 100,
+        "price": "5 cp",
+        "weight": "2½ lb",
+        "added": 3
+      },
+      {
+        "name": "Belt pouch",
+        "description": "Leather, with a drawstring",
+        "quantity": "1",
+        "chance": 100,
+        "price": "5 sp",
+        "weight": "1 lb",
+        "added": 3
+      },
+      {
+        "name": "Soap",
+        "description": "Lye and tallow",
+        "quantity": "1",
+        "chance": 100,
+        "price": "2 cp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Bucket",
+        "description": "Holds 3 gallons",
+        "quantity": "1",
+        "chance": 100,
+        "price": "5 cp",
+        "weight": "2 lb",
+        "added": 3
+      },
+      {
+        "name": "Shovel",
+        "description": "For graves, latrines and buried treasure",
+        "quantity": "1",
+        "chance": 100,
+        "price": "2 gp",
+        "weight": "5 lb",
+        "added": 3
+      },
+      {
+        "name": "Hammer",
+        "description": "For pitons, spikes and repairs",
+        "quantity": "1",
+        "chance": 100,
+        "price": "1 gp",
+        "weight": "3 lb",
+        "added": 3
+      },
+      {
+        "name": "Iron pot",
+        "description": "Holds a gallon of stew",
+        "quantity": "1",
+        "chance": 100,
+        "price": "2 gp",
+        "weight": "10 lb",
+        "added": 3
+      },
+      {
+        "name": "Traveller’s clothes",
+        "description": "Hard-wearing, with a hooded cloak",
+        "quantity": "1",
+        "chance": 100,
+        "price": "2 gp",
+        "weight": "4 lb",
+        "added": 3
+      },
+      {
+        "name": "Lamp",
+        "description": "Bright light in a 15-ft radius; burns 6 hours on a flask of oil",
+        "quantity": "1",
+        "chance": 100,
+        "price": "5 sp",
+        "weight": "1 lb",
+        "added": 3
+      },
+      {
+        "name": "Vial",
+        "description": "Glass, stoppered; holds 4 ounces",
+        "quantity": "1d4",
+        "chance": 100,
+        "price": "1 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Pitons (x10)",
+        "description": "Iron spikes for climbing",
+        "quantity": "1",
+        "chance": 100,
+        "price": "5 sp",
+        "weight": "2½ lb",
+        "added": 3
+      },
+      {
+        "name": "Chest",
+        "description": "Wooden, iron-banded; holds 12 cubic feet",
+        "quantity": "1",
+        "chance": 80,
+        "price": "5 gp",
+        "weight": "25 lb",
+        "added": 3
+      },
+      {
+        "name": "Lock",
+        "description": "Comes with a key; DC 15 to pick",
+        "quantity": "1",
+        "chance": 70,
+        "price": "10 gp",
+        "weight": "1 lb",
+        "added": 3
+      },
+      {
+        "name": "Chain (10 ft)",
+        "description": "Iron links; DC 20 Strength to burst",
+        "quantity": "1",
+        "chance": 60,
+        "price": "5 gp",
+        "weight": "10 lb",
+        "added": 3
+      },
+      {
+        "name": "Bullseye lantern",
+        "description": "Bright light in a 60-ft cone",
+        "quantity": "1",
+        "chance": 60,
+        "price": "10 gp",
+        "weight": "2 lb",
+        "added": 3
+      },
+      {
+        "name": "Silk rope (50 ft)",
+        "description": "Light and strong",
+        "quantity": "1",
+        "chance": 50,
+        "price": "10 gp",
+        "weight": "5 lb",
+        "added": 3
       }
     ]
   },
@@ -964,6 +2368,213 @@
         "chance": 20,
         "price": "750 gp",
         "weight": "40 lb"
+      },
+      {
+        "name": "Repair service",
+        "description": "Mends a dented shield, chipped blade or broken buckle",
+        "quantity": "1",
+        "chance": 100,
+        "price": "1 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Mace",
+        "description": "A flanged iron head on a haft. 1d6 bludgeoning.",
+        "quantity": "1",
+        "chance": 100,
+        "price": "5 gp",
+        "weight": "4 lb",
+        "added": 2
+      },
+      {
+        "name": "Light crossbow",
+        "description": "1d8 piercing — ammunition (80/320), loading, two-handed.",
+        "quantity": "1",
+        "chance": 60,
+        "price": "25 gp",
+        "weight": "5 lb",
+        "added": 2
+      },
+      {
+        "name": "Crossbow bolts (20)",
+        "description": "Iron-tipped bolts",
+        "quantity": "1",
+        "chance": 100,
+        "price": "1 gp",
+        "weight": "1½ lb",
+        "added": 2
+      },
+      {
+        "name": "Scale mail",
+        "description": "Overlapping metal scales. AC 14 + Dex (max 2); disadvantage on Stealth.",
+        "quantity": "1",
+        "chance": 40,
+        "price": "50 gp",
+        "weight": "45 lb",
+        "added": 2
+      },
+      {
+        "name": "Silvering (weapon)",
+        "description": "Silvers one weapon or ten pieces of ammunition",
+        "quantity": "1",
+        "chance": 30,
+        "price": "100 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Small silver rod (10 gp)",
+        "description": "Spell component: Guards and Wards. Drawn to order.",
+        "quantity": "1",
+        "chance": 20,
+        "price": "10 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Splint armour",
+        "description": "Riveted metal strips. AC 17; requires Strength 15.",
+        "quantity": "1",
+        "chance": 10,
+        "price": "200 gp",
+        "weight": "60 lb",
+        "added": 2
+      },
+      {
+        "name": "Miniature platinum sword (250 gp)",
+        "description": "Spell component: Arcane Sword (Mordenkainen's Sword). A commissioned miniature, grip of copper and zinc.",
+        "quantity": "1",
+        "chance": 5,
+        "price": "250 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Plate armour",
+        "description": "Full plate, fitted over weeks. AC 18; requires Strength 15.",
+        "quantity": "1",
+        "chance": 5,
+        "price": "1500 gp",
+        "weight": "65 lb",
+        "added": 2
+      },
+      {
+        "name": "Whetstone",
+        "description": "For keeping an edge",
+        "quantity": "1",
+        "chance": 100,
+        "price": "1 cp",
+        "weight": "1 lb",
+        "added": 3
+      },
+      {
+        "name": "Javelin",
+        "description": "1d6 piercing — thrown (30/120).",
+        "quantity": "1d6",
+        "chance": 100,
+        "price": "5 sp",
+        "weight": "2 lb",
+        "added": 3
+      },
+      {
+        "name": "Flail",
+        "description": "1d8 bludgeoning.",
+        "quantity": "1",
+        "chance": 70,
+        "price": "10 gp",
+        "weight": "2 lb",
+        "added": 3
+      },
+      {
+        "name": "Morningstar",
+        "description": "1d8 piercing.",
+        "quantity": "1",
+        "chance": 60,
+        "price": "15 gp",
+        "weight": "4 lb",
+        "added": 3
+      },
+      {
+        "name": "Ring mail",
+        "description": "Leather sewn with iron rings. AC 14; disadvantage on Stealth.",
+        "quantity": "1",
+        "chance": 60,
+        "price": "30 gp",
+        "weight": "40 lb",
+        "added": 3
+      },
+      {
+        "name": "Scimitar",
+        "description": "1d6 slashing — finesse, light.",
+        "quantity": "1",
+        "chance": 50,
+        "price": "25 gp",
+        "weight": "3 lb",
+        "added": 3
+      },
+      {
+        "name": "Rapier",
+        "description": "1d8 piercing — finesse.",
+        "quantity": "1",
+        "chance": 50,
+        "price": "25 gp",
+        "weight": "2 lb",
+        "added": 3
+      },
+      {
+        "name": "Smith’s tools",
+        "description": "Hammers, tongs and a portable anvil",
+        "quantity": "1",
+        "chance": 50,
+        "price": "20 gp",
+        "weight": "8 lb",
+        "added": 3
+      },
+      {
+        "name": "Greataxe",
+        "description": "1d12 slashing — heavy, two-handed.",
+        "quantity": "1",
+        "chance": 40,
+        "price": "30 gp",
+        "weight": "7 lb",
+        "added": 3
+      },
+      {
+        "name": "Greatsword",
+        "description": "2d6 slashing — heavy, two-handed.",
+        "quantity": "1",
+        "chance": 40,
+        "price": "50 gp",
+        "weight": "6 lb",
+        "added": 3
+      },
+      {
+        "name": "Maul",
+        "description": "2d6 bludgeoning — heavy, two-handed.",
+        "quantity": "1",
+        "chance": 40,
+        "price": "10 gp",
+        "weight": "10 lb",
+        "added": 3
+      },
+      {
+        "name": "Halberd",
+        "description": "1d10 slashing — heavy, reach, two-handed.",
+        "quantity": "1",
+        "chance": 30,
+        "price": "20 gp",
+        "weight": "6 lb",
+        "added": 3
+      },
+      {
+        "name": "Breastplate",
+        "description": "Fitted chest plate. AC 14 + Dex (max 2).",
+        "quantity": "1",
+        "chance": 20,
+        "price": "400 gp",
+        "weight": "20 lb",
+        "added": 3
       }
     ]
   },
@@ -1091,6 +2702,177 @@
         "chance": 20,
         "price": "150 gp",
         "weight": "½ lb"
+      },
+      {
+        "name": "Perfume (vial)",
+        "description": "Floral, musky or something stranger",
+        "quantity": "1",
+        "chance": 100,
+        "price": "5 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Gold dust (25 gp)",
+        "description": "Spell component: Arcane Lock (consumed).",
+        "quantity": "1d3",
+        "chance": 50,
+        "price": "25 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Alchemist’s supplies",
+        "description": "Glassware and reagents for brewing and identifying substances",
+        "quantity": "1",
+        "chance": 50,
+        "price": "50 gp",
+        "weight": "8 lb",
+        "added": 2
+      },
+      {
+        "name": "Powdered silver (25 gp)",
+        "description": "Spell component: Ceremony (consumed).",
+        "quantity": "1",
+        "chance": 40,
+        "price": "25 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Ruby dust (50 gp)",
+        "description": "Spell component: Continual Flame (consumed).",
+        "quantity": "1",
+        "chance": 40,
+        "price": "50 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Diamond dust (25 gp pinch)",
+        "description": "Spell component: Nondetection (consumed).",
+        "quantity": "1d3",
+        "chance": 40,
+        "price": "25 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Diamond dust (100 gp)",
+        "description": "Spell component: Stoneskin, Greater Restoration (consumed).",
+        "quantity": "1",
+        "chance": 30,
+        "price": "100 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Basic poison (vial)",
+        "description": "Coats one blade or three pieces of ammunition; 1d4 poison damage on a hit.",
+        "quantity": "1",
+        "chance": 30,
+        "price": "100 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Ointment for the eyes (25 gp)",
+        "description": "Spell component: True Seeing (consumed). Mushroom powder, saffron and fat.",
+        "quantity": "1",
+        "chance": 25,
+        "price": "25 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Rare oils and unguents (1000 gp)",
+        "description": "Spell component: Reincarnate (consumed).",
+        "quantity": "1",
+        "chance": 5,
+        "price": "1000 gp",
+        "weight": "1 lb",
+        "added": 2
+      },
+      {
+        "name": "Vial (empty)",
+        "description": "Glass, stoppered; holds 4 ounces",
+        "quantity": "1d6",
+        "chance": 100,
+        "price": "1 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Identify a potion (service)",
+        "description": "Tastes, sniffs and tests one potion",
+        "quantity": "1",
+        "chance": 100,
+        "price": "10 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Brimstone (1 lb)",
+        "description": "Sulphur; the classic material for fire spells",
+        "quantity": "1",
+        "chance": 60,
+        "price": "1 gp",
+        "weight": "1 lb",
+        "added": 3
+      },
+      {
+        "name": "Quicksilver (vial)",
+        "description": "Mercury; poisonous, and prized by alchemists",
+        "quantity": "1",
+        "chance": 30,
+        "price": "25 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Potion of Animal Friendship",
+        "description": "Cast Animal Friendship (save DC 13) at will for 1 hour.",
+        "quantity": "1",
+        "chance": 20,
+        "price": "200 gp",
+        "weight": "½ lb",
+        "added": 3
+      },
+      {
+        "name": "Potion of Fire Breath",
+        "description": "For 1 hour, exhale fire up to three times: 4d6 fire, DC 13 Dex save.",
+        "quantity": "1",
+        "chance": 20,
+        "price": "150 gp",
+        "weight": "½ lb",
+        "added": 3
+      },
+      {
+        "name": "Philter of Love",
+        "description": "Charmed by the next creature you see within 10 minutes, for 1 hour.",
+        "quantity": "1",
+        "chance": 10,
+        "price": "90 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Potion of Growth",
+        "description": "You grow as if by Enlarge for 1d4 hours.",
+        "quantity": "1",
+        "chance": 15,
+        "price": "270 gp",
+        "weight": "½ lb",
+        "added": 3
+      },
+      {
+        "name": "Potion of Superior Healing",
+        "description": "Restores 8d4 + 8 hit points.",
+        "quantity": "1",
+        "chance": 10,
+        "price": "450 gp",
+        "weight": "½ lb",
+        "added": 3
       }
     ]
   },
@@ -1202,6 +2984,131 @@
         "chance": 25,
         "price": "5 sp",
         "weight": "—"
+      },
+      {
+        "name": "Bath (hot)",
+        "description": "Hot water, soap and a towel",
+        "quantity": "1",
+        "chance": 100,
+        "price": "2 sp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Stabling (night)",
+        "description": "Feed and a dry stall",
+        "quantity": "1",
+        "chance": 100,
+        "price": "5 sp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Mead (tankard)",
+        "description": "Sweet and strong",
+        "quantity": "1",
+        "chance": 100,
+        "price": "5 cp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Rations (1 day)",
+        "description": "Bread, cheese and smoked meat wrapped for the road",
+        "quantity": "1",
+        "chance": 100,
+        "price": "5 sp",
+        "weight": "2 lb",
+        "added": 2
+      },
+      {
+        "name": "Job board",
+        "description": "Notices for odd jobs and bounties; free to read",
+        "quantity": "1",
+        "chance": 60,
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Local guide (per day)",
+        "description": "Knows the roads, the shortcuts and who to avoid",
+        "quantity": "1",
+        "chance": 40,
+        "price": "2 sp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Common room (night)",
+        "description": "A spot by the fire; bring your own blanket",
+        "quantity": "1",
+        "chance": 100,
+        "price": "7 cp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Fine dinner",
+        "description": "Roast fowl, white bread and a sweet",
+        "quantity": "1",
+        "chance": 40,
+        "price": "8 sp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Dwarven stout (tankard)",
+        "description": "Thick as porridge",
+        "quantity": "1",
+        "chance": 40,
+        "price": "1 sp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Hire a porter (per day)",
+        "description": "Untrained help to carry gear",
+        "quantity": "1",
+        "chance": 40,
+        "price": "2 sp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Messenger (per mile)",
+        "description": "A runner takes a letter anywhere nearby",
+        "quantity": "1",
+        "chance": 50,
+        "price": "2 cp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Banquet (per person)",
+        "description": "A feast laid on for a celebration",
+        "quantity": "1",
+        "chance": 20,
+        "price": "10 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Elven wine (bottle)",
+        "description": "Pale, fragrant and expensive",
+        "quantity": "1",
+        "chance": 20,
+        "price": "25 gp",
+        "weight": "3 lb",
+        "added": 3
+      },
+      {
+        "name": "Lost property",
+        "description": "Something a previous guest left behind",
+        "quantity": "1",
+        "chance": 10,
+        "price": "5 sp",
+        "weight": "—",
+        "added": 3
       }
     ]
   },
@@ -1297,6 +3204,204 @@
         "chance": 20,
         "price": "300 gp",
         "weight": "—"
+      },
+      {
+        "name": "Spell scroll (cantrip)",
+        "description": "Random cantrip",
+        "quantity": "1d4",
+        "chance": 100,
+        "price": "25 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Spellbook copying inks",
+        "description": "Rare inks a wizard needs to copy a spell into a spellbook: 50 gp per spell level.",
+        "quantity": "1d4",
+        "chance": 60,
+        "price": "50 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Potion of Resistance",
+        "description": "Resistance to one damage type for 1 hour.",
+        "quantity": "1",
+        "chance": 20,
+        "price": "300 gp",
+        "weight": "½ lb",
+        "added": 2
+      },
+      {
+        "name": "Driftglobe",
+        "description": "A glass sphere that casts Light or Daylight and floats after you.",
+        "quantity": "1",
+        "chance": 15,
+        "price": "750 gp",
+        "weight": "1 lb",
+        "added": 2
+      },
+      {
+        "name": "Goggles of Night",
+        "description": "Darkvision out to 60 ft while worn.",
+        "quantity": "1",
+        "chance": 10,
+        "price": "1500 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Wand of Secrets",
+        "description": "3 charges; points to the nearest secret door or trap within 30 ft.",
+        "quantity": "1",
+        "chance": 10,
+        "price": "1500 gp",
+        "weight": "1 lb",
+        "added": 2
+      },
+      {
+        "name": "Scrying focus (1000 gp)",
+        "description": "Spell component: Scrying. Crystal ball, silver mirror or holy-water font.",
+        "quantity": "1",
+        "chance": 10,
+        "price": "1000 gp",
+        "weight": "3 lb",
+        "added": 2
+      },
+      {
+        "name": "Immovable Rod",
+        "description": "Press the button and it stays fixed in place, holding up to 8,000 lb.",
+        "quantity": "1",
+        "chance": 5,
+        "price": "5000 gp",
+        "weight": "2 lb",
+        "added": 2
+      },
+      {
+        "name": "Pearl of Power",
+        "description": "Regain one expended spell slot of 3rd level or lower once per day (requires attunement by a spellcaster).",
+        "quantity": "1",
+        "chance": 3,
+        "price": "6000 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Candle of the Deep",
+        "description": "Its flame stays lit underwater.",
+        "quantity": "1",
+        "chance": 40,
+        "price": "50 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Cloak of Many Fashions",
+        "description": "Change its style and colour at will.",
+        "quantity": "1",
+        "chance": 30,
+        "price": "50 gp",
+        "weight": "1 lb",
+        "added": 3
+      },
+      {
+        "name": "Hat of Wizardry",
+        "description": "A wizard’s focus; once a day, try a wizard cantrip you don’t know (requires attunement by a wizard).",
+        "quantity": "1",
+        "chance": 30,
+        "price": "75 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Potion of Fire Breath",
+        "description": "For 1 hour, exhale fire up to three times: 4d6 fire, DC 13 Dex save.",
+        "quantity": "1",
+        "chance": 30,
+        "price": "150 gp",
+        "weight": "½ lb",
+        "added": 3
+      },
+      {
+        "name": "Moon-Touched Sword",
+        "description": "In darkness, the drawn blade sheds moonlight in a 15-ft radius.",
+        "quantity": "1",
+        "chance": 20,
+        "price": "100 gp",
+        "weight": "3 lb",
+        "added": 3
+      },
+      {
+        "name": "Ruby of the War Mage",
+        "description": "Fixed to a weapon, lets you use it as a spellcasting focus (requires attunement by a spellcaster).",
+        "quantity": "1",
+        "chance": 20,
+        "price": "100 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Arrows +1 (x5)",
+        "description": "+1 to attack and damage rolls; each is spent on a hit.",
+        "quantity": "1",
+        "chance": 15,
+        "price": "125 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Potion of Heroism",
+        "description": "10 temporary hit points and the effect of Bless for 1 hour.",
+        "quantity": "1",
+        "chance": 15,
+        "price": "180 gp",
+        "weight": "½ lb",
+        "added": 3
+      },
+      {
+        "name": "Sending Stones",
+        "description": "A pair; once a day the holder of one can cast Sending to the other.",
+        "quantity": "1",
+        "chance": 10,
+        "price": "1000 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Hat of Disguise",
+        "description": "Cast Disguise Self at will (requires attunement).",
+        "quantity": "1",
+        "chance": 10,
+        "price": "1500 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Weapon +1",
+        "description": "A +1 weapon of the DM’s choice",
+        "quantity": "1",
+        "chance": 10,
+        "price": "1000 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Boots of Elvenkind",
+        "description": "Your steps make no sound; advantage on Stealth checks to move silently.",
+        "quantity": "1",
+        "chance": 10,
+        "price": "2500 gp",
+        "weight": "1 lb",
+        "added": 3
+      },
+      {
+        "name": "Potion of Invisibility",
+        "description": "Invisible for 1 hour; ends early if you attack or cast a spell.",
+        "quantity": "1",
+        "chance": 5,
+        "price": "500 gp",
+        "weight": "½ lb",
+        "added": 3
       }
     ]
   },
@@ -1392,6 +3497,141 @@
         "chance": 35,
         "price": "25 gp",
         "weight": "—"
+      },
+      {
+        "name": "Ink (1 oz bottle)",
+        "description": "Black ink, enough for a long letter or a short book",
+        "quantity": "1",
+        "chance": 100,
+        "price": "10 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Paper (10 sheets)",
+        "description": "Fine rag paper",
+        "quantity": "1",
+        "chance": 100,
+        "price": "2 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Parchment (10 sheets)",
+        "description": "Scraped and smoothed hide",
+        "quantity": "1",
+        "chance": 100,
+        "price": "1 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Scroll case",
+        "description": "Leather tube for maps and scrolls",
+        "quantity": "1",
+        "chance": 100,
+        "price": "1 gp",
+        "weight": "1 lb",
+        "added": 2
+      },
+      {
+        "name": "Lead-based ink (10 gp)",
+        "description": "Spell component: Illusory Script (consumed).",
+        "quantity": "1",
+        "chance": 40,
+        "price": "10 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Spellbook (blank)",
+        "description": "Leather-bound, 100 vellum pages for a wizard’s spells.",
+        "quantity": "1",
+        "chance": 30,
+        "price": "50 gp",
+        "weight": "3 lb",
+        "added": 2
+      },
+      {
+        "name": "Spellbook copying inks",
+        "description": "Rare inks a wizard needs to copy a spell into a spellbook: 50 gp per spell level.",
+        "quantity": "1d3",
+        "chance": 20,
+        "price": "50 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Ink pen",
+        "description": "Steel nib on a wooden holder",
+        "quantity": "1d3",
+        "chance": 100,
+        "price": "2 cp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Copying service",
+        "description": "A faithful copy of a letter or page",
+        "quantity": "1",
+        "chance": 100,
+        "price": "1 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "City map",
+        "description": "Streets, districts, wells and gates",
+        "quantity": "1",
+        "chance": 80,
+        "price": "10 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Calligrapher’s supplies",
+        "description": "Inks, nibs and gold leaf",
+        "quantity": "1",
+        "chance": 60,
+        "price": "10 gp",
+        "weight": "5 lb",
+        "added": 3
+      },
+      {
+        "name": "Cartographer’s tools",
+        "description": "Compasses, rulers and drafting pens",
+        "quantity": "1",
+        "chance": 60,
+        "price": "15 gp",
+        "weight": "6 lb",
+        "added": 3
+      },
+      {
+        "name": "Courier (per mile)",
+        "description": "Carries letters between towns",
+        "quantity": "1",
+        "chance": 50,
+        "price": "2 cp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Records search (service)",
+        "description": "Who owned what, who married whom, who died where",
+        "quantity": "1",
+        "chance": 30,
+        "price": "5 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Sewer map",
+        "description": "Drawn by a ratcatcher; mostly right",
+        "quantity": "1",
+        "chance": 20,
+        "price": "25 gp",
+        "weight": "—",
+        "added": 3
       }
     ]
   },
@@ -1495,6 +3735,141 @@
         "chance": 20,
         "price": "400 gp",
         "weight": "—"
+      },
+      {
+        "name": "Stabling (per day)",
+        "description": "Feed, water and a stall",
+        "quantity": "1",
+        "chance": 100,
+        "price": "5 sp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Pony",
+        "description": "Sure-footed; good for small riders and mountain paths",
+        "quantity": "1",
+        "chance": 60,
+        "price": "30 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Cart",
+        "description": "Two-wheeled; pulled by one horse or mule",
+        "quantity": "1",
+        "chance": 50,
+        "price": "15 gp",
+        "weight": "200 lb",
+        "added": 2
+      },
+      {
+        "name": "Wagon",
+        "description": "Four-wheeled; pulled by two draft horses",
+        "quantity": "1",
+        "chance": 30,
+        "price": "35 gp",
+        "weight": "400 lb",
+        "added": 2
+      },
+      {
+        "name": "Leather barding",
+        "description": "Armour for a mount. AC 11 + Dex modifier.",
+        "quantity": "1",
+        "chance": 20,
+        "price": "40 gp",
+        "weight": "20 lb",
+        "added": 2
+      },
+      {
+        "name": "Exotic saddle",
+        "description": "For a flying or swimming mount",
+        "quantity": "1",
+        "chance": 10,
+        "price": "60 gp",
+        "weight": "40 lb",
+        "added": 2
+      },
+      {
+        "name": "Pack saddle",
+        "description": "For mules and packhorses",
+        "quantity": "1",
+        "chance": 100,
+        "price": "5 gp",
+        "weight": "15 lb",
+        "added": 3
+      },
+      {
+        "name": "Grooming kit",
+        "description": "Brushes, hoof pick and comb",
+        "quantity": "1",
+        "chance": 100,
+        "price": "5 sp",
+        "weight": "2 lb",
+        "added": 3
+      },
+      {
+        "name": "Horse blanket",
+        "description": "Keeps a mount warm on cold nights",
+        "quantity": "1",
+        "chance": 100,
+        "price": "5 sp",
+        "weight": "4 lb",
+        "added": 3
+      },
+      {
+        "name": "Military saddle",
+        "description": "Advantage on checks to stay mounted",
+        "quantity": "1",
+        "chance": 50,
+        "price": "20 gp",
+        "weight": "30 lb",
+        "added": 3
+      },
+      {
+        "name": "Camel",
+        "description": "Bad-tempered, but goes days without water",
+        "quantity": "1",
+        "chance": 30,
+        "price": "50 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Coachman (per day)",
+        "description": "A skilled driver for a cart or carriage",
+        "quantity": "1",
+        "chance": 30,
+        "price": "2 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Carriage",
+        "description": "Enclosed, seats four, pulled by two horses",
+        "quantity": "1",
+        "chance": 15,
+        "price": "100 gp",
+        "weight": "600 lb",
+        "added": 3
+      },
+      {
+        "name": "Sled",
+        "description": "For snow and ice; pulled by dogs or ponies",
+        "quantity": "1",
+        "chance": 10,
+        "price": "20 gp",
+        "weight": "300 lb",
+        "added": 3
+      },
+      {
+        "name": "Griffon egg",
+        "description": "Raised from the shell, a griffon becomes a loyal flying mount",
+        "quantity": "1",
+        "chance": 1,
+        "price": "500 gp",
+        "weight": "10 lb",
+        "added": 3
       }
     ]
   },
@@ -1590,6 +3965,159 @@
         "chance": 15,
         "price": "50 gp",
         "weight": "—"
+      },
+      {
+        "name": "Sprig of mistletoe",
+        "description": "Druidic focus.",
+        "quantity": "1d3",
+        "chance": 100,
+        "price": "1 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Charcoal, incense and herbs (10 gp)",
+        "description": "Spell component: Find Familiar (consumed). Burned in a brass brazier.",
+        "quantity": "1d3",
+        "chance": 60,
+        "price": "10 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Herbalism kit",
+        "description": "Clippers, mortar and pestle, pouches and vials",
+        "quantity": "1",
+        "chance": 60,
+        "price": "5 gp",
+        "weight": "3 lb",
+        "added": 2
+      },
+      {
+        "name": "Owl feather",
+        "description": "Spell component: Identify (with a 100 gp pearl).",
+        "quantity": "1d3",
+        "chance": 50,
+        "price": "1 cp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Yew wand",
+        "description": "Druidic focus.",
+        "quantity": "1",
+        "chance": 40,
+        "price": "10 gp",
+        "weight": "1 lb",
+        "added": 2
+      },
+      {
+        "name": "Ointment for the eyes (25 gp)",
+        "description": "Spell component: True Seeing (consumed). Mushroom powder, saffron and fat, mixed by the witch.",
+        "quantity": "1",
+        "chance": 40,
+        "price": "25 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Wooden staff (druidic)",
+        "description": "Druidic focus; also a quarterstaff",
+        "quantity": "1",
+        "chance": 30,
+        "price": "5 gp",
+        "weight": "4 lb",
+        "added": 2
+      },
+      {
+        "name": "Gilded acorn (200 gp)",
+        "description": "Spell component: Summon Beast.",
+        "quantity": "1",
+        "chance": 10,
+        "price": "200 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Gilded flower (300 gp)",
+        "description": "Spell component: Summon Fey.",
+        "quantity": "1",
+        "chance": 5,
+        "price": "300 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Willow-bark tea",
+        "description": "Eases fever and pain",
+        "quantity": "1d4",
+        "chance": 100,
+        "price": "5 cp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Garlic braid",
+        "description": "Hung in doorways against the undead",
+        "quantity": "1",
+        "chance": 60,
+        "price": "1 sp",
+        "weight": "1 lb",
+        "added": 3
+      },
+      {
+        "name": "Wild honey (jar)",
+        "description": "Sweetens bitter remedies",
+        "quantity": "1",
+        "chance": 60,
+        "price": "2 sp",
+        "weight": "1 lb",
+        "added": 3
+      },
+      {
+        "name": "Healer’s kit",
+        "description": "10 uses",
+        "quantity": "1",
+        "chance": 50,
+        "price": "5 gp",
+        "weight": "3 lb",
+        "added": 3
+      },
+      {
+        "name": "Fortune telling (service)",
+        "description": "Tea leaves or bones; vague but unsettling",
+        "quantity": "1",
+        "chance": 50,
+        "price": "5 sp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Love charm",
+        "description": "Results not guaranteed",
+        "quantity": "1",
+        "chance": 40,
+        "price": "5 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Wolfsbane",
+        "description": "Said to ward off lycanthropes",
+        "quantity": "1",
+        "chance": 30,
+        "price": "5 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Potion of Healing (witch-brewed)",
+        "description": "Moss and moonlight; works like any Potion of Healing",
+        "quantity": "1",
+        "chance": 30,
+        "price": "50 gp",
+        "weight": "½ lb",
+        "added": 3
       }
     ]
   },
@@ -1677,6 +4205,159 @@
         "chance": 10,
         "price": "25 gp",
         "weight": "1 lb"
+      },
+      {
+        "name": "Thieves’ tools",
+        "description": "File, picks, mirror and shears",
+        "quantity": "1",
+        "chance": 100,
+        "price": "25 gp",
+        "weight": "1 lb",
+        "added": 2
+      },
+      {
+        "name": "Disguise kit",
+        "description": "Cosmetics, hair dye and small props",
+        "quantity": "1",
+        "chance": 60,
+        "price": "25 gp",
+        "weight": "3 lb",
+        "added": 2
+      },
+      {
+        "name": "Forgery kit",
+        "description": "Papers, inks, seals and wax",
+        "quantity": "1",
+        "chance": 50,
+        "price": "15 gp",
+        "weight": "5 lb",
+        "added": 2
+      },
+      {
+        "name": "Diamond (300 gp)",
+        "description": "Spell component: Revivify (consumed). Stolen; priced with the fence’s markup.",
+        "quantity": "1",
+        "chance": 25,
+        "price": "375 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Black onyx (150 gp)",
+        "description": "Spell component: Create Undead, one per corpse. The temples won’t sell these.",
+        "quantity": "1",
+        "chance": 15,
+        "price": "180 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Black pearl (500 gp)",
+        "description": "Spell component: Circle of Death (crushed to powder). Stolen; priced with the fence’s markup.",
+        "quantity": "1",
+        "chance": 10,
+        "price": "600 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Gem-encased undead eyeball (150 gp)",
+        "description": "Spell component: Shadow of Moil.",
+        "quantity": "1",
+        "chance": 5,
+        "price": "150 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Ruby vial (600 gp)",
+        "description": "Spell component: Summon Fiend. Holds humanoid blood.",
+        "quantity": "1",
+        "chance": 3,
+        "price": "700 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Fake jewellery",
+        "description": "Glass and gilt, sold as real to the unwary",
+        "quantity": "1d4",
+        "chance": 40,
+        "price": "5 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Poisoner’s kit",
+        "description": "Vials, glass and pestle for brewing poisons",
+        "quantity": "1",
+        "chance": 40,
+        "price": "50 gp",
+        "weight": "2 lb",
+        "added": 3
+      },
+      {
+        "name": "Hand crossbow",
+        "description": "1d6 piercing — light, loading (30/120). Easy to hide.",
+        "quantity": "1",
+        "chance": 30,
+        "price": "75 gp",
+        "weight": "3 lb",
+        "added": 3
+      },
+      {
+        "name": "Stolen art",
+        "description": "A painting cut from its frame",
+        "quantity": "1",
+        "chance": 30,
+        "price": "250 gp",
+        "weight": "10 lb",
+        "added": 3
+      },
+      {
+        "name": "Dream-leaf (pouch)",
+        "description": "Illegal smoke; vivid dreams and a slow habit",
+        "quantity": "1",
+        "chance": 30,
+        "price": "5 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Burglar’s map",
+        "description": "Floor plan of a wealthy house, guard rota pencilled in",
+        "quantity": "1",
+        "chance": 20,
+        "price": "50 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Hired muscle (per day)",
+        "description": "Two thugs, no questions asked",
+        "quantity": "1",
+        "chance": 20,
+        "price": "2 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Watered-down Potion of Healing",
+        "description": "Cheaper — and it may heal only half",
+        "quantity": "1",
+        "chance": 20,
+        "price": "40 gp",
+        "weight": "½ lb",
+        "added": 3
+      },
+      {
+        "name": "Drow poison (dose)",
+        "description": "Injury; DC 13 Con save or poisoned for 1 hour, unconscious if it fails by 5 or more.",
+        "quantity": "1",
+        "chance": 10,
+        "price": "200 gp",
+        "weight": "—",
+        "added": 3
       }
     ]
   },
@@ -1764,6 +4445,168 @@
         "chance": 15,
         "price": "250 gp",
         "weight": "2 lb"
+      },
+      {
+        "name": "Divination incense (25 gp)",
+        "description": "Spell component: Divination, with an offering (consumed).",
+        "quantity": "1d3",
+        "chance": 60,
+        "price": "25 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Augury tokens (25 gp)",
+        "description": "Spell component: Augury. Marked sticks, bones or cards.",
+        "quantity": "1",
+        "chance": 50,
+        "price": "25 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Powdered silver (25 gp)",
+        "description": "Spell component: Ceremony (consumed).",
+        "quantity": "1",
+        "chance": 50,
+        "price": "25 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Diamond (300 gp)",
+        "description": "Spell component: Revivify (consumed). Sold to the faithful for a Revivify.",
+        "quantity": "1",
+        "chance": 40,
+        "price": "300 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Diamond dust (100 gp)",
+        "description": "Spell component: Stoneskin, Greater Restoration (consumed).",
+        "quantity": "1",
+        "chance": 40,
+        "price": "100 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Salt, powdered silver and iron (100 gp)",
+        "description": "Spell component: Magic Circle (consumed).",
+        "quantity": "1",
+        "chance": 30,
+        "price": "100 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Remove Curse (service)",
+        "description": "A priest lifts one curse from a creature or object",
+        "quantity": "1",
+        "chance": 30,
+        "price": "150 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Diamond (500 gp)",
+        "description": "Spell component: Raise Dead (consumed).",
+        "quantity": "1",
+        "chance": 15,
+        "price": "500 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Raise Dead (service)",
+        "description": "Diamond included; only for the faithful, and only if the soul is willing",
+        "quantity": "1",
+        "chance": 10,
+        "price": "1500 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Hallowing incense and oils (1000 gp)",
+        "description": "Spell component: Hallow (consumed). Herbs, oils, incense and powdered silver.",
+        "quantity": "1",
+        "chance": 10,
+        "price": "1000 gp",
+        "weight": "2 lb",
+        "added": 2
+      },
+      {
+        "name": "Golden reliquary (500 gp)",
+        "description": "Spell component: Summon Celestial.",
+        "quantity": "1",
+        "chance": 5,
+        "price": "500 gp",
+        "weight": "1 lb",
+        "added": 2
+      },
+      {
+        "name": "Tiny reliquary with relic (1000 gp)",
+        "description": "Spell component: Holy Aura.",
+        "quantity": "1",
+        "chance": 3,
+        "price": "1000 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Pilgrim’s token",
+        "description": "Proof of pilgrimage; welcome at sister temples",
+        "quantity": "1",
+        "chance": 100,
+        "price": "1 sp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Sanctuary (night)",
+        "description": "A pallet in the cloister; a donation is expected",
+        "quantity": "1",
+        "chance": 100,
+        "price": "1 sp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Prayer book",
+        "description": "Hymns, rites and saints’ days",
+        "quantity": "1",
+        "chance": 60,
+        "price": "25 gp",
+        "weight": "5 lb",
+        "added": 3
+      },
+      {
+        "name": "Anointing oil",
+        "description": "Blessed for rites of passage",
+        "quantity": "1",
+        "chance": 50,
+        "price": "5 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Marriage rite (service)",
+        "description": "Witnesses supplied if needed",
+        "quantity": "1",
+        "chance": 50,
+        "price": "10 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Augury (service)",
+        "description": "A priest asks the god whether a plan bodes weal or woe",
+        "quantity": "1",
+        "chance": 30,
+        "price": "50 gp",
+        "weight": "—",
+        "added": 3
       }
     ]
   },
@@ -1875,6 +4718,132 @@
         "chance": 50,
         "price": "1 gp",
         "weight": "—"
+      },
+      {
+        "name": "Navigator’s tools",
+        "description": "Sextant, compass, calipers and charts",
+        "quantity": "1",
+        "chance": 60,
+        "price": "25 gp",
+        "weight": "2 lb",
+        "added": 2
+      },
+      {
+        "name": "Rowboat",
+        "description": "Holds four; oars included",
+        "quantity": "1",
+        "chance": 40,
+        "price": "50 gp",
+        "weight": "100 lb",
+        "added": 2
+      },
+      {
+        "name": "Scrimshaw",
+        "description": "Carved whalebone; sailors’ art",
+        "quantity": "1",
+        "chance": 30,
+        "price": "10 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Cork float",
+        "description": "Keeps a sailor overboard afloat",
+        "quantity": "1",
+        "chance": 50,
+        "price": "1 gp",
+        "weight": "2 lb",
+        "added": 2
+      },
+      {
+        "name": "Pearl (100 gp)",
+        "description": "Spell component: Identify (with an owl feather). A pearl diver’s catch.",
+        "quantity": "1",
+        "chance": 20,
+        "price": "100 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Black pearl (500 gp)",
+        "description": "Spell component: Circle of Death (crushed to powder). A diver’s find of a lifetime.",
+        "quantity": "1",
+        "chance": 3,
+        "price": "500 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Ship’s passage (per mile)",
+        "description": "A berth on a merchant ship",
+        "quantity": "1",
+        "chance": 100,
+        "price": "1 sp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Hammock",
+        "description": "Canvas, slung between beams",
+        "quantity": "1",
+        "chance": 100,
+        "price": "1 gp",
+        "weight": "3 lb",
+        "added": 3
+      },
+      {
+        "name": "Barrel",
+        "description": "Watertight; holds 40 gallons",
+        "quantity": "1",
+        "chance": 100,
+        "price": "2 gp",
+        "weight": "70 lb",
+        "added": 3
+      },
+      {
+        "name": "Sailcloth (10 sq yd)",
+        "description": "Heavy canvas for repairs, tents or tarps",
+        "quantity": "1",
+        "chance": 100,
+        "price": "1 gp",
+        "weight": "10 lb",
+        "added": 3
+      },
+      {
+        "name": "Harpoon",
+        "description": "Thrown like a javelin, trailing 30 ft of line",
+        "quantity": "1",
+        "chance": 50,
+        "price": "5 gp",
+        "weight": "4 lb",
+        "added": 3
+      },
+      {
+        "name": "Salt (10 lb sack)",
+        "description": "For preserving fish and meat",
+        "quantity": "1",
+        "chance": 60,
+        "price": "5 sp",
+        "weight": "10 lb",
+        "added": 3
+      },
+      {
+        "name": "Lime juice (keg)",
+        "description": "Staves off scurvy on long voyages",
+        "quantity": "1",
+        "chance": 40,
+        "price": "2 gp",
+        "weight": "20 lb",
+        "added": 3
+      },
+      {
+        "name": "Ship in a bottle",
+        "description": "Whittled by a sailor in a long calm",
+        "quantity": "1",
+        "chance": 20,
+        "price": "5 gp",
+        "weight": "1 lb",
+        "added": 3
       }
     ]
   },
@@ -1970,6 +4939,3737 @@
         "chance": 30,
         "price": "50 gp",
         "weight": "1 lb"
+      },
+      {
+        "name": "Identify an item (service)",
+        "description": "The sage casts Identify on one item",
+        "quantity": "1",
+        "chance": 100,
+        "price": "25 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Owl feather",
+        "description": "Spell component: Identify (with a 100 gp pearl).",
+        "quantity": "1",
+        "chance": 60,
+        "price": "1 cp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Spellbook copying inks",
+        "description": "Rare inks a wizard needs to copy a spell into a spellbook: 50 gp per spell level.",
+        "quantity": "1d4",
+        "chance": 40,
+        "price": "50 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Pearl (100 gp)",
+        "description": "Spell component: Identify (with an owl feather).",
+        "quantity": "1",
+        "chance": 30,
+        "price": "100 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Divinatory tools (100 gp)",
+        "description": "Spell component: Find the Path. Bones, ivory sticks, cards or runes.",
+        "quantity": "1",
+        "chance": 30,
+        "price": "100 gp",
+        "weight": "1 lb",
+        "added": 2
+      },
+      {
+        "name": "Ivory strips (set of 4, 50 gp each)",
+        "description": "Spell component: Legend Lore, with 250 gp of incense.",
+        "quantity": "1",
+        "chance": 25,
+        "price": "200 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Jeweled horn or glass eye (100 gp)",
+        "description": "Spell component: Clairvoyance (horn to hear, eye to see).",
+        "quantity": "1",
+        "chance": 20,
+        "price": "100 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Rare incense (250 gp)",
+        "description": "Spell component: Legend Lore (consumed).",
+        "quantity": "1",
+        "chance": 20,
+        "price": "250 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Umber hulk blood (vial)",
+        "description": "Spell component: Guards and Wards.",
+        "quantity": "1",
+        "chance": 5,
+        "price": "25 gp",
+        "weight": "—",
+        "added": 2
+      },
+      {
+        "name": "Hourglass",
+        "description": "Precise to the minute",
+        "quantity": "1",
+        "chance": 50,
+        "price": "25 gp",
+        "weight": "1 lb",
+        "added": 3
+      },
+      {
+        "name": "Dead-language primer",
+        "description": "The basics of an ancient tongue",
+        "quantity": "1",
+        "chance": 50,
+        "price": "15 gp",
+        "weight": "3 lb",
+        "added": 3
+      },
+      {
+        "name": "Rubbing kit",
+        "description": "Charcoal and thin paper for copying inscriptions",
+        "quantity": "1",
+        "chance": 50,
+        "price": "5 sp",
+        "weight": "1 lb",
+        "added": 3
+      },
+      {
+        "name": "Letter of introduction",
+        "description": "Opens doors at a library, college or court",
+        "quantity": "1",
+        "chance": 30,
+        "price": "10 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Bestiary folio",
+        "description": "Notes on one family of creatures, with sketches",
+        "quantity": "1",
+        "chance": 30,
+        "price": "75 gp",
+        "weight": "5 lb",
+        "added": 3
+      },
+      {
+        "name": "Astrolabe",
+        "description": "For finding latitude and timing rituals by the stars",
+        "quantity": "1",
+        "chance": 20,
+        "price": "50 gp",
+        "weight": "2 lb",
+        "added": 3
+      },
+      {
+        "name": "Fossil",
+        "description": "Something long extinct, set in stone",
+        "quantity": "1",
+        "chance": 20,
+        "price": "10 gp",
+        "weight": "2 lb",
+        "added": 3
+      }
+    ]
+  },
+  {
+    "name": "Jeweller / Gem Merchant",
+    "description": "Gems, precious dusts and fine metalwork — where casters buy their costly components",
+    "category": "vendor",
+    "added": 2,
+    "items": [
+      {
+        "name": "Appraisal (service)",
+        "description": "Values one gem or piece of jewellery",
+        "quantity": "1",
+        "chance": 100,
+        "price": "1 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Uncut gemstones",
+        "description": "Assorted rough stones; worth more once cut",
+        "quantity": "1d6",
+        "chance": 100,
+        "price": "10 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Pearl (100 gp)",
+        "description": "Spell component: Identify (with an owl feather).",
+        "quantity": "1d4",
+        "chance": 100,
+        "price": "100 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Diamond (50 gp)",
+        "description": "Spell component: Chromatic Orb.",
+        "quantity": "1d3",
+        "chance": 100,
+        "price": "50 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Diamond dust (25 gp pinch)",
+        "description": "Spell component: Nondetection (consumed).",
+        "quantity": "1d4",
+        "chance": 80,
+        "price": "25 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Gold dust (25 gp)",
+        "description": "Spell component: Arcane Lock (consumed).",
+        "quantity": "1d3",
+        "chance": 70,
+        "price": "25 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Ruby dust (50 gp)",
+        "description": "Spell component: Continual Flame (consumed).",
+        "quantity": "1d3",
+        "chance": 70,
+        "price": "50 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Jade dust (10 gp)",
+        "description": "Spell component: Magic Mouth, with honeycomb (consumed).",
+        "quantity": "1d3",
+        "chance": 70,
+        "price": "10 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Diamond (300 gp)",
+        "description": "Spell component: Revivify (consumed).",
+        "quantity": "1d2",
+        "chance": 70,
+        "price": "300 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Diamond dust (100 gp)",
+        "description": "Spell component: Stoneskin, Greater Restoration (consumed).",
+        "quantity": "1d2",
+        "chance": 60,
+        "price": "100 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Jade dust (25 gp)",
+        "description": "Spell component: Programmed Illusion, with a bit of fleece.",
+        "quantity": "1",
+        "chance": 50,
+        "price": "25 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Platinum rings, matched pair (50 gp each)",
+        "description": "Spell component: Warding Bond (worn by caster and target).",
+        "quantity": "1",
+        "chance": 50,
+        "price": "100 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Diamond (500 gp)",
+        "description": "Spell component: Raise Dead (consumed).",
+        "quantity": "1",
+        "chance": 40,
+        "price": "500 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Powdered diamond (200 gp)",
+        "description": "Spell component: Glyph of Warding, with incense (consumed).",
+        "quantity": "1",
+        "chance": 40,
+        "price": "200 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Golden rings, matched pair (200 gp)",
+        "description": "Spell component: Arcane Gate (2024 rules).",
+        "quantity": "1",
+        "chance": 30,
+        "price": "200 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Powdered chrysolite (100 gp)",
+        "description": "Spell component: Private Sanctum.",
+        "quantity": "1",
+        "chance": 30,
+        "price": "100 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Diamond (1000 gp)",
+        "description": "Spell component: Resurrection (consumed), Clone.",
+        "quantity": "1",
+        "chance": 20,
+        "price": "1000 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Black onyx (150 gp)",
+        "description": "Spell component: Create Undead, one per corpse.",
+        "quantity": "1d3",
+        "chance": 20,
+        "price": "150 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Black pearl (500 gp)",
+        "description": "Spell component: Circle of Death (crushed to powder).",
+        "quantity": "1",
+        "chance": 15,
+        "price": "500 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Agate (1000 gp)",
+        "description": "Spell component: Awaken (consumed).",
+        "quantity": "1",
+        "chance": 10,
+        "price": "1000 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Sapphire (1000 gp)",
+        "description": "Spell component: Instant Summons.",
+        "quantity": "1",
+        "chance": 10,
+        "price": "1000 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Jewel (1000 gp)",
+        "description": "Spell component: Planar Binding (consumed).",
+        "quantity": "1",
+        "chance": 10,
+        "price": "1000 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Gem-encrusted bowl (1000 gp)",
+        "description": "Spell component: Heroes' Feast (consumed).",
+        "quantity": "1",
+        "chance": 10,
+        "price": "1000 gp",
+        "weight": "2 lb"
+      },
+      {
+        "name": "Ruby dust (1500 gp)",
+        "description": "Spell component: Forcecage, Simulacrum (consumed).",
+        "quantity": "1",
+        "chance": 10,
+        "price": "1500 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Jacinth (1000 gp)",
+        "description": "Spell component: Astral Projection, one per creature (consumed).",
+        "quantity": "1",
+        "chance": 5,
+        "price": "1000 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Jade circlet (1500 gp)",
+        "description": "Spell component: Shapechange (worn on the head).",
+        "quantity": "1",
+        "chance": 5,
+        "price": "1500 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Diamond and opal dust (1000 gp)",
+        "description": "Spell component: Symbol (consumed).",
+        "quantity": "1",
+        "chance": 5,
+        "price": "1000 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Gem-set likeness statuette (1500 gp)",
+        "description": "Spell component: Contingency. Commission: ready in two weeks, carved in the buyer’s likeness.",
+        "quantity": "1",
+        "chance": 5,
+        "price": "1500 gp",
+        "weight": "1 lb"
+      },
+      {
+        "name": "Diamond (5000 gp)",
+        "description": "Spell component: Gate.",
+        "quantity": "1",
+        "chance": 3,
+        "price": "5000 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Mixed gem dust (5000 gp)",
+        "description": "Spell component: Sequester (consumed). Diamond, emerald, ruby and sapphire.",
+        "quantity": "1",
+        "chance": 3,
+        "price": "5000 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Engraving (service)",
+        "description": "Initials, a crest or a short motto",
+        "quantity": "1",
+        "chance": 100,
+        "price": "1 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Silver ring",
+        "description": "Plain band",
+        "quantity": "1d3",
+        "chance": 100,
+        "price": "10 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Gold ring",
+        "description": "Plain band",
+        "quantity": "1d2",
+        "chance": 100,
+        "price": "25 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Moonstone (50 gp)",
+        "description": "Translucent white with a pale blue glow",
+        "quantity": "1d4",
+        "chance": 80,
+        "price": "50 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Amethyst (100 gp)",
+        "description": "Deep purple",
+        "quantity": "1d3",
+        "chance": 70,
+        "price": "100 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Gold locket",
+        "description": "Opens to hold a miniature portrait",
+        "quantity": "1",
+        "chance": 50,
+        "price": "50 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Custom signet ring",
+        "description": "Cut to the buyer’s seal",
+        "quantity": "1",
+        "chance": 50,
+        "price": "10 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Jeweller’s tools",
+        "description": "Loupe, pliers and fine files",
+        "quantity": "1",
+        "chance": 30,
+        "price": "25 gp",
+        "weight": "2 lb",
+        "added": 3
+      },
+      {
+        "name": "Topaz (500 gp)",
+        "description": "Golden yellow",
+        "quantity": "1",
+        "chance": 25,
+        "price": "500 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Emerald (1000 gp)",
+        "description": "Deep, clear green",
+        "quantity": "1",
+        "chance": 10,
+        "price": "1000 gp",
+        "weight": "—",
+        "added": 3
+      }
+    ]
+  },
+  {
+    "name": "Arcane Supplier",
+    "description": "Foci, component pouches, inks and the vessels that summoning and divination spells require",
+    "category": "vendor",
+    "added": 2,
+    "items": [
+      {
+        "name": "Component pouch",
+        "description": "Watertight belt pouch holding every material component without a listed cost.",
+        "quantity": "1",
+        "chance": 100,
+        "price": "25 gp",
+        "weight": "2 lb"
+      },
+      {
+        "name": "Arcane focus — crystal",
+        "description": "A cut crystal a sorcerer, warlock or wizard casts through.",
+        "quantity": "1",
+        "chance": 100,
+        "price": "10 gp",
+        "weight": "1 lb"
+      },
+      {
+        "name": "Arcane focus — orb",
+        "description": "A glass or crystal sphere; works as an arcane focus.",
+        "quantity": "1",
+        "chance": 100,
+        "price": "20 gp",
+        "weight": "3 lb"
+      },
+      {
+        "name": "Arcane focus — rod",
+        "description": "A short metal rod; works as an arcane focus.",
+        "quantity": "1",
+        "chance": 100,
+        "price": "10 gp",
+        "weight": "2 lb"
+      },
+      {
+        "name": "Arcane focus — staff",
+        "description": "Carved staff; works as an arcane focus and a quarterstaff.",
+        "quantity": "1",
+        "chance": 100,
+        "price": "5 gp",
+        "weight": "4 lb"
+      },
+      {
+        "name": "Arcane focus — wand",
+        "description": "A slim wand of wood, bone or metal; works as an arcane focus.",
+        "quantity": "1",
+        "chance": 100,
+        "price": "10 gp",
+        "weight": "1 lb"
+      },
+      {
+        "name": "Spellbook (blank)",
+        "description": "Leather-bound, 100 vellum pages for a wizard’s spells.",
+        "quantity": "1",
+        "chance": 100,
+        "price": "50 gp",
+        "weight": "3 lb"
+      },
+      {
+        "name": "Spellbook copying inks",
+        "description": "Rare inks a wizard needs to copy a spell into a spellbook: 50 gp per spell level.",
+        "quantity": "1d6",
+        "chance": 100,
+        "price": "50 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Lead-based ink (10 gp)",
+        "description": "Spell component: Illusory Script (consumed).",
+        "quantity": "1",
+        "chance": 100,
+        "price": "10 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Charcoal, incense and herbs (10 gp)",
+        "description": "Spell component: Find Familiar (consumed). Burned in a brass brazier.",
+        "quantity": "1d4",
+        "chance": 100,
+        "price": "10 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Owl feather",
+        "description": "Spell component: Identify (with a 100 gp pearl).",
+        "quantity": "1d4",
+        "chance": 100,
+        "price": "1 cp",
+        "weight": "—"
+      },
+      {
+        "name": "Sprig of mistletoe",
+        "description": "Druidic focus.",
+        "quantity": "1",
+        "chance": 80,
+        "price": "1 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Brass brazier",
+        "description": "Spell component: Find Familiar (burns the offering).",
+        "quantity": "1",
+        "chance": 80,
+        "price": "5 gp",
+        "weight": "2 lb"
+      },
+      {
+        "name": "Gold dust (25 gp)",
+        "description": "Spell component: Arcane Lock (consumed).",
+        "quantity": "1",
+        "chance": 80,
+        "price": "25 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Yew wand",
+        "description": "Druidic focus.",
+        "quantity": "1",
+        "chance": 60,
+        "price": "10 gp",
+        "weight": "1 lb"
+      },
+      {
+        "name": "Augury tokens (25 gp)",
+        "description": "Spell component: Augury. Marked sticks, bones or cards.",
+        "quantity": "1",
+        "chance": 60,
+        "price": "25 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Small silver rod (10 gp)",
+        "description": "Spell component: Guards and Wards.",
+        "quantity": "1",
+        "chance": 50,
+        "price": "10 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Gem-infused chalks and inks (50 gp)",
+        "description": "Spell component: Teleportation Circle (consumed).",
+        "quantity": "1",
+        "chance": 50,
+        "price": "50 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Divination incense (25 gp)",
+        "description": "Spell component: Divination, with an offering (consumed).",
+        "quantity": "1",
+        "chance": 50,
+        "price": "25 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Divinatory tools (100 gp)",
+        "description": "Spell component: Find the Path. Bones, ivory sticks, cards or runes.",
+        "quantity": "1",
+        "chance": 40,
+        "price": "100 gp",
+        "weight": "1 lb"
+      },
+      {
+        "name": "Jeweled horn or glass eye (100 gp)",
+        "description": "Spell component: Clairvoyance (horn to hear, eye to see).",
+        "quantity": "1",
+        "chance": 40,
+        "price": "100 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Miniature ivory portal, marble and silver spoon (15 gp)",
+        "description": "Spell component: Magnificent Mansion.",
+        "quantity": "1",
+        "chance": 40,
+        "price": "15 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Gilded acorn (200 gp)",
+        "description": "Spell component: Summon Beast.",
+        "quantity": "1",
+        "chance": 30,
+        "price": "200 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Small likeness of the caster (5 gp)",
+        "description": "Spell component: Project Image. Commission: ready in a day.",
+        "quantity": "1",
+        "chance": 30,
+        "price": "5 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Gilded flower (300 gp)",
+        "description": "Spell component: Summon Fey.",
+        "quantity": "1",
+        "chance": 20,
+        "price": "300 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Gilded skull (300 gp)",
+        "description": "Spell component: Summon Undead.",
+        "quantity": "1",
+        "chance": 15,
+        "price": "300 gp",
+        "weight": "1 lb"
+      },
+      {
+        "name": "Tiny silver cage (100 gp)",
+        "description": "Spell component: Soul Cage.",
+        "quantity": "1",
+        "chance": 15,
+        "price": "100 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Sunburst pendant (100 gp)",
+        "description": "Spell component: Dawn.",
+        "quantity": "1",
+        "chance": 15,
+        "price": "100 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Platinum-inlaid vial (400 gp)",
+        "description": "Spell component: Summon Aberration. Holds a pickled tentacle and an eyeball.",
+        "quantity": "1",
+        "chance": 10,
+        "price": "400 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Gold-inlaid vial (400 gp)",
+        "description": "Spell component: Summon Elemental; Summon Construct (2024 rules).",
+        "quantity": "1",
+        "chance": 10,
+        "price": "400 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Ornate stone and metal lockbox (400 gp)",
+        "description": "Spell component: Summon Construct.",
+        "quantity": "1",
+        "chance": 10,
+        "price": "400 gp",
+        "weight": "5 lb"
+      },
+      {
+        "name": "Forked metal rod (250 gp)",
+        "description": "Spell component: Plane Shift. Attuned to one plane — the shop has what it has.",
+        "quantity": "1",
+        "chance": 10,
+        "price": "250 gp",
+        "weight": "1 lb"
+      },
+      {
+        "name": "Carved silver bar (100 gp)",
+        "description": "Spell component: Astral Projection, one per creature (consumed).",
+        "quantity": "1",
+        "chance": 10,
+        "price": "100 gp",
+        "weight": "1 lb"
+      },
+      {
+        "name": "Scrying focus (1000 gp)",
+        "description": "Spell component: Scrying. Crystal ball, silver mirror or holy-water font.",
+        "quantity": "1",
+        "chance": 10,
+        "price": "1000 gp",
+        "weight": "3 lb"
+      },
+      {
+        "name": "Golden reliquary (500 gp)",
+        "description": "Spell component: Summon Celestial.",
+        "quantity": "1",
+        "chance": 5,
+        "price": "500 gp",
+        "weight": "1 lb"
+      },
+      {
+        "name": "Dragon-engraved token (500 gp)",
+        "description": "Spell component: Summon Draconic Spirit.",
+        "quantity": "1",
+        "chance": 5,
+        "price": "500 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Outer Planes sigil (500 gp)",
+        "description": "Spell component: Tasha's Otherworldly Guise.",
+        "quantity": "1",
+        "chance": 5,
+        "price": "500 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Ornamental gem container (500 gp)",
+        "description": "Spell component: Magic Jar (holds the caster’s soul).",
+        "quantity": "1",
+        "chance": 5,
+        "price": "500 gp",
+        "weight": "1 lb"
+      },
+      {
+        "name": "Crystal vial of tears (300 gp)",
+        "description": "Spell component: Summon Shadowspawn.",
+        "quantity": "1",
+        "chance": 5,
+        "price": "300 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Jewel-encrusted dagger (1000 gp)",
+        "description": "Spell component: Create Homunculus.",
+        "quantity": "1",
+        "chance": 3,
+        "price": "1000 gp",
+        "weight": "1 lb"
+      },
+      {
+        "name": "Exquisite chest with tiny replica (5050 gp)",
+        "description": "Spell component: Secret Chest. Commission: built over a month from rare materials.",
+        "quantity": "1",
+        "chance": 2,
+        "price": "5050 gp",
+        "weight": "50 lb"
+      },
+      {
+        "name": "Sealable vessel for a body (2000 gp)",
+        "description": "Spell component: Clone. Commission: an urn, coffin or salt-water crystal tank.",
+        "quantity": "1",
+        "chance": 2,
+        "price": "2000 gp",
+        "weight": "100 lb"
+      },
+      {
+        "name": "Scroll case",
+        "description": "Leather tube for maps and scrolls",
+        "quantity": "1",
+        "chance": 100,
+        "price": "1 gp",
+        "weight": "1 lb",
+        "added": 3
+      },
+      {
+        "name": "Wizard’s robes",
+        "description": "Star-stitched; more fashion than function",
+        "quantity": "1",
+        "chance": 60,
+        "price": "10 gp",
+        "weight": "4 lb",
+        "added": 3
+      },
+      {
+        "name": "Familiar’s cage and perch",
+        "description": "For owls, cats, ravens and stranger things",
+        "quantity": "1",
+        "chance": 30,
+        "price": "2 gp",
+        "weight": "5 lb",
+        "added": 3
+      },
+      {
+        "name": "Gilded playing card (400 gp)",
+        "description": "Spell component: Spirit of Death. Depicts an avatar of death.",
+        "quantity": "1",
+        "chance": 3,
+        "price": "400 gp",
+        "weight": "—",
+        "added": 3
+      }
+    ]
+  },
+  {
+    "name": "Dragon",
+    "description": "Dragons and wyrmlings — what the body yields, plus what it carried or lay on",
+    "category": "creature",
+    "added": 2,
+    "items": [
+      {
+        "name": "Gold pieces (hundreds)",
+        "description": "Roll × 100 gp, scattered where it fell",
+        "quantity": "2d10",
+        "chance": 100,
+        "weight": "—"
+      },
+      {
+        "name": "Platinum pieces",
+        "description": "Rare platinum coins, each worth ten gold.",
+        "quantity": "2d10",
+        "chance": 50,
+        "weight": "—"
+      },
+      {
+        "name": "Dragon scales",
+        "description": "Prized by armourers; enough of them make dragon scale mail",
+        "quantity": "1d6",
+        "chance": 80,
+        "price": "25 gp",
+        "weight": "2 lb"
+      },
+      {
+        "name": "Dragon teeth",
+        "description": "Trophies, or daggers once worked",
+        "quantity": "2d4",
+        "chance": 60,
+        "price": "10 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Dragon blood (vial)",
+        "description": "Alchemists and ritualists pay well",
+        "quantity": "1d3",
+        "chance": 40,
+        "price": "50 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Pearl (100 gp)",
+        "description": "Spell component: Identify (with an owl feather).",
+        "quantity": "1d6",
+        "chance": 40,
+        "price": "100 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Art object",
+        "description": "Gilded goblet, silk tapestry or golden idol",
+        "quantity": "1d3",
+        "chance": 40,
+        "price": "250 gp",
+        "weight": "5 lb"
+      },
+      {
+        "name": "Magic item (roll)",
+        "description": "Something from its hoard — roll on a treasure table",
+        "quantity": "1",
+        "chance": 30,
+        "weight": "—"
+      },
+      {
+        "name": "Dragon-engraved token (500 gp)",
+        "description": "Spell component: Summon Draconic Spirit. Tribute left by worshippers.",
+        "quantity": "1",
+        "chance": 20,
+        "price": "500 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Diamond (500 gp)",
+        "description": "Spell component: Raise Dead (consumed).",
+        "quantity": "1",
+        "chance": 10,
+        "price": "500 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Black pearl (500 gp)",
+        "description": "Spell component: Circle of Death (crushed to powder).",
+        "quantity": "1",
+        "chance": 10,
+        "price": "500 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Sapphire (1000 gp)",
+        "description": "Spell component: Instant Summons.",
+        "quantity": "1",
+        "chance": 5,
+        "price": "1000 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Jade circlet (1500 gp)",
+        "description": "Spell component: Shapechange (worn on the head).",
+        "quantity": "1",
+        "chance": 3,
+        "price": "1500 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Diamonds (25000 gp)",
+        "description": "Spell component: True Resurrection (consumed). An ancient wyrm’s bed of stones.",
+        "quantity": "1",
+        "chance": 1,
+        "price": "25000 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Dragon claws",
+        "description": "Make fine daggers and trophies",
+        "quantity": "1d4",
+        "chance": 50,
+        "price": "25 gp",
+        "weight": "2 lb",
+        "added": 3
+      },
+      {
+        "name": "Dragon horn",
+        "description": "Carved into bows, hilts and drinking horns",
+        "quantity": "1",
+        "chance": 30,
+        "price": "50 gp",
+        "weight": "10 lb",
+        "added": 3
+      },
+      {
+        "name": "Victims’ gear",
+        "description": "Broken armour and a dented shield from earlier challengers",
+        "quantity": "1",
+        "chance": 30,
+        "price": "10 gp",
+        "weight": "20 lb",
+        "added": 3
+      },
+      {
+        "name": "Wing membrane",
+        "description": "Light, tough leather",
+        "quantity": "1",
+        "chance": 25,
+        "price": "25 gp",
+        "weight": "10 lb",
+        "added": 3
+      },
+      {
+        "name": "Dragon eye",
+        "description": "Wizards use them in scrying rituals",
+        "quantity": "1",
+        "chance": 15,
+        "price": "50 gp",
+        "weight": "2 lb",
+        "added": 3
+      },
+      {
+        "name": "Dragon heart",
+        "description": "Alchemists pay a fortune — if it reaches them fresh",
+        "quantity": "1",
+        "chance": 10,
+        "price": "200 gp",
+        "weight": "30 lb",
+        "added": 3
+      },
+      {
+        "name": "Dragon egg (cold)",
+        "description": "Never hatched — probably",
+        "quantity": "1",
+        "chance": 5,
+        "price": "100 gp",
+        "weight": "20 lb",
+        "added": 3
+      }
+    ]
+  },
+  {
+    "name": "Fiend",
+    "description": "Demons, devils, yugoloths and their summoned servants",
+    "category": "creature",
+    "added": 2,
+    "items": [
+      {
+        "name": "Infernal coins",
+        "description": "Stamped with a devil’s face; fiends accept them as payment",
+        "quantity": "2d10",
+        "chance": 60,
+        "price": "1 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Brimstone",
+        "description": "Sulphur; common material for fire and warding spells",
+        "quantity": "1d4",
+        "chance": 50,
+        "price": "1 gp",
+        "weight": "1 lb"
+      },
+      {
+        "name": "Fiend horn",
+        "description": "Ground down by alchemists",
+        "quantity": "1",
+        "chance": 40,
+        "price": "25 gp",
+        "weight": "2 lb"
+      },
+      {
+        "name": "Ichor (vial)",
+        "description": "Corrosive; keep it in glass",
+        "quantity": "1",
+        "chance": 30,
+        "price": "10 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Infernal contract",
+        "description": "Signed in blood — someone sold something",
+        "quantity": "1",
+        "chance": 15,
+        "price": "50 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Ruby vial (600 gp)",
+        "description": "Spell component: Summon Fiend. Holds humanoid blood.",
+        "quantity": "1",
+        "chance": 5,
+        "price": "600 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Outer Planes sigil (500 gp)",
+        "description": "Spell component: Tasha's Otherworldly Guise.",
+        "quantity": "1",
+        "chance": 5,
+        "price": "500 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Ruby (999 gp)",
+        "description": "Spell component: Infernal Calling.",
+        "quantity": "1",
+        "chance": 3,
+        "price": "999 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Forked metal rod (250 gp)",
+        "description": "Spell component: Plane Shift. Attuned to the fiend’s home plane.",
+        "quantity": "1",
+        "chance": 3,
+        "price": "250 gp",
+        "weight": "1 lb"
+      },
+      {
+        "name": "Imp wing",
+        "description": "Leathery; witches buy them",
+        "quantity": "1",
+        "chance": 20,
+        "price": "5 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Barbed tail tip",
+        "description": "Still venomous",
+        "quantity": "1",
+        "chance": 20,
+        "price": "15 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Demonic idol",
+        "description": "Its eyes follow you",
+        "quantity": "1",
+        "chance": 15,
+        "price": "25 gp",
+        "weight": "3 lb",
+        "added": 3
+      },
+      {
+        "name": "Barbed chain",
+        "description": "Hooks along every link",
+        "quantity": "1",
+        "chance": 10,
+        "price": "10 gp",
+        "weight": "10 lb",
+        "added": 3
+      },
+      {
+        "name": "Hellforged blade",
+        "description": "Warm to the touch; not magical, but superbly made",
+        "quantity": "1",
+        "chance": 5,
+        "price": "100 gp",
+        "weight": "3 lb",
+        "added": 3
+      },
+      {
+        "name": "Trapped soul gem",
+        "description": "A soul whispers inside — someone may want them freed",
+        "quantity": "1",
+        "chance": 2,
+        "price": "500 gp",
+        "weight": "—",
+        "added": 3
+      }
+    ]
+  },
+  {
+    "name": "Fey",
+    "description": "Pixies, dryads, satyrs, hags’ servants and courtiers of the Feywild",
+    "category": "creature",
+    "added": 2,
+    "items": [
+      {
+        "name": "Flower crown",
+        "description": "Never wilts while it’s worn",
+        "quantity": "1",
+        "chance": 40,
+        "price": "1 sp",
+        "weight": "—"
+      },
+      {
+        "name": "Pixie dust (pinch)",
+        "description": "Glitters faintly; alchemists use it in flying potions",
+        "quantity": "1",
+        "chance": 30,
+        "price": "25 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Moonlit dew (vial)",
+        "description": "Collected at midnight for fey brews",
+        "quantity": "1",
+        "chance": 30,
+        "price": "10 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Silver bell",
+        "description": "Rings when no one touches it",
+        "quantity": "1",
+        "chance": 25,
+        "price": "5 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Owl feather",
+        "description": "Spell component: Identify (with a 100 gp pearl).",
+        "quantity": "1",
+        "chance": 20,
+        "price": "1 cp",
+        "weight": "—"
+      },
+      {
+        "name": "Fey gift",
+        "description": "A trinket with strings attached",
+        "quantity": "1",
+        "chance": 15,
+        "price": "25 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Gilded flower (300 gp)",
+        "description": "Spell component: Summon Fey.",
+        "quantity": "1",
+        "chance": 10,
+        "price": "300 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Gilded acorn (200 gp)",
+        "description": "Spell component: Summon Beast.",
+        "quantity": "1",
+        "chance": 10,
+        "price": "200 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Scrying focus (1000 gp)",
+        "description": "Spell component: Scrying. A fey silver mirror.",
+        "quantity": "1",
+        "chance": 2,
+        "price": "1000 gp",
+        "weight": "3 lb"
+      },
+      {
+        "name": "Fairy gold",
+        "description": "Gold coins that turn to leaves at dawn",
+        "quantity": "3d6",
+        "chance": 25,
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Everbloom",
+        "description": "A flower that never wilts",
+        "quantity": "1",
+        "chance": 20,
+        "price": "5 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Faerie wine",
+        "description": "One sip and the night lasts a week",
+        "quantity": "1",
+        "chance": 20,
+        "price": "50 gp",
+        "weight": "1 lb",
+        "added": 3
+      },
+      {
+        "name": "Riddle scroll",
+        "description": "Answer the riddle and something opens",
+        "quantity": "1",
+        "chance": 15,
+        "price": "1 cp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Pan pipes",
+        "description": "A satyr’s, carved from reed",
+        "quantity": "1",
+        "chance": 15,
+        "price": "12 gp",
+        "weight": "2 lb",
+        "added": 3
+      },
+      {
+        "name": "Living acorn",
+        "description": "Plant it and a sapling sprouts overnight",
+        "quantity": "1",
+        "chance": 10,
+        "price": "10 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Unicorn hair",
+        "description": "A single strand; potent in healing brews",
+        "quantity": "1",
+        "chance": 5,
+        "price": "100 gp",
+        "weight": "—",
+        "added": 3
+      }
+    ]
+  },
+  {
+    "name": "Giant",
+    "description": "Hill, stone, frost, fire, cloud and storm giants",
+    "category": "creature",
+    "added": 2,
+    "items": [
+      {
+        "name": "Giant’s bag",
+        "description": "Holds 1d6 oddities: a live goat, a wagon wheel, a cauldron…",
+        "quantity": "1",
+        "chance": 80,
+        "price": "1 gp",
+        "weight": "15 lb"
+      },
+      {
+        "name": "Gold pieces",
+        "description": "A purse of gold coins.",
+        "quantity": "4d10",
+        "chance": 70,
+        "weight": "—"
+      },
+      {
+        "name": "Giant’s tooth",
+        "description": "The size of a fist",
+        "quantity": "1",
+        "chance": 40,
+        "price": "10 gp",
+        "weight": "5 lb"
+      },
+      {
+        "name": "Uncut gem",
+        "description": "Fist-sized rough stones",
+        "quantity": "1d4",
+        "chance": 40,
+        "price": "50 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Fur cloak (giant-sized)",
+        "description": "Cut down, it makes three cloaks",
+        "quantity": "1",
+        "chance": 20,
+        "price": "50 gp",
+        "weight": "40 lb"
+      },
+      {
+        "name": "Rune-carved stone",
+        "description": "A giant rune; sages and sorcerers covet it",
+        "quantity": "1",
+        "chance": 15,
+        "price": "100 gp",
+        "weight": "10 lb"
+      },
+      {
+        "name": "Fire giant metalwork",
+        "description": "A masterwork ingot or armour plate",
+        "quantity": "1",
+        "chance": 15,
+        "price": "100 gp",
+        "weight": "20 lb"
+      },
+      {
+        "name": "Mammoth ivory tusk",
+        "description": "Could be cut into ivory strips for Legend Lore",
+        "quantity": "1",
+        "chance": 10,
+        "price": "100 gp",
+        "weight": "50 lb"
+      },
+      {
+        "name": "Agate (1000 gp)",
+        "description": "Spell component: Awaken (consumed). A stone giant’s treasure.",
+        "quantity": "1",
+        "chance": 5,
+        "price": "1000 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Sapphire (1000 gp)",
+        "description": "Spell component: Instant Summons. A storm giant’s treasure.",
+        "quantity": "1",
+        "chance": 3,
+        "price": "1000 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Live sheep",
+        "description": "Lunch, rescued from the bag",
+        "quantity": "1d2",
+        "chance": 15,
+        "price": "2 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Platinum pieces",
+        "description": "Rare platinum coins, each worth ten gold.",
+        "quantity": "1d10",
+        "chance": 15,
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Giant-size cauldron",
+        "description": "Stew still in it",
+        "quantity": "1",
+        "chance": 20,
+        "price": "20 gp",
+        "weight": "100 lb",
+        "added": 3
+      },
+      {
+        "name": "Obsidian chunks",
+        "description": "From a fire giant’s forge",
+        "quantity": "1d4",
+        "chance": 20,
+        "price": "10 gp",
+        "weight": "5 lb",
+        "added": 3
+      },
+      {
+        "name": "Stone carving",
+        "description": "Exquisite stone-giant sculpture",
+        "quantity": "1",
+        "chance": 15,
+        "price": "100 gp",
+        "weight": "50 lb",
+        "added": 3
+      },
+      {
+        "name": "Hunting horn (giant-size)",
+        "description": "Takes two people to blow",
+        "quantity": "1",
+        "chance": 10,
+        "price": "10 gp",
+        "weight": "15 lb",
+        "added": 3
+      },
+      {
+        "name": "Silk rug",
+        "description": "From a cloud giant’s hall",
+        "quantity": "1",
+        "chance": 10,
+        "price": "100 gp",
+        "weight": "30 lb",
+        "added": 3
+      }
+    ]
+  },
+  {
+    "name": "Pirate",
+    "description": "Sea raiders, smugglers and corsairs",
+    "category": "creature",
+    "added": 2,
+    "items": [
+      {
+        "name": "Silver pieces",
+        "description": "A modest sum of silver coins.",
+        "quantity": "3d8",
+        "chance": 90,
+        "weight": "—"
+      },
+      {
+        "name": "Gold pieces",
+        "description": "A purse of gold coins.",
+        "quantity": "2d10",
+        "chance": 80,
+        "weight": "—"
+      },
+      {
+        "name": "Scimitar",
+        "description": "1d6 slashing — finesse, light.",
+        "quantity": "1",
+        "chance": 50,
+        "price": "25 gp",
+        "weight": "3 lb"
+      },
+      {
+        "name": "Rum (bottle)",
+        "description": "Dark and strong",
+        "quantity": "1",
+        "chance": 50,
+        "price": "5 sp",
+        "weight": "2 lb"
+      },
+      {
+        "name": "Pearl (100 gp)",
+        "description": "Spell component: Identify (with an owl feather).",
+        "quantity": "1d3",
+        "chance": 25,
+        "price": "100 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Scrimshaw",
+        "description": "Carved whalebone; sailors’ art",
+        "quantity": "1",
+        "chance": 20,
+        "price": "10 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Navigator’s tools",
+        "description": "Sextant, compass, calipers and charts",
+        "quantity": "1",
+        "chance": 15,
+        "price": "25 gp",
+        "weight": "2 lb"
+      },
+      {
+        "name": "Treasure map",
+        "description": "Marks a buried chest — or a trap",
+        "quantity": "1",
+        "chance": 10,
+        "price": "5 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Letter of marque",
+        "description": "Makes the piracy legal, for one crown",
+        "quantity": "1",
+        "chance": 10,
+        "price": "50 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Spyglass",
+        "description": "Brass, dented, still sharp",
+        "quantity": "1",
+        "chance": 10,
+        "price": "1000 gp",
+        "weight": "1 lb"
+      },
+      {
+        "name": "Black pearl (500 gp)",
+        "description": "Spell component: Circle of Death (crushed to powder).",
+        "quantity": "1",
+        "chance": 5,
+        "price": "500 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Gold earring",
+        "description": "Pays for a sailor’s burial, by tradition",
+        "quantity": "1",
+        "chance": 40,
+        "price": "5 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Foreign doubloons",
+        "description": "Foreign gold; moneychangers take a cut",
+        "quantity": "2d6",
+        "chance": 30,
+        "price": "1 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Spice pouch",
+        "description": "Pepper, saffron or cloves from a captured hold",
+        "quantity": "1",
+        "chance": 30,
+        "price": "15 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Grappling hook",
+        "description": "For boarding",
+        "quantity": "1",
+        "chance": 20,
+        "price": "2 gp",
+        "weight": "4 lb",
+        "added": 3
+      },
+      {
+        "name": "Silk bolt",
+        "description": "Looted cargo",
+        "quantity": "1",
+        "chance": 15,
+        "price": "50 gp",
+        "weight": "10 lb",
+        "added": 3
+      },
+      {
+        "name": "Wanted poster",
+        "description": "With their own face on it",
+        "quantity": "1",
+        "chance": 15,
+        "price": "1 cp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Ship’s articles",
+        "description": "The crew’s code, signed by every hand",
+        "quantity": "1",
+        "chance": 10,
+        "price": "1 cp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Ship’s parrot",
+        "description": "Knows rude words in three languages",
+        "quantity": "1",
+        "chance": 5,
+        "price": "10 gp",
+        "weight": "—",
+        "added": 3
+      }
+    ]
+  },
+  {
+    "name": "Lycanthrope",
+    "description": "Werewolves, wererats, wereboars and other cursed shapechangers",
+    "category": "creature",
+    "added": 2,
+    "items": [
+      {
+        "name": "Torn clothing",
+        "description": "Shredded by the change",
+        "quantity": "1",
+        "chance": 60,
+        "price": "1 sp",
+        "weight": "2 lb"
+      },
+      {
+        "name": "Silver pieces",
+        "description": "A modest sum of silver coins.",
+        "quantity": "2d8",
+        "chance": 60,
+        "weight": "—"
+      },
+      {
+        "name": "Lycanthrope fang",
+        "description": "Hunters prize it as proof",
+        "quantity": "1",
+        "chance": 40,
+        "price": "10 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Victim’s keepsake",
+        "description": "Belonged to someone they hurt",
+        "quantity": "1",
+        "chance": 20,
+        "price": "1 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Wolfsbane",
+        "description": "Kept to fight the curse — or to hide it",
+        "quantity": "1",
+        "chance": 15,
+        "price": "5 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Journal of the afflicted",
+        "description": "Describes nights they can’t remember",
+        "quantity": "1",
+        "chance": 10,
+        "price": "1 gp",
+        "weight": "1 lb"
+      },
+      {
+        "name": "Silvered dagger",
+        "description": "Kept to end things if it came to that",
+        "quantity": "1",
+        "chance": 10,
+        "price": "102 gp",
+        "weight": "1 lb"
+      },
+      {
+        "name": "Hunting knife",
+        "description": "Well used",
+        "quantity": "1",
+        "chance": 30,
+        "price": "2 gp",
+        "weight": "1 lb",
+        "added": 3
+      },
+      {
+        "name": "Raw meat",
+        "description": "Fresh, and of uncertain origin",
+        "quantity": "1d3",
+        "chance": 30,
+        "price": "3 sp",
+        "weight": "5 lb",
+        "added": 3
+      },
+      {
+        "name": "Tools of their trade",
+        "description": "From their life by day",
+        "quantity": "1",
+        "chance": 20,
+        "price": "1 gp",
+        "weight": "3 lb",
+        "added": 3
+      },
+      {
+        "name": "Wolf pelt",
+        "description": "An ordinary wolf’s — probably",
+        "quantity": "1",
+        "chance": 25,
+        "price": "5 gp",
+        "weight": "5 lb",
+        "added": 3
+      },
+      {
+        "name": "Self-binding chains",
+        "description": "They chained themselves on full-moon nights",
+        "quantity": "1",
+        "chance": 15,
+        "price": "5 gp",
+        "weight": "10 lb",
+        "added": 3
+      },
+      {
+        "name": "Lunar calendar",
+        "description": "Full moons circled in red",
+        "quantity": "1",
+        "chance": 10,
+        "price": "1 sp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Belladonna",
+        "description": "Folk cure for the curse; as likely to poison the patient",
+        "quantity": "1",
+        "chance": 10,
+        "price": "10 gp",
+        "weight": "—",
+        "added": 3
+      }
+    ]
+  },
+  {
+    "name": "Necromancer",
+    "description": "Necromancers, death priests and their apprentices",
+    "category": "creature",
+    "added": 2,
+    "items": [
+      {
+        "name": "Gold pieces",
+        "description": "A purse of gold coins.",
+        "quantity": "2d10",
+        "chance": 70,
+        "weight": "—"
+      },
+      {
+        "name": "Grave dirt (pouch)",
+        "description": "Freshly turned; necromantic rituals call for it",
+        "quantity": "1",
+        "chance": 50,
+        "price": "1 cp",
+        "weight": "1 lb"
+      },
+      {
+        "name": "Black onyx (150 gp)",
+        "description": "Spell component: Create Undead, one per corpse.",
+        "quantity": "1d3",
+        "chance": 40,
+        "price": "150 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Bone wand",
+        "description": "Carved from a femur; works as an arcane focus.",
+        "quantity": "1",
+        "chance": 40,
+        "price": "10 gp",
+        "weight": "1 lb"
+      },
+      {
+        "name": "Spellbook",
+        "description": "Heavy on necromancy: 1d4 + 2 spells a wizard could copy",
+        "quantity": "1",
+        "chance": 25,
+        "price": "50 gp",
+        "weight": "3 lb"
+      },
+      {
+        "name": "Embalming tools",
+        "description": "Hooks, needles and salts",
+        "quantity": "1",
+        "chance": 25,
+        "price": "10 gp",
+        "weight": "3 lb"
+      },
+      {
+        "name": "Gilded skull (300 gp)",
+        "description": "Spell component: Summon Undead.",
+        "quantity": "1",
+        "chance": 10,
+        "price": "300 gp",
+        "weight": "1 lb"
+      },
+      {
+        "name": "Black pearl (500 gp)",
+        "description": "Spell component: Circle of Death (crushed to powder).",
+        "quantity": "1",
+        "chance": 8,
+        "price": "500 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Gem-encased undead eyeball (150 gp)",
+        "description": "Spell component: Shadow of Moil.",
+        "quantity": "1",
+        "chance": 8,
+        "price": "150 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Tiny silver cage (100 gp)",
+        "description": "Spell component: Soul Cage.",
+        "quantity": "1",
+        "chance": 5,
+        "price": "100 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Crystal vial of tears (300 gp)",
+        "description": "Spell component: Summon Shadowspawn.",
+        "quantity": "1",
+        "chance": 5,
+        "price": "300 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Dark robes",
+        "description": "Embroidered with bones and runes",
+        "quantity": "1",
+        "chance": 50,
+        "price": "1 gp",
+        "weight": "4 lb",
+        "added": 3
+      },
+      {
+        "name": "Shovel",
+        "description": "Grave dirt still on it",
+        "quantity": "1",
+        "chance": 30,
+        "price": "2 gp",
+        "weight": "5 lb",
+        "added": 3
+      },
+      {
+        "name": "Preserved body parts",
+        "description": "Hands, hearts and a jarred brain",
+        "quantity": "1d4",
+        "chance": 30,
+        "price": "10 gp",
+        "weight": "2 lb",
+        "added": 3
+      },
+      {
+        "name": "Bone dust (pouch)",
+        "description": "Ground bone for rituals",
+        "quantity": "1",
+        "chance": 30,
+        "price": "5 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Burial records",
+        "description": "Graves marked for raiding",
+        "quantity": "1",
+        "chance": 20,
+        "price": "1 cp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Spell scroll (3rd level)",
+        "description": "Often Animate Dead",
+        "quantity": "1",
+        "chance": 10,
+        "price": "300 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Potion of Poison",
+        "description": "Looks like a Potion of Healing; 3d6 poison and DC 13 Con save or poisoned.",
+        "quantity": "1",
+        "chance": 10,
+        "price": "100 gp",
+        "weight": "½ lb",
+        "added": 3
+      }
+    ]
+  },
+  {
+    "name": "Priest",
+    "description": "Temple priests, acolytes and travelling clerics",
+    "category": "creature",
+    "added": 2,
+    "items": [
+      {
+        "name": "Holy symbol",
+        "description": "Appropriate to their deity",
+        "quantity": "1",
+        "chance": 90,
+        "price": "5 gp",
+        "weight": "1 lb"
+      },
+      {
+        "name": "Silver pieces",
+        "description": "A modest sum of silver coins.",
+        "quantity": "2d6",
+        "chance": 80,
+        "weight": "—"
+      },
+      {
+        "name": "Prayer book",
+        "description": "Hymns, rites and marginal notes",
+        "quantity": "1",
+        "chance": 50,
+        "price": "25 gp",
+        "weight": "5 lb"
+      },
+      {
+        "name": "Healer’s kit",
+        "description": "10 uses",
+        "quantity": "1",
+        "chance": 40,
+        "price": "5 gp",
+        "weight": "3 lb"
+      },
+      {
+        "name": "Holy water (vial)",
+        "description": "Deals 2d6 radiant damage to fiends and undead on contact",
+        "quantity": "1d2",
+        "chance": 40,
+        "price": "25 gp",
+        "weight": "1 lb"
+      },
+      {
+        "name": "Alms purse",
+        "description": "Collected for the poor",
+        "quantity": "2d6",
+        "chance": 25,
+        "price": "1 sp",
+        "weight": "—"
+      },
+      {
+        "name": "Divination incense (25 gp)",
+        "description": "Spell component: Divination, with an offering (consumed).",
+        "quantity": "1",
+        "chance": 20,
+        "price": "25 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Augury tokens (25 gp)",
+        "description": "Spell component: Augury. Marked sticks, bones or cards.",
+        "quantity": "1",
+        "chance": 15,
+        "price": "25 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Powdered silver (25 gp)",
+        "description": "Spell component: Ceremony (consumed).",
+        "quantity": "1",
+        "chance": 15,
+        "price": "25 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Diamond dust (100 gp)",
+        "description": "Spell component: Stoneskin, Greater Restoration (consumed).",
+        "quantity": "1",
+        "chance": 10,
+        "price": "100 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Diamond (300 gp)",
+        "description": "Spell component: Revivify (consumed). Kept for an emergency Revivify.",
+        "quantity": "1",
+        "chance": 5,
+        "price": "300 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Vestments",
+        "description": "Robes in the god’s colours",
+        "quantity": "1",
+        "chance": 50,
+        "price": "5 gp",
+        "weight": "4 lb",
+        "added": 3
+      },
+      {
+        "name": "Mace",
+        "description": "1d6 bludgeoning.",
+        "quantity": "1",
+        "chance": 40,
+        "price": "5 gp",
+        "weight": "4 lb",
+        "added": 3
+      },
+      {
+        "name": "Candles (x10)",
+        "description": "For vigils and shrines",
+        "quantity": "1",
+        "chance": 40,
+        "price": "1 sp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Shield",
+        "description": "Bearing the holy symbol. +2 AC.",
+        "quantity": "1",
+        "chance": 25,
+        "price": "10 gp",
+        "weight": "6 lb",
+        "added": 3
+      },
+      {
+        "name": "Potion of Healing",
+        "description": "Restores 2d4 + 2 hit points when drunk as an action.",
+        "quantity": "1",
+        "chance": 15,
+        "price": "50 gp",
+        "weight": "½ lb",
+        "added": 3
+      },
+      {
+        "name": "Chain mail",
+        "description": "A war priest’s. AC 16; requires Strength 13.",
+        "quantity": "1",
+        "chance": 15,
+        "price": "75 gp",
+        "weight": "55 lb",
+        "added": 3
+      },
+      {
+        "name": "Letter from the high priest",
+        "description": "Orders, a warning or a request",
+        "quantity": "1",
+        "chance": 10,
+        "price": "1 cp",
+        "weight": "—",
+        "added": 3
+      }
+    ]
+  },
+  {
+    "name": "Wizard’s Study",
+    "description": "A mage’s workroom, tower library or abandoned laboratory",
+    "category": "location",
+    "added": 2,
+    "items": [
+      {
+        "name": "Research notes",
+        "description": "Unfinished theory; may point to something larger",
+        "quantity": "1",
+        "chance": 60,
+        "price": "25 gp",
+        "weight": "1 lb"
+      },
+      {
+        "name": "Component pouch",
+        "description": "Watertight belt pouch holding every material component without a listed cost.",
+        "quantity": "1",
+        "chance": 50,
+        "price": "25 gp",
+        "weight": "2 lb"
+      },
+      {
+        "name": "Spell scroll (1st level)",
+        "description": "Random 1st-level spell",
+        "quantity": "1",
+        "chance": 40,
+        "price": "60 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Spellbook copying inks",
+        "description": "Rare inks a wizard needs to copy a spell into a spellbook: 50 gp per spell level.",
+        "quantity": "1d4",
+        "chance": 40,
+        "price": "50 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Preserved specimens",
+        "description": "Jarred eyes, tentacles, something unborn",
+        "quantity": "1d4",
+        "chance": 40,
+        "price": "10 gp",
+        "weight": "2 lb"
+      },
+      {
+        "name": "Spellbook",
+        "description": "Left behind: 1d4 + 2 spells a wizard could copy",
+        "quantity": "1",
+        "chance": 30,
+        "price": "50 gp",
+        "weight": "3 lb"
+      },
+      {
+        "name": "Arcane focus — orb",
+        "description": "A glass or crystal sphere; works as an arcane focus.",
+        "quantity": "1",
+        "chance": 30,
+        "price": "20 gp",
+        "weight": "3 lb"
+      },
+      {
+        "name": "Charcoal, incense and herbs (10 gp)",
+        "description": "Spell component: Find Familiar (consumed). Burned in a brass brazier.",
+        "quantity": "1",
+        "chance": 30,
+        "price": "10 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Brass brazier",
+        "description": "Spell component: Find Familiar (burns the offering).",
+        "quantity": "1",
+        "chance": 30,
+        "price": "5 gp",
+        "weight": "2 lb"
+      },
+      {
+        "name": "Alchemist’s supplies",
+        "description": "Glassware and reagents, half of them unlabelled",
+        "quantity": "1",
+        "chance": 30,
+        "price": "50 gp",
+        "weight": "8 lb"
+      },
+      {
+        "name": "Spell scroll (2nd level)",
+        "description": "Random 2nd-level spell",
+        "quantity": "1",
+        "chance": 25,
+        "price": "150 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Pearl (100 gp)",
+        "description": "Spell component: Identify (with an owl feather).",
+        "quantity": "1",
+        "chance": 25,
+        "price": "100 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Gold dust (25 gp)",
+        "description": "Spell component: Arcane Lock (consumed).",
+        "quantity": "1",
+        "chance": 25,
+        "price": "25 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Lead-based ink (10 gp)",
+        "description": "Spell component: Illusory Script (consumed).",
+        "quantity": "1",
+        "chance": 20,
+        "price": "10 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Potion of Healing",
+        "description": "Restores 2d4 + 2 hit points when drunk as an action.",
+        "quantity": "1",
+        "chance": 20,
+        "price": "50 gp",
+        "weight": "½ lb"
+      },
+      {
+        "name": "Diamond (50 gp)",
+        "description": "Spell component: Chromatic Orb.",
+        "quantity": "1",
+        "chance": 15,
+        "price": "50 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Ruby dust (50 gp)",
+        "description": "Spell component: Continual Flame (consumed).",
+        "quantity": "1",
+        "chance": 15,
+        "price": "50 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Jeweled horn or glass eye (100 gp)",
+        "description": "Spell component: Clairvoyance (horn to hear, eye to see).",
+        "quantity": "1",
+        "chance": 10,
+        "price": "100 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Scrying focus (1000 gp)",
+        "description": "Spell component: Scrying. Crystal ball, silver mirror or holy-water font.",
+        "quantity": "1",
+        "chance": 3,
+        "price": "1000 gp",
+        "weight": "3 lb"
+      },
+      {
+        "name": "Arcane treatises",
+        "description": "Theory, history and footnotes",
+        "quantity": "1d4",
+        "chance": 50,
+        "price": "25 gp",
+        "weight": "5 lb",
+        "added": 3
+      },
+      {
+        "name": "Ink and quill",
+        "description": "The ink has dried to a crust",
+        "quantity": "1",
+        "chance": 40,
+        "price": "10 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Glass vials (x6)",
+        "description": "Some still hold residue",
+        "quantity": "1",
+        "chance": 40,
+        "price": "6 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Hourglass",
+        "description": "For timing rituals",
+        "quantity": "1",
+        "chance": 30,
+        "price": "25 gp",
+        "weight": "1 lb",
+        "added": 3
+      },
+      {
+        "name": "Locked journal",
+        "description": "The wizard’s diary; the lock may be trapped",
+        "quantity": "1",
+        "chance": 20,
+        "price": "10 gp",
+        "weight": "1 lb",
+        "added": 3
+      },
+      {
+        "name": "Familiar’s cage and perch",
+        "description": "Empty — where did it go?",
+        "quantity": "1",
+        "chance": 20,
+        "price": "2 gp",
+        "weight": "5 lb",
+        "added": 3
+      },
+      {
+        "name": "Clockwork curio",
+        "description": "A half-built automaton or mechanical toy",
+        "quantity": "1",
+        "chance": 10,
+        "price": "50 gp",
+        "weight": "3 lb",
+        "added": 3
+      },
+      {
+        "name": "Magnifying glass",
+        "description": "Fine quality",
+        "quantity": "1",
+        "chance": 10,
+        "price": "100 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Spell scroll (3rd level)",
+        "description": "Random 3rd-level spell",
+        "quantity": "1",
+        "chance": 10,
+        "price": "300 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Wand of Magic Missiles",
+        "description": "1d6 + 1 charges left",
+        "quantity": "1",
+        "chance": 3,
+        "price": "500 gp",
+        "weight": "1 lb",
+        "added": 3
+      }
+    ]
+  },
+  {
+    "name": "Crypt / Tomb",
+    "description": "Burial vaults, barrows and catacombs",
+    "category": "location",
+    "added": 2,
+    "items": [
+      {
+        "name": "Ancient coins",
+        "description": "Minted by a fallen kingdom; collectors pay more",
+        "quantity": "3d10",
+        "chance": 70,
+        "price": "1 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Grave goods",
+        "description": "Urns, pottery, a favourite weapon",
+        "quantity": "1d4",
+        "chance": 60,
+        "price": "5 gp",
+        "weight": "2 lb"
+      },
+      {
+        "name": "Grave dirt (pouch)",
+        "description": "Necromantic rituals call for it",
+        "quantity": "1",
+        "chance": 50,
+        "price": "1 cp",
+        "weight": "1 lb"
+      },
+      {
+        "name": "Burial jewellery",
+        "description": "Rings and torcs taken from the dead",
+        "quantity": "1d3",
+        "chance": 40,
+        "price": "50 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Burial shroud",
+        "description": "Embroidered with a family name",
+        "quantity": "1",
+        "chance": 40,
+        "price": "1 gp",
+        "weight": "2 lb"
+      },
+      {
+        "name": "Tarnished holy symbol",
+        "description": "Still works as a holy symbol",
+        "quantity": "1",
+        "chance": 30,
+        "price": "1 gp",
+        "weight": "1 lb"
+      },
+      {
+        "name": "Pearl (100 gp)",
+        "description": "Spell component: Identify (with an owl feather). Burial pearls, placed in the mouths of the dead.",
+        "quantity": "1d2",
+        "chance": 20,
+        "price": "100 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Funerary mask",
+        "description": "Gold leaf over a carved face",
+        "quantity": "1",
+        "chance": 15,
+        "price": "75 gp",
+        "weight": "1 lb"
+      },
+      {
+        "name": "Black onyx (150 gp)",
+        "description": "Spell component: Create Undead, one per corpse.",
+        "quantity": "1",
+        "chance": 10,
+        "price": "150 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Cursed heirloom",
+        "description": "Taking it wakes something",
+        "quantity": "1",
+        "chance": 10,
+        "price": "100 gp",
+        "weight": "1 lb"
+      },
+      {
+        "name": "Gilded skull (300 gp)",
+        "description": "Spell component: Summon Undead.",
+        "quantity": "1",
+        "chance": 5,
+        "price": "300 gp",
+        "weight": "1 lb"
+      },
+      {
+        "name": "Diamond (300 gp)",
+        "description": "Spell component: Revivify (consumed). Laid on a priest’s tongue for a Revivify that never came.",
+        "quantity": "1",
+        "chance": 3,
+        "price": "300 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Black pearl (500 gp)",
+        "description": "Spell component: Circle of Death (crushed to powder).",
+        "quantity": "1",
+        "chance": 3,
+        "price": "500 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Ferryman’s coins",
+        "description": "Placed on the eyes of the dead",
+        "quantity": "2d4",
+        "chance": 40,
+        "price": "1 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Funerary urn",
+        "description": "Painted clay; ashes inside",
+        "quantity": "1",
+        "chance": 30,
+        "price": "25 gp",
+        "weight": "5 lb",
+        "added": 3
+      },
+      {
+        "name": "Ceremonial weapon",
+        "description": "Buried with a warrior; old make, still sharp",
+        "quantity": "1",
+        "chance": 20,
+        "price": "50 gp",
+        "weight": "3 lb",
+        "added": 3
+      },
+      {
+        "name": "Antique armour",
+        "description": "Chain mail of an old style. AC 16; requires Strength 13.",
+        "quantity": "1",
+        "chance": 10,
+        "price": "75 gp",
+        "weight": "55 lb",
+        "added": 3
+      },
+      {
+        "name": "Canopic jar",
+        "description": "Holds preserved organs; the jar itself is the prize",
+        "quantity": "1",
+        "chance": 10,
+        "price": "50 gp",
+        "weight": "3 lb",
+        "added": 3
+      },
+      {
+        "name": "Tomb inscription",
+        "description": "Tells of a deeper vault — copy it with a rubbing",
+        "quantity": "1",
+        "chance": 10,
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Magic item (roll)",
+        "description": "Buried with someone important",
+        "quantity": "1",
+        "chance": 5,
+        "weight": "—",
+        "added": 3
+      }
+    ]
+  },
+  {
+    "name": "Temple Vault",
+    "description": "A temple’s treasury, reliquary room or ruined shrine",
+    "category": "location",
+    "added": 2,
+    "items": [
+      {
+        "name": "Offering coins",
+        "description": "Silver and copper left by the faithful",
+        "quantity": "4d10",
+        "chance": 90,
+        "price": "1 sp",
+        "weight": "—"
+      },
+      {
+        "name": "Holy water (vial)",
+        "description": "Deals 2d6 radiant damage to fiends and undead on contact",
+        "quantity": "1d4",
+        "chance": 60,
+        "price": "25 gp",
+        "weight": "1 lb"
+      },
+      {
+        "name": "Divination incense (25 gp)",
+        "description": "Spell component: Divination, with an offering (consumed).",
+        "quantity": "1d3",
+        "chance": 50,
+        "price": "25 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Altar cloth",
+        "description": "Embroidered silk",
+        "quantity": "1",
+        "chance": 50,
+        "price": "10 gp",
+        "weight": "2 lb"
+      },
+      {
+        "name": "Gilded candlesticks",
+        "description": "A matched pair, if you’re lucky",
+        "quantity": "1d2",
+        "chance": 40,
+        "price": "25 gp",
+        "weight": "3 lb"
+      },
+      {
+        "name": "Augury tokens (25 gp)",
+        "description": "Spell component: Augury. Marked sticks, bones or cards.",
+        "quantity": "1",
+        "chance": 30,
+        "price": "25 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Powdered silver (25 gp)",
+        "description": "Spell component: Ceremony (consumed).",
+        "quantity": "1",
+        "chance": 30,
+        "price": "25 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Illuminated scripture",
+        "description": "Gold leaf and lapis on vellum",
+        "quantity": "1",
+        "chance": 30,
+        "price": "100 gp",
+        "weight": "5 lb"
+      },
+      {
+        "name": "Diamond dust (100 gp)",
+        "description": "Spell component: Stoneskin, Greater Restoration (consumed).",
+        "quantity": "1",
+        "chance": 25,
+        "price": "100 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Diamond (300 gp)",
+        "description": "Spell component: Revivify (consumed).",
+        "quantity": "1",
+        "chance": 20,
+        "price": "300 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Salt, powdered silver and iron (100 gp)",
+        "description": "Spell component: Magic Circle (consumed).",
+        "quantity": "1",
+        "chance": 20,
+        "price": "100 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Golden reliquary (500 gp)",
+        "description": "Spell component: Summon Celestial.",
+        "quantity": "1",
+        "chance": 5,
+        "price": "500 gp",
+        "weight": "1 lb"
+      },
+      {
+        "name": "Hallowing incense and oils (1000 gp)",
+        "description": "Spell component: Hallow (consumed). Herbs, oils, incense and powdered silver.",
+        "quantity": "1",
+        "chance": 5,
+        "price": "1000 gp",
+        "weight": "2 lb"
+      },
+      {
+        "name": "Tiny reliquary with relic (1000 gp)",
+        "description": "Spell component: Holy Aura.",
+        "quantity": "1",
+        "chance": 3,
+        "price": "1000 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Donation chest",
+        "description": "Locked; holds 2d6 × 10 gp",
+        "quantity": "1",
+        "chance": 50,
+        "price": "5 gp",
+        "weight": "25 lb",
+        "added": 3
+      },
+      {
+        "name": "Prayer books",
+        "description": "Hymns, rites and saints’ days",
+        "quantity": "1d4",
+        "chance": 40,
+        "price": "25 gp",
+        "weight": "5 lb",
+        "added": 3
+      },
+      {
+        "name": "Gold chalice",
+        "description": "For holy rites",
+        "quantity": "1",
+        "chance": 30,
+        "price": "50 gp",
+        "weight": "1 lb",
+        "added": 3
+      },
+      {
+        "name": "Silver censer",
+        "description": "Swung on a chain during services",
+        "quantity": "1",
+        "chance": 30,
+        "price": "25 gp",
+        "weight": "3 lb",
+        "added": 3
+      },
+      {
+        "name": "Ceremonial vestments",
+        "description": "Woven with gold thread",
+        "quantity": "1",
+        "chance": 30,
+        "price": "25 gp",
+        "weight": "6 lb",
+        "added": 3
+      },
+      {
+        "name": "Potion of Healing",
+        "description": "Restores 2d4 + 2 hit points when drunk as an action.",
+        "quantity": "1d2",
+        "chance": 25,
+        "price": "50 gp",
+        "weight": "½ lb",
+        "added": 3
+      },
+      {
+        "name": "Gold holy symbol",
+        "description": "Works as a holy symbol",
+        "quantity": "1",
+        "chance": 20,
+        "price": "75 gp",
+        "weight": "1 lb",
+        "added": 3
+      },
+      {
+        "name": "Tithe records",
+        "description": "Show where the money really went",
+        "quantity": "1",
+        "chance": 20,
+        "price": "1 cp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Relic (minor)",
+        "description": "A fragment of something holy; effect determined by DM",
+        "quantity": "1",
+        "chance": 10,
+        "price": "250 gp",
+        "weight": "2 lb",
+        "added": 3
+      }
+    ]
+  },
+  {
+    "name": "Dragon Hoard",
+    "description": "A dragon’s lair — coins, gems, art and magic",
+    "category": "location",
+    "added": 2,
+    "items": [
+      {
+        "name": "Gold pieces (thousands)",
+        "description": "Roll × 1000 gp, piled through the lair",
+        "quantity": "4d6",
+        "chance": 100,
+        "weight": "—"
+      },
+      {
+        "name": "Platinum pieces (hundreds)",
+        "description": "Roll × 100 pp",
+        "quantity": "5d6",
+        "chance": 60,
+        "weight": "—"
+      },
+      {
+        "name": "Pearl (100 gp)",
+        "description": "Spell component: Identify (with an owl feather).",
+        "quantity": "2d6",
+        "chance": 60,
+        "price": "100 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Art objects (250 gp)",
+        "description": "Gold-inlaid armour, silk robes, carved idols",
+        "quantity": "2d4",
+        "chance": 60,
+        "price": "250 gp",
+        "weight": "5 lb"
+      },
+      {
+        "name": "Magic item (roll)",
+        "description": "Roll on a treasure table for each",
+        "quantity": "1d4",
+        "chance": 70,
+        "weight": "—"
+      },
+      {
+        "name": "Diamond (500 gp)",
+        "description": "Spell component: Raise Dead (consumed).",
+        "quantity": "1d4",
+        "chance": 30,
+        "price": "500 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Diamond (1000 gp)",
+        "description": "Spell component: Resurrection (consumed), Clone.",
+        "quantity": "1d2",
+        "chance": 20,
+        "price": "1000 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Black pearl (500 gp)",
+        "description": "Spell component: Circle of Death (crushed to powder).",
+        "quantity": "1",
+        "chance": 20,
+        "price": "500 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Art objects (2500 gp)",
+        "description": "A crown, a jewelled statuette, a gold harp",
+        "quantity": "1d4",
+        "chance": 20,
+        "price": "2500 gp",
+        "weight": "10 lb"
+      },
+      {
+        "name": "Sapphire (1000 gp)",
+        "description": "Spell component: Instant Summons.",
+        "quantity": "1",
+        "chance": 15,
+        "price": "1000 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Agate (1000 gp)",
+        "description": "Spell component: Awaken (consumed).",
+        "quantity": "1",
+        "chance": 10,
+        "price": "1000 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Jacinth (1000 gp)",
+        "description": "Spell component: Astral Projection, one per creature (consumed).",
+        "quantity": "1",
+        "chance": 10,
+        "price": "1000 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Gem-encrusted bowl (1000 gp)",
+        "description": "Spell component: Heroes' Feast (consumed).",
+        "quantity": "1",
+        "chance": 10,
+        "price": "1000 gp",
+        "weight": "2 lb"
+      },
+      {
+        "name": "Jewel-encrusted dagger (1000 gp)",
+        "description": "Spell component: Create Homunculus.",
+        "quantity": "1",
+        "chance": 10,
+        "price": "1000 gp",
+        "weight": "1 lb"
+      },
+      {
+        "name": "Diamond (5000 gp)",
+        "description": "Spell component: Gate.",
+        "quantity": "1",
+        "chance": 5,
+        "price": "5000 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Jade circlet (1500 gp)",
+        "description": "Spell component: Shapechange (worn on the head).",
+        "quantity": "1",
+        "chance": 5,
+        "price": "1500 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Diamonds (25000 gp)",
+        "description": "Spell component: True Resurrection (consumed).",
+        "quantity": "1",
+        "chance": 2,
+        "price": "25000 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Silver pieces (thousands)",
+        "description": "Roll × 1000 sp",
+        "quantity": "2d6",
+        "chance": 50,
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Gems (50 gp)",
+        "description": "Bloodstone, carnelian, moonstone, onyx",
+        "quantity": "3d6",
+        "chance": 60,
+        "price": "50 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Gems (100 gp)",
+        "description": "Amber, amethyst, garnet, jade",
+        "quantity": "2d6",
+        "chance": 40,
+        "price": "100 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Fallen heroes’ gear",
+        "description": "Arms and armour of those who came for the gold",
+        "quantity": "1",
+        "chance": 50,
+        "price": "25 gp",
+        "weight": "30 lb",
+        "added": 3
+      },
+      {
+        "name": "Shed scales",
+        "description": "The dragon’s own; armourers pay well",
+        "quantity": "1d6",
+        "chance": 40,
+        "price": "25 gp",
+        "weight": "2 lb",
+        "added": 3
+      },
+      {
+        "name": "Mithral armour",
+        "description": "A mithral chain shirt: no Strength requirement or Stealth penalty",
+        "quantity": "1",
+        "chance": 3,
+        "price": "800 gp",
+        "weight": "20 lb",
+        "added": 3
+      },
+      {
+        "name": "Art objects (7500 gp)",
+        "description": "A lost kingdom’s crown, a jewelled throne-piece",
+        "quantity": "1d4",
+        "chance": 3,
+        "price": "7500 gp",
+        "weight": "10 lb",
+        "added": 3
+      }
+    ]
+  },
+  {
+    "name": "Abandoned Mine",
+    "description": "Played-out mines, dwarven delves and collapsed tunnels",
+    "category": "location",
+    "added": 2,
+    "items": [
+      {
+        "name": "Ore chunks",
+        "description": "Iron or copper; heavy for what it’s worth",
+        "quantity": "1d6",
+        "chance": 70,
+        "price": "5 sp",
+        "weight": "5 lb"
+      },
+      {
+        "name": "Miner’s pick",
+        "description": "Worn handle, good head",
+        "quantity": "1",
+        "chance": 50,
+        "price": "2 gp",
+        "weight": "10 lb"
+      },
+      {
+        "name": "Uncut gemstones",
+        "description": "Assorted rough stones; worth more once cut",
+        "quantity": "1d4",
+        "chance": 40,
+        "price": "10 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Silver ore",
+        "description": "A seam the miners never finished",
+        "quantity": "1d4",
+        "chance": 30,
+        "price": "5 gp",
+        "weight": "5 lb"
+      },
+      {
+        "name": "Lantern (hooded)",
+        "description": "Still has oil in it",
+        "quantity": "1",
+        "chance": 30,
+        "price": "5 gp",
+        "weight": "2 lb"
+      },
+      {
+        "name": "Gold dust (25 gp)",
+        "description": "Spell component: Arcane Lock (consumed). Panned from the seams.",
+        "quantity": "1d3",
+        "chance": 25,
+        "price": "25 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Foreman’s ledger",
+        "description": "The last entries say why they left",
+        "quantity": "1",
+        "chance": 20,
+        "price": "1 gp",
+        "weight": "1 lb"
+      },
+      {
+        "name": "Mine cart",
+        "description": "Rusted to the rails",
+        "quantity": "1",
+        "chance": 20,
+        "price": "15 gp",
+        "weight": "200 lb"
+      },
+      {
+        "name": "Jade dust (10 gp)",
+        "description": "Spell component: Magic Mouth, with honeycomb (consumed). Scraped from a jade vein.",
+        "quantity": "1",
+        "chance": 15,
+        "price": "10 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Dwarven ale (keg)",
+        "description": "Sealed; better with age",
+        "quantity": "1",
+        "chance": 10,
+        "price": "10 gp",
+        "weight": "40 lb"
+      },
+      {
+        "name": "Diamond (50 gp)",
+        "description": "Spell component: Chromatic Orb. An uncut diamond still in the rock.",
+        "quantity": "1",
+        "chance": 5,
+        "price": "50 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Agate (1000 gp)",
+        "description": "Spell component: Awaken (consumed). A geode with a perfect agate heart.",
+        "quantity": "1",
+        "chance": 2,
+        "price": "1000 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Coal (sack)",
+        "description": "Burns hot and long",
+        "quantity": "1",
+        "chance": 40,
+        "price": "1 sp",
+        "weight": "10 lb",
+        "added": 3
+      },
+      {
+        "name": "Shovel",
+        "description": "Rusty but sound",
+        "quantity": "1",
+        "chance": 40,
+        "price": "2 gp",
+        "weight": "5 lb",
+        "added": 3
+      },
+      {
+        "name": "Miner’s remains",
+        "description": "Clutching a pouch with 1d6 gp",
+        "quantity": "1",
+        "chance": 30,
+        "weight": "10 lb",
+        "added": 3
+      },
+      {
+        "name": "Pitons (x10)",
+        "description": "Iron spikes for climbing",
+        "quantity": "1",
+        "chance": 30,
+        "price": "5 sp",
+        "weight": "2½ lb",
+        "added": 3
+      },
+      {
+        "name": "Miner’s helmet",
+        "description": "A candle-holder on the brim",
+        "quantity": "1",
+        "chance": 25,
+        "price": "1 gp",
+        "weight": "2 lb",
+        "added": 3
+      },
+      {
+        "name": "Empty canary cage",
+        "description": "Empty, which is a bad sign",
+        "quantity": "1",
+        "chance": 20,
+        "price": "1 gp",
+        "weight": "2 lb",
+        "added": 3
+      },
+      {
+        "name": "Mason’s tools",
+        "description": "Trowel, hammer and chisels",
+        "quantity": "1",
+        "chance": 15,
+        "price": "10 gp",
+        "weight": "8 lb",
+        "added": 3
+      },
+      {
+        "name": "Keg of blasting powder",
+        "description": "Explodes when lit: 7d6 fire within 10 ft, DC 12 Dex save for half",
+        "quantity": "1",
+        "chance": 5,
+        "price": "250 gp",
+        "weight": "20 lb",
+        "added": 3
+      }
+    ]
+  },
+  {
+    "name": "Shipwreck",
+    "description": "Wrecks on reefs, beaches and the sea floor",
+    "category": "location",
+    "added": 2,
+    "items": [
+      {
+        "name": "Waterlogged coins",
+        "description": "Silver and gold crusted with salt",
+        "quantity": "3d10",
+        "chance": 70,
+        "price": "1 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Cargo crate",
+        "description": "Spice, cloth or wine — if the seal held",
+        "quantity": "1d3",
+        "chance": 50,
+        "price": "25 gp",
+        "weight": "30 lb"
+      },
+      {
+        "name": "Sea chest",
+        "description": "Locked; a passenger’s belongings",
+        "quantity": "1",
+        "chance": 40,
+        "price": "50 gp",
+        "weight": "25 lb"
+      },
+      {
+        "name": "Pearl (100 gp)",
+        "description": "Spell component: Identify (with an owl feather). From the oysters on the hull.",
+        "quantity": "1d3",
+        "chance": 30,
+        "price": "100 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Navigation charts",
+        "description": "Water-stained but legible",
+        "quantity": "1",
+        "chance": 30,
+        "price": "25 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Captain’s log",
+        "description": "Tells why the ship went down",
+        "quantity": "1",
+        "chance": 30,
+        "price": "1 gp",
+        "weight": "1 lb"
+      },
+      {
+        "name": "Barnacled weapon",
+        "description": "Clean it and it might still cut",
+        "quantity": "1",
+        "chance": 30,
+        "price": "5 gp",
+        "weight": "3 lb"
+      },
+      {
+        "name": "Ship’s bell",
+        "description": "Engraved with the ship’s name",
+        "quantity": "1",
+        "chance": 20,
+        "price": "10 gp",
+        "weight": "20 lb"
+      },
+      {
+        "name": "Scrimshaw",
+        "description": "Carved whalebone; sailors’ art",
+        "quantity": "1",
+        "chance": 20,
+        "price": "10 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Spyglass",
+        "description": "Sealed in its case; dry inside",
+        "quantity": "1",
+        "chance": 10,
+        "price": "1000 gp",
+        "weight": "1 lb"
+      },
+      {
+        "name": "Message in a bottle",
+        "description": "A plea, a confession or a map",
+        "quantity": "1",
+        "chance": 10,
+        "price": "1 cp",
+        "weight": "—"
+      },
+      {
+        "name": "Black pearl (500 gp)",
+        "description": "Spell component: Circle of Death (crushed to powder).",
+        "quantity": "1",
+        "chance": 3,
+        "price": "500 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Sealed barrel",
+        "description": "Wine, salt pork or fresh water",
+        "quantity": "1d4",
+        "chance": 40,
+        "price": "2 gp",
+        "weight": "70 lb",
+        "added": 3
+      },
+      {
+        "name": "Drowned sailor’s remains",
+        "description": "A knife, a compass and 1d6 sp",
+        "quantity": "1",
+        "chance": 30,
+        "weight": "5 lb",
+        "added": 3
+      },
+      {
+        "name": "Passenger’s jewellery",
+        "description": "Rings and a necklace",
+        "quantity": "1d2",
+        "chance": 20,
+        "price": "25 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Sea-aged wine",
+        "description": "Better for its years below",
+        "quantity": "1d4",
+        "chance": 20,
+        "price": "10 gp",
+        "weight": "3 lb",
+        "added": 3
+      },
+      {
+        "name": "Navigator’s tools",
+        "description": "Sextant, compass and calipers",
+        "quantity": "1",
+        "chance": 15,
+        "price": "25 gp",
+        "weight": "2 lb",
+        "added": 3
+      },
+      {
+        "name": "Ship’s strongbox",
+        "description": "The crew’s wages: 4d10 gp and 2d10 pp",
+        "quantity": "1",
+        "chance": 10,
+        "price": "100 gp",
+        "weight": "20 lb",
+        "added": 3
+      },
+      {
+        "name": "Coral-crusted idol",
+        "description": "From some distant shrine",
+        "quantity": "1",
+        "chance": 10,
+        "price": "25 gp",
+        "weight": "5 lb",
+        "added": 3
+      },
+      {
+        "name": "Figurehead",
+        "description": "A carved maiden or beast; collectors pay",
+        "quantity": "1",
+        "chance": 10,
+        "price": "50 gp",
+        "weight": "100 lb",
+        "added": 3
+      }
+    ]
+  },
+  {
+    "name": "Bandit Camp",
+    "description": "Hideouts, camps and caves of outlaws",
+    "category": "location",
+    "added": 2,
+    "items": [
+      {
+        "name": "Bedrolls",
+        "description": "Damp and flea-ridden",
+        "quantity": "1d6",
+        "chance": 80,
+        "price": "1 gp",
+        "weight": "7 lb"
+      },
+      {
+        "name": "Stolen goods",
+        "description": "Cloth, spice, tools — someone wants them back",
+        "quantity": "1d4",
+        "chance": 70,
+        "price": "25 gp",
+        "weight": "10 lb"
+      },
+      {
+        "name": "Wine and ale",
+        "description": "The camp’s supply",
+        "quantity": "1d6",
+        "chance": 60,
+        "price": "2 sp",
+        "weight": "3 lb"
+      },
+      {
+        "name": "Gang strongbox",
+        "description": "Locked; holds 4d10 gp and a few IOUs",
+        "quantity": "1",
+        "chance": 50,
+        "price": "50 gp",
+        "weight": "20 lb"
+      },
+      {
+        "name": "Weapons rack",
+        "description": "Spears, clubs and a good sword or two",
+        "quantity": "1d4",
+        "chance": 50,
+        "price": "5 gp",
+        "weight": "3 lb"
+      },
+      {
+        "name": "Lockpicks",
+        "description": "Well-used set",
+        "quantity": "1",
+        "chance": 30,
+        "price": "25 gp",
+        "weight": "1 lb"
+      },
+      {
+        "name": "Healer’s kit",
+        "description": "1d6 uses left",
+        "quantity": "1",
+        "chance": 30,
+        "price": "5 gp",
+        "weight": "3 lb"
+      },
+      {
+        "name": "Map of patrol routes",
+        "description": "Shows when the road is watched",
+        "quantity": "1",
+        "chance": 25,
+        "price": "5 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Hostage’s belongings",
+        "description": "Someone’s still out there",
+        "quantity": "1",
+        "chance": 20,
+        "price": "10 gp",
+        "weight": "2 lb"
+      },
+      {
+        "name": "Pearl (100 gp)",
+        "description": "Spell component: Identify (with an owl feather). In a stolen jewellery box.",
+        "quantity": "1",
+        "chance": 10,
+        "price": "100 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Diamond (300 gp)",
+        "description": "Spell component: Revivify (consumed). Lifted from a cleric’s caravan.",
+        "quantity": "1",
+        "chance": 3,
+        "price": "300 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Iron pot",
+        "description": "Last night’s stew",
+        "quantity": "1",
+        "chance": 60,
+        "price": "2 gp",
+        "weight": "10 lb",
+        "added": 3
+      },
+      {
+        "name": "Tents",
+        "description": "Two-person, patched",
+        "quantity": "1d4",
+        "chance": 50,
+        "price": "2 gp",
+        "weight": "20 lb",
+        "added": 3
+      },
+      {
+        "name": "Shortbows and arrows",
+        "description": "Bow and twenty arrows each",
+        "quantity": "1d3",
+        "chance": 40,
+        "price": "26 gp",
+        "weight": "3 lb",
+        "added": 3
+      },
+      {
+        "name": "Lookout’s horn",
+        "description": "Sounded at the first sign of trouble",
+        "quantity": "1",
+        "chance": 30,
+        "price": "3 gp",
+        "weight": "2 lb",
+        "added": 3
+      },
+      {
+        "name": "Wanted posters",
+        "description": "The gang’s own faces — with bounties",
+        "quantity": "1d4",
+        "chance": 30,
+        "price": "1 cp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Stolen horses",
+        "description": "Branded with other people’s marks",
+        "quantity": "1d4",
+        "chance": 25,
+        "price": "75 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Hidden purse",
+        "description": "Someone’s private savings under a rock: 2d10 gp",
+        "quantity": "1",
+        "chance": 20,
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Prisoner",
+        "description": "A captive merchant or noble; a reward awaits",
+        "quantity": "1",
+        "chance": 10,
+        "weight": "—",
+        "added": 3
+      }
+    ]
+  },
+  {
+    "name": "Noble Manor",
+    "description": "Townhouses, estates and country manors",
+    "category": "location",
+    "added": 2,
+    "items": [
+      {
+        "name": "Silverware (setting)",
+        "description": "Engraved with the family crest",
+        "quantity": "1d6",
+        "chance": 70,
+        "price": "5 gp",
+        "weight": "1 lb"
+      },
+      {
+        "name": "Fine wine (bottle)",
+        "description": "From the cellar",
+        "quantity": "1d6",
+        "chance": 70,
+        "price": "10 gp",
+        "weight": "3 lb"
+      },
+      {
+        "name": "Library book",
+        "description": "History, poetry or a rare treatise",
+        "quantity": "1d4",
+        "chance": 50,
+        "price": "25 gp",
+        "weight": "3 lb"
+      },
+      {
+        "name": "Jewellery box",
+        "description": "Rings, pendants and a hidden compartment",
+        "quantity": "1",
+        "chance": 40,
+        "price": "250 gp",
+        "weight": "2 lb"
+      },
+      {
+        "name": "Pearl (100 gp)",
+        "description": "Spell component: Identify (with an owl feather). From an unstrung necklace.",
+        "quantity": "1d3",
+        "chance": 30,
+        "price": "100 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Fine art",
+        "description": "Portrait or tapestry",
+        "quantity": "1",
+        "chance": 30,
+        "price": "250 gp",
+        "weight": "10 lb"
+      },
+      {
+        "name": "Household strongbox",
+        "description": "Holds 4d10 gp and 2d6 pp",
+        "quantity": "1",
+        "chance": 30,
+        "price": "100 gp",
+        "weight": "20 lb"
+      },
+      {
+        "name": "Secret correspondence",
+        "description": "Someone in the house has a secret",
+        "quantity": "1",
+        "chance": 20,
+        "price": "5 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Deed or title",
+        "description": "To land, a ship or a business",
+        "quantity": "1",
+        "chance": 15,
+        "price": "50 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Platinum rings, matched pair (50 gp each)",
+        "description": "Spell component: Warding Bond (worn by caster and target). Wedding bands in a dresser.",
+        "quantity": "1",
+        "chance": 10,
+        "price": "100 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Diamond (500 gp)",
+        "description": "Spell component: Raise Dead (consumed). A family heirloom.",
+        "quantity": "1",
+        "chance": 5,
+        "price": "500 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Scrying focus (1000 gp)",
+        "description": "Spell component: Scrying. A silver mirror in the master bedroom.",
+        "quantity": "1",
+        "chance": 5,
+        "price": "1000 gp",
+        "weight": "3 lb"
+      },
+      {
+        "name": "Gem-encrusted bowl (1000 gp)",
+        "description": "Spell component: Heroes' Feast (consumed). The banquet hall’s centrepiece.",
+        "quantity": "1",
+        "chance": 3,
+        "price": "1000 gp",
+        "weight": "2 lb"
+      },
+      {
+        "name": "Wardrobe of fine clothes",
+        "description": "Gowns, doublets and furs",
+        "quantity": "1d4",
+        "chance": 50,
+        "price": "15 gp",
+        "weight": "6 lb",
+        "added": 3
+      },
+      {
+        "name": "Silver candlesticks",
+        "description": "From the dining hall",
+        "quantity": "1d4",
+        "chance": 40,
+        "price": "25 gp",
+        "weight": "3 lb",
+        "added": 3
+      },
+      {
+        "name": "Porcelain dinner service",
+        "description": "Fragile and valuable",
+        "quantity": "1",
+        "chance": 30,
+        "price": "50 gp",
+        "weight": "10 lb",
+        "added": 3
+      },
+      {
+        "name": "Lute or viol",
+        "description": "From the music room",
+        "quantity": "1",
+        "chance": 30,
+        "price": "35 gp",
+        "weight": "2 lb",
+        "added": 3
+      },
+      {
+        "name": "Ivory chess set",
+        "description": "Hand-carved pieces",
+        "quantity": "1",
+        "chance": 25,
+        "price": "50 gp",
+        "weight": "2 lb",
+        "added": 3
+      },
+      {
+        "name": "Hunting trophy",
+        "description": "Mounted head of a bear or wyvern",
+        "quantity": "1",
+        "chance": 25,
+        "price": "50 gp",
+        "weight": "30 lb",
+        "added": 3
+      },
+      {
+        "name": "Tapestry",
+        "description": "Depicts the family’s finest hour",
+        "quantity": "1",
+        "chance": 25,
+        "price": "75 gp",
+        "weight": "20 lb",
+        "added": 3
+      },
+      {
+        "name": "Hidden safe",
+        "description": "Holds 4d10 pp and the family’s darkest secret",
+        "quantity": "1",
+        "chance": 10,
+        "weight": "50 lb",
+        "added": 3
+      }
+    ]
+  },
+  {
+    "name": "Monster Lair",
+    "description": "The bones and scattered belongings of a monster’s past victims",
+    "category": "location",
+    "added": 2,
+    "items": [
+      {
+        "name": "Bones",
+        "description": "Picked clean; some of them human",
+        "quantity": "2d6",
+        "chance": 90,
+        "weight": "—"
+      },
+      {
+        "name": "Scattered coins",
+        "description": "Dropped by those who came before",
+        "quantity": "3d6",
+        "chance": 70,
+        "price": "1 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Adventurer’s remains",
+        "description": "Rusted armour, a backpack, a journal",
+        "quantity": "1",
+        "chance": 40,
+        "price": "10 gp",
+        "weight": "15 lb"
+      },
+      {
+        "name": "Gnawed weapon",
+        "description": "Teeth marks on the hilt",
+        "quantity": "1",
+        "chance": 40,
+        "price": "5 gp",
+        "weight": "3 lb"
+      },
+      {
+        "name": "Victim’s pack",
+        "description": "Rope, rations and a tinderbox",
+        "quantity": "1",
+        "chance": 30,
+        "price": "10 gp",
+        "weight": "5 lb"
+      },
+      {
+        "name": "Component pouch",
+        "description": "From a fallen spellcaster. Holds every component without a listed cost.",
+        "quantity": "1",
+        "chance": 20,
+        "price": "25 gp",
+        "weight": "2 lb"
+      },
+      {
+        "name": "Potion of Healing",
+        "description": "Restores 2d4 + 2 hit points when drunk as an action.",
+        "quantity": "1",
+        "chance": 15,
+        "price": "50 gp",
+        "weight": "½ lb"
+      },
+      {
+        "name": "Holy symbol",
+        "description": "Dented; still works",
+        "quantity": "1",
+        "chance": 15,
+        "price": "5 gp",
+        "weight": "1 lb"
+      },
+      {
+        "name": "Spell scroll (1st level)",
+        "description": "Random 1st-level spell",
+        "quantity": "1",
+        "chance": 10,
+        "price": "60 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Diamond (300 gp)",
+        "description": "Spell component: Revivify (consumed). In a dead cleric’s pouch.",
+        "quantity": "1",
+        "chance": 5,
+        "price": "300 gp",
+        "weight": "—"
+      },
+      {
+        "name": "Dented shield",
+        "description": "Claw marks across the face",
+        "quantity": "1",
+        "chance": 30,
+        "price": "5 gp",
+        "weight": "6 lb",
+        "added": 3
+      },
+      {
+        "name": "Torn map",
+        "description": "Half a map — someone came here looking for something",
+        "quantity": "1",
+        "chance": 15,
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Lost heirloom",
+        "description": "A locket or signet someone will pay to have back",
+        "quantity": "1",
+        "chance": 10,
+        "price": "25 gp",
+        "weight": "—",
+        "added": 3
+      },
+      {
+        "name": "Monster eggs",
+        "description": "A mage or menagerie would pay well",
+        "quantity": "1d3",
+        "chance": 10,
+        "price": "50 gp",
+        "weight": "5 lb",
+        "added": 3
+      },
+      {
+        "name": "Magic item (roll)",
+        "description": "Carried in by a victim",
+        "quantity": "1",
+        "chance": 5,
+        "weight": "—",
+        "added": 3
       }
     ]
   }

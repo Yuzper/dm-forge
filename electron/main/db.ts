@@ -5,7 +5,7 @@ import fs from 'fs'
 import { randomUUID } from 'crypto'
 import Database from 'better-sqlite3'
 import log from 'electron-log'
-import { syncCreatureImages, loadDefaultLootTables, seedSoundLibrary } from './defaults'
+import { syncCreatureImages, loadDefaultLootTables, mergeNewDefaultTables, seedSoundLibrary } from './defaults'
 
 // Live binding — assigned once by initDatabase() at startup, imported everywhere.
 export let db!: InstanceType<typeof Database>
@@ -739,6 +739,16 @@ export function initDatabase() {
     }
   } catch (e) {
     log.warn('Loot default backfill failed:', e)
+  }
+
+  // How far each campaign's built-in loot tables have been brought up to the
+  // bundled set (see mergeNewDefaultTables). Everything seeded before the
+  // versioning counts as the first set.
+  addColumn('campaigns', 'loot_defaults_version', `INTEGER NOT NULL DEFAULT 1`)
+  try {
+    mergeNewDefaultTables()
+  } catch (e) {
+    log.warn('Loot default merge failed:', e)
   }
 
   // `players` is CREATE TABLE IF NOT EXISTS, so a table made by an earlier dev
