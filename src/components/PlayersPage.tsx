@@ -1,7 +1,8 @@
 // path: src/components/PlayersPage.tsx
-// The campaign's Players page (sidebar row, campaignSubView 'players'): who the
-// players are, what they've been given, and where their pages are published.
-// It was the Players modal on the hub until the modal outgrew a window.
+// The Players tab of Campaign settings (campaignSubView 'players';
+// CampaignSettingsPage owns the header): who the players are, what they've been
+// given, and where their pages are published. It was the Players modal on the
+// hub, then a sidebar page of its own.
 //
 // Cards, top to bottom: the party level the portal builder levels up to (with
 // a line pointing at Game Rules; only while Rules & Combat is on), the roster
@@ -10,10 +11,9 @@
 //
 // The whole page belongs to the Player Portal module ('players').
 import { useEffect, useState } from 'react'
-import { Trash2, Plus, X, Users } from 'lucide-react'
+import { Trash2, Plus, X } from 'lucide-react'
 import { useStore } from '../store/store'
-import { sameLocation, type Location } from '../store/location'
-import SectionHeader from './SectionHeader'
+import { isCampaignSettings, type Location } from '../store/location'
 import Card from './SectionCard'
 import PlayerSitePreview from './PlayerSitePreview'
 import PortalPanel from './PortalPanel'
@@ -21,6 +21,7 @@ import InventoryManager from './InventoryManager'
 import RulesSection from './rules/RulesSection'
 import type { Player, ArticleSummary, PortalPullResult } from '../types'
 import { useModules } from '../modules/useModules'
+import { pullPortal } from '../utils/portalSync'
 import type { ModuleId } from '../modules/registry'
 
 const MUTED = 'var(--text-muted)'
@@ -41,19 +42,22 @@ export type PlayersCard = 'given-items'
 let landOn: PlayersCard | null = null
 
 /**
- * Opens the Players page for links that live on other pages (an article's
- * audience and "Given to" popovers): reuses a Players tab already open in this
- * pane, else opens one beside the current tab, so the page you came from stays.
+ * Opens the Players tab of Campaign settings for links that live on other pages
+ * (an article's audience and "Given to" popovers): reuses a Campaign settings
+ * tab already open in this pane, on whichever of its tabs, else opens one beside
+ * the current tab, so the page you came from stays.
  */
 export function useOpenPlayersPage(): (card?: PlayersCard) => void {
   const tabs = useStore(s => s.tabs)
   const openTab = useStore(s => s.openTab)
   const selectTab = useStore(s => s.selectTab)
-  return (card) => {
+  const setCampaignSubView = useStore(s => s.setCampaignSubView)
+  return async (card) => {
     landOn = card ?? null
-    const open = tabs.find(t => sameLocation(t.location, PLAYERS_LOCATION))
-    if (open) void selectTab(open.id)
-    else void openTab(PLAYERS_LOCATION)
+    const open = tabs.find(t => t.location.type === 'campaign' && isCampaignSettings(t.location.subView))
+    if (!open) { void openTab(PLAYERS_LOCATION); return }
+    await selectTab(open.id)
+    setCampaignSubView('players')
   }
 }
 
@@ -99,7 +103,7 @@ function PlayerRow({ player, pcOptions, onUpdate, onDelete }: {
   )
 }
 
-export default function PlayersPage({ onBack }: { onBack: () => void }) {
+export default function PlayersPage() {
   const players = useStore(s => s.players)
   const allArticles = useStore(s => s.allArticles)
   const loadPlayers = useStore(s => s.loadPlayers)
@@ -139,7 +143,7 @@ export default function PlayersPage({ onBack }: { onBack: () => void }) {
       if (gone || !cfg.url || !cfg.hasToken) return
       setAutoPull({ pulling: true, result: null })
       let result: PortalPullResult
-      try { result = await window.api.pullFromPortal(id) } catch (err: any) { result = { success: false, error: String(err?.message ?? err) } }
+      try { result = await pullPortal(id) } catch (err: any) { result = { success: false, error: String(err?.message ?? err) } }
       if (!gone) setAutoPull({ pulling: false, result })
     }).catch(() => { /* no config: nothing to sync */ })
     return () => { gone = true }
@@ -160,22 +164,14 @@ export default function PlayersPage({ onBack }: { onBack: () => void }) {
   }
 
   return (
-    <div style={{ height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-      <div style={{ padding: '20px 32px 14px', borderBottom: '1px solid var(--border)', flexShrink: 0 }}>
-        <SectionHeader
-          icon={Users}
-          title="Players"
-          onBack={onBack}
-          meta={<>{players.length} player{players.length === 1 ? '' : 's'}</>}
-        />
-        <div style={{ fontSize: 12, color: MUTED, marginTop: 8, maxWidth: 820, lineHeight: 1.5 }}>
-          Who reads your world, and what they get. Each player logs in to the portal and sees only the pages
-          you've shared with them, their own character and the items you've given them.
-        </div>
-      </div>
-
+    <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
       <div style={{ flex: 1, minHeight: 0, overflow: 'auto', padding: '20px 32px' }}>
         <div style={{ maxWidth: 980, margin: '0 auto' }}>
+
+          <div style={{ fontSize: 12, color: MUTED, marginBottom: 14, lineHeight: 1.5 }}>
+            Who reads your world, and what they get. Each player logs in to the portal and sees only the pages
+            you've shared with them, their own character and the items you've given them.
+          </div>
 
           {/* ── Party level + where the builder's rules come from ── */}
           {isOn('rules') && <RulesSection campaignId={currentCampaign.id} />}

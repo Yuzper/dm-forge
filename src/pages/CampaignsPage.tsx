@@ -6,19 +6,12 @@ import type { Campaign } from '../types'
 import { useMenuClose } from '../hooks/useMenuClose'
 import Modal from '../components/Modal'
 import EmptyState from '../components/EmptyState'
-import { STARTER_MONSTERS as MONSTERS_2014 } from '../data/starter_monsters_2014'
-import { STARTER_MONSTERS as MONSTERS_2024 } from '../data/starter_monsters_2024'
 import { useContextMenu } from '../hooks/useContextMenu'
 import { truncate } from '../utils/contextMenus'
 import ModulePicker from '../components/campaign/ModulePicker'
-import { parseModules, writeModules, isModuleOn, type ModuleState } from '../modules/registry'
+import { parseModules, writeModules, type ModuleState } from '../modules/registry'
 
 const SYSTEMS = ['D&D 5e 2014', 'D&D 5e 2024', 'Other']
-
-const MONSTER_COUNTS: Record<string, number> = {
-  'D&D 5e 2014': MONSTERS_2014.length,
-  'D&D 5e 2024': MONSTERS_2024.length,
-}
 
 const PLACEHOLDERS = [
   'The Lost Mines of Phandelver…',
@@ -30,10 +23,10 @@ const PLACEHOLDERS = [
 ]
 
 /**
- * New and Edit share one form. Only a new campaign offers starter monsters,
- * and only there does the system pre-set a module: "Other" unticks Rules &
- * Combat, since stat blocks and spells are 5e content. An existing campaign
- * keeps the modules its DM chose whatever the system says.
+ * New and Edit share one form. Only on a new campaign does the system pre-set
+ * a module: "Other" unticks Rules & Combat, since stat blocks and spells are 5e
+ * content. An existing campaign keeps the modules its DM chose whatever the
+ * system says.
  */
 function CampaignFormModal({ campaign, onClose }: { campaign?: Campaign; onClose: () => void }) {
   const { createCampaign, updateCampaign } = useStorePick('createCampaign', 'updateCampaign')
@@ -42,22 +35,14 @@ function CampaignFormModal({ campaign, onClose }: { campaign?: Campaign; onClose
   const [description, setDescription] = useState(campaign?.description ?? '')
   const [system, setSystem] = useState(campaign?.system ?? 'D&D 5e 2014')
   const [modules, setModules] = useState<ModuleState>(() => parseModules(campaign?.modules))
-  const [seedMonsters, setSeedMonsters] = useState(true)
   const [saving, setSaving] = useState(false)
   // Picked once rather than on every render; it shows whenever the name is empty.
   const [placeholder] = useState(() => PLACEHOLDERS[Math.floor(Math.random() * PLACEHOLDERS.length)])
 
-  // Starter monsters are stat-block creatures, so they need Rules & Combat.
-  const rulesOn = isModuleOn(modules, 'rules')
-  const canSeed = system !== 'Other' && rulesOn
-
   const changeSystem = (next: string) => {
-    if (isNew) {
-      setSeedMonsters(next !== 'Other')
-      // Only crossing to or from "Other" touches the module; 2014 ↔ 2024 doesn't.
-      if ((next === 'Other') !== (system === 'Other')) {
-        setModules(m => ({ ...m, rules: next !== 'Other' }))
-      }
+    // Only crossing to or from "Other" touches the module; 2014 ↔ 2024 doesn't.
+    if (isNew && (next === 'Other') !== (system === 'Other')) {
+      setModules(m => ({ ...m, rules: next !== 'Other' }))
     }
     setSystem(next)
   }
@@ -68,7 +53,7 @@ function CampaignFormModal({ campaign, onClose }: { campaign?: Campaign; onClose
     try {
       const data = { name: name.trim(), description, system, modules: writeModules(campaign?.modules, modules) }
       if (campaign) await updateCampaign(campaign.id, data)
-      else await createCampaign(data, seedMonsters && canSeed)
+      else await createCampaign(data)
       onClose()
     } catch {
       setSaving(false)
@@ -102,37 +87,6 @@ function CampaignFormModal({ campaign, onClose }: { campaign?: Campaign; onClose
           <label className="input-label">Description</label>
           <textarea className="input" placeholder={isNew ? 'A brief overview of this campaign…' : undefined} value={description} onChange={e => setDescription(e.target.value)} rows={3} />
         </div>
-        {isNew && (
-          <label style={{
-            display: 'flex', alignItems: 'center', gap: 10,
-            cursor: canSeed ? 'pointer' : 'not-allowed', userSelect: 'none',
-            padding: '10px 12px',
-            background: seedMonsters && canSeed ? 'var(--bg-active)' : 'var(--bg-elevated)',
-            border: `1px solid ${seedMonsters && canSeed ? 'var(--border-gold)' : 'var(--border-light)'}`,
-            borderRadius: 'var(--radius-md)',
-            transition: 'all 120ms ease',
-          }}>
-            <input
-              type="checkbox"
-              checked={seedMonsters && canSeed}
-              disabled={!canSeed}
-              onChange={e => setSeedMonsters(e.target.checked)}
-              style={{ width: 15, height: 15, cursor: canSeed ? 'pointer' : 'not-allowed', flexShrink: 0 }}
-            />
-            <div>
-              <div style={{ fontSize: 13, color: 'var(--text-primary)', fontFamily: 'var(--font-ui)' }}>
-                Seed starter monsters
-              </div>
-              <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>
-                {system === 'Other'
-                  ? 'Not available for custom systems'
-                  : !rulesOn
-                    ? 'Needs the Rules & Combat module'
-                    : `Adds ${MONSTER_COUNTS[system]} creature articles to your wiki`}
-              </div>
-            </div>
-          </label>
-        )}
         <ModulePicker value={modules} onChange={setModules} defaultOpen={!isNew} />
       </div>
       <div className="modal-actions">

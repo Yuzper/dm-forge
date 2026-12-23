@@ -5,11 +5,12 @@ import { useMenuClose } from '../../hooks/useMenuClose'
 import {
   Plus, Trash2, Check, X, ChevronLeft, ScrollText,
   MoreHorizontal, Image as ImageIcon, Link,
-  ShoppingBag, ChevronDown, ChevronRight,
+  ShoppingBag, ChevronDown, ChevronRight, Feather, Library, PawPrint,
 } from 'lucide-react'
 import RichEditor from '../RichEditor'
 import type { Article, ArticleSummary, ArticleType, MasterLootTable, LootItem } from '../../types'
 import StatBlockEditor from '../StatBlockEditor'
+import StatBlockLinkBar from './StatBlockLinkBar'
 import { crToXp, CR_OPTIONS } from '../../utils/encounterBudget'
 import { formatDate } from '../../utils/dates'
 import { parseStatBlock, parseItemStatBlock, itemBlockHasData } from '../../types'
@@ -31,9 +32,10 @@ import AudienceControl from '../AudienceControl'
 import ItemHoldersControl from '../ItemHoldersControl'
 import PlayerNotesPanel from './PlayerNotesPanel'
 import BuildSummaryPanel from './BuildSummaryPanel'
+import { PC_SHEET_SYNCED } from '../../utils/portalSync'
 import { useArticleContextMenu } from '../../hooks/useContextMenu'
 import TrackVisibilityControl, { effectiveTrackMode, trackModePlayers } from './TrackVisibilityControl'
-import type { TrackVisibility, TrackVisMode } from '../../types'
+import type { TrackVisibility, TrackVisMode, SyncedPcSheet } from '../../types'
 import QuestSubstepsSection, { parseSubsteps } from '../QuestSubstepsSection'
 import type { Substep } from '../QuestSubstepsSection'
 import QuestRewardSection, { parseReward } from '../QuestRewardSection'
@@ -261,7 +263,15 @@ function MultiTrackRow({ name, value, onChange, optionGroups, visControl }: {
 }
 // ─── Article Menu ──────────────────────────────────────────────────────────────
 
-function ArticleMenu({ onDelete }: { onDelete: () => void }) {
+function ArticleMenu({ onDelete, minor, onToggleMinor, webCount, onMarkHomebrew }: {
+  onDelete: () => void
+  minor: boolean
+  onToggleMinor: () => void
+  /** Webs it's a node in: deleting it leaves a minor article in its place there. */
+  webCount: number
+  /** Set for an SRD article: drop the SRD mark, making it the DM's own. */
+  onMarkHomebrew?: () => void
+}) {
   const [open, setOpen] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
@@ -275,11 +285,26 @@ function ArticleMenu({ onDelete }: { onDelete: () => void }) {
       </button>
       {open && (
         <div style={{ position: 'absolute', right: 0, top: '100%', marginTop: 4, background: 'var(--bg-elevated)', border: '1px solid var(--border-light)', borderRadius: 'var(--radius-md)', boxShadow: 'var(--shadow-md)', minWidth: 140, zIndex: 50, overflow: 'hidden' }}>
+          <button onClick={e => { e.stopPropagation(); onToggleMinor(); setOpen(false) }} className="menu-item"
+            title={minor ? 'Show it in the wiki list like any other article' : 'Keep it out of the wiki list and the health checks; search and the timeline still find it'}>
+            <Feather size={13} /> {minor ? 'Make full article' : 'Mark as minor'}
+          </button>
+          {onMarkHomebrew && (
+            <button onClick={e => { e.stopPropagation(); onMarkHomebrew(); setOpen(false) }} className="menu-item"
+              title="Drop the SRD mark: it counts as something you wrote, in the wiki's SRD toggle and the health checks">
+              <Library size={13} /> Mark as homebrew
+            </button>
+          )}
           <button
             onClick={e => { e.stopPropagation(); if (!confirmDelete) { setConfirmDelete(true); return } onDelete(); setOpen(false) }}
             className="menu-item menu-item-danger" style={confirmDelete ? { color: 'var(--danger-hover)' } : undefined}>
             <Trash2 size={13} /> {confirmDelete ? 'Confirm delete' : 'Delete'}
           </button>
+          {confirmDelete && webCount > 0 && (
+            <div style={{ padding: '6px 14px 9px', fontSize: 11, lineHeight: 1.45, color: 'var(--text-muted)', maxWidth: 220 }}>
+              It stays in {webCount === 1 ? 'its web' : `${webCount} webs`} as an empty minor article. Remove it from the web to take it out entirely.
+            </div>
+          )}
         </div>
       )}
     </div>
@@ -714,6 +739,38 @@ export function ArticleEditor({ article, onBack, backLabel = 'Back to Wiki' }: {
   const [relationWebs, setRelationWebs] = useState<any[]>([])
   const [relationWebsLoaded, setRelationWebsLoaded] = useState(false)
   const [memberWebs, setMemberWebs] = useState<any[]>([])
+  // Minor = a stand-in for a web node (electron/main/webArticles.ts). Saved at
+  // once rather than with the rest of the page, like the visibility eyes.
+  const [isMinor, setIsMinor] = useState(!!article.minor)
+  useEffect(() => { setIsMinor(!!article.minor) }, [article.id, article.minor])
+  const setMinor = (next: boolean) => {
+    setIsMinor(next)
+    void updateArticle(article.id, { minor: next ? 1 : 0 })
+  }
+  // An SRD creature (articles.source): credited at the foot of the sidebar until
+  // the DM calls it their own. Saved at once too.
+  const [isSrd, setIsSrd] = useState(article.source === 'srd')
+  useEffect(() => { setIsSrd(article.source === 'srd') }, [article.id, article.source])
+  const markHomebrew = () => {
+    setIsSrd(false)
+    void updateArticle(article.id, { source: '' })
+  }
+  // A character using a creature's stat block (StatBlockLinkBar): `statblock`
+  // then holds the creature's block, as the main process resolved it. Saved at
+  // once, with a copy of the block, so the column holds what was last in use.
+  const linkFrom = (a: Article) => a.statblock_source_id != null
+    ? { sourceId: a.statblock_source_id, variantId: a.statblock_variant ?? '' } : null
+  const [sbLink, setSbLink] = useState(() => linkFrom(article))
+  useEffect(() => { setSbLink(linkFrom(article)) }, [article.id])
+  const linkCreatureStatblock = (sourceId: number, variantId: string, sb: ReturnType<typeof parseStatBlock>) => {
+    setSbLink({ sourceId, variantId })
+    setStatblock(sb)
+    void updateArticle(article.id, { statblock_source_id: sourceId, statblock_variant: variantId, statblock: JSON.stringify(sb) })
+  }
+  const stopUsingCreature = () => {
+    setSbLink(null)
+    void updateArticle(article.id, { statblock_source_id: null, statblock_variant: '', statblock: JSON.stringify(statblock) })
+  }
   const [dirty, setDirty]             = useState(false)
   const [saving, setSaving]           = useState(false)
   const [readMode, setReadMode]       = useState(true)
@@ -778,6 +835,19 @@ export function ArticleEditor({ article, onBack, backLabel = 'Back to Wiki' }: {
   }, [article.id])
 
   useEffect(() => { getArticleBacklinks(article.title).then(setBacklinks) }, [article.title])
+
+  // A sync just wrote the player's saved build onto this page in the database
+  // (electron/main/pcSheets.ts). Take the same fields here, so the page shows it
+  // and a save from this editor can't put the old values back; an edit in
+  // progress keeps everything else.
+  useEffect(() => {
+    const on = (e: Event) => {
+      const synced = (e as CustomEvent<SyncedPcSheet>).detail
+      if (synced.articleId === article.id) setStatblock(sb => ({ ...sb, ...synced.patch }))
+    }
+    window.addEventListener(PC_SHEET_SYNCED, on)
+    return () => window.removeEventListener(PC_SHEET_SYNCED, on)
+  }, [article.id])
 
   // ── Age ─────────────────────────────────────────────────────────────────────
   // Years are counted in the campaign's own calendar, so a 300-day year ages its
@@ -970,11 +1040,22 @@ export function ArticleEditor({ article, onBack, backLabel = 'Back to Wiki' }: {
               <button className="btn btn-sm btn-ghost" onClick={() => setReadMode(true)}>Done</button>
             </>
           )}
-          <ArticleMenu onDelete={async () => { await deleteArticle(article.id); onBack() }} />
+          <ArticleMenu onDelete={async () => { await deleteArticle(article.id); onBack() }}
+            minor={isMinor} onToggleMinor={() => setMinor(!isMinor)} webCount={memberWebs.length}
+            onMarkHomebrew={isSrd ? markHomebrew : undefined} />
         </div>
       </div>
 
       <div style={{ flex: 1, overflow: 'auto' }}>
+        {isMinor && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 24px', borderBottom: '1px solid var(--border)', background: 'var(--bg-elevated)', fontSize: 12, color: 'var(--text-muted)' }}>
+            <Feather size={13} style={{ flexShrink: 0 }} />
+            <span style={{ flex: 1 }}>
+              A minor article{memberWebs.length > 0 ? `, standing in for someone in ${memberWebs.map(w => w.name).join(', ')}` : ''}. The wiki list hides it until you turn on Minor; search and the timeline still find it.
+            </span>
+            <button className="btn btn-sm" onClick={() => setMinor(false)}>Make full article</button>
+          </div>
+        )}
         {/* Banner */}
         {coverImage ? (
           <div style={{ height: 200, position: 'relative', overflow: 'hidden' }}>
@@ -1034,7 +1115,15 @@ export function ArticleEditor({ article, onBack, backLabel = 'Back to Wiki' }: {
                   <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', letterSpacing: '0.1em', textTransform: 'uppercase', flexShrink: 0 }}>Stat Block</div>
                   <div style={{ flex: 1, height: 1, background: 'linear-gradient(270deg, var(--border-light), transparent)' }} />
                 </div>
-                {readMode ? (
+                {articleType === 'character' && (
+                  <StatBlockLinkBar sourceId={sbLink?.sourceId ?? null} variantId={sbLink?.variantId ?? ''}
+                    readMode={readMode} ownHasData={statblockHasData}
+                    onLink={linkCreatureStatblock} onUnlink={stopUsingCreature} />
+                )}
+                {/* A creature's block in use is read here, edited on the creature. */}
+                {sbLink && articleType === 'character' ? (
+                  <StatBlockView statblock={statblock} name={title} articleType={articleType} />
+                ) : readMode ? (
                   statblockHasData
                     ? <StatBlockView statblock={statblock} name={title} articleType={articleType} />
                     : <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, padding: '24px 16px', textAlign: 'center', border: '1px dashed var(--border-light)', borderRadius: 'var(--radius-md)', color: 'var(--text-muted)' }}>
@@ -1045,14 +1134,11 @@ export function ArticleEditor({ article, onBack, backLabel = 'Back to Wiki' }: {
               </div>
             )}
 
-            {/* What the player wrote about their character in the portal. The
-                build comes from the portal's builder, which is part of Game Rules
-                (Rules & Combat), and it can rewrite the stat block. */}
+            {/* What the player built in the portal. The builder is part of Game
+                Rules (Rules & Combat); each save of a finished build is written onto
+                the stat block above when DM Forge syncs. */}
             {playersOn && rulesOn && articleType === 'playerCharacter' && (
-              <BuildSummaryPanel articleId={article.id}
-                // Goes through the editor's own stat block state, so it saves (and
-                // can be undone by editing) like any change typed by hand.
-                onApplyToSheet={patch => { setStatblock(sb => ({ ...sb, ...patch })); setDirty(true) }} />
+              <BuildSummaryPanel articleId={article.id} />
             )}
             {playersOn && articleType === 'playerCharacter' && <PlayerNotesPanel articleId={article.id} />}
 
@@ -1444,7 +1530,10 @@ export function ArticleEditor({ article, onBack, backLabel = 'Back to Wiki' }: {
                   return t.Player_Character === article.title
                 } catch { return false }
               })
-              const otherLinks = backlinks.filter(a => !personalQuests.includes(a))
+              // Creatures that name this article (a Habitat, a Faction, a [[link]])
+              // get their own list: what lives here, or serves them.
+              const creatureLinks = backlinks.filter(a => a.article_type === 'creature' && !personalQuests.includes(a))
+              const otherLinks = backlinks.filter(a => !personalQuests.includes(a) && !creatureLinks.includes(a))
 
               const renderLink = (a: ArticleSummary) => {
                 const t = ARTICLE_TYPES.find(x => x.value === a.article_type) || ARTICLE_TYPES[ARTICLE_TYPES.length - 1]
@@ -1467,6 +1556,17 @@ export function ArticleEditor({ article, onBack, backLabel = 'Back to Wiki' }: {
                       </div>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                         {personalQuests.map(renderLink)}
+                      </div>
+                    </div>
+                  )}
+
+                  {creatureLinks.length > 0 && (
+                    <div style={{ padding: 16, borderBottom: '1px solid var(--border)' }}>
+                      <div style={{ ...sidebarSectionLabel, display: 'flex', alignItems: 'center', gap: 5 }}>
+                        <PawPrint size={11} /> Creatures
+                      </div>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                        {creatureLinks.map(renderLink)}
                       </div>
                     </div>
                   )}
@@ -1511,6 +1611,13 @@ export function ArticleEditor({ article, onBack, backLabel = 'Back to Wiki' }: {
             <div style={{ padding: 16, fontSize: 11, color: 'var(--text-muted)', display: 'flex', flexDirection: 'column', gap: 4 }}>
               <span>Created {formatDate(article.created_at)}</span>
               <span>Updated {formatDate(article.updated_at)}</span>
+              {/* The SRD's licence asks for this credit wherever its text is used. */}
+              {isSrd && (
+                <span style={{ display: 'flex', gap: 5, marginTop: 6, lineHeight: 1.45 }}>
+                  <Library size={11} style={{ flexShrink: 0, marginTop: 2 }} />
+                  <span>From the System Reference Document 5.1 by Wizards of the Coast LLC, licensed under CC-BY-4.0.</span>
+                </span>
+              )}
             </div>
           </div>
         </div>

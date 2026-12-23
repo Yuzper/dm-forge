@@ -1,25 +1,25 @@
 // path: src/data/monsters.ts
 // The bestiaries — one dataset per edition, like the spells (src/data/spells/):
 //   2014: monsters/dnd2014.json (SRD 5.1, from rulesets/tools/import-srd-monsters-2014.mjs)
-// There's no 2024 bestiary yet, so 2024 campaigns are offered the 2014 one,
-// labelled as such. Only the wiki's bestiary picker needs a dataset, so it's
-// loaded on demand instead of riding in the startup bundle.
+//   2024: monsters/dnd2024.json (SRD 5.2.1, from rulesets/tools/import-srd-monsters-2024.mjs)
+// Only the wiki's Bestiary view needs a dataset, so it's loaded on demand
+// instead of riding in the startup bundle.
 //
-// The wiki keeps one creature article per creature, its stat blocks as variants
-// (the starters: Goblin → Goblin Warrior, Goblin Boss). Monsters that share a
-// "group" in the dataset (a dragon's four ages, a lycanthrope's three forms, a
-// Skeleton and its Minotaur and Warhorse kin) become one article that way.
+// The wiki keeps one creature article per creature, its stat blocks as variants.
+// Monsters that share a "group" in the dataset (a dragon's four ages, Goblin →
+// Goblin Warrior, Goblin Boss, a Skeleton and its Minotaur and Warhorse kin)
+// become one article that way.
 import type { StatBlock } from '../types'
 import { DEFAULT_STATBLOCK } from '../types'
 import { CR_OPTIONS, crToXp } from '../utils/encounterBudget'
 import { getTrackTags } from '../../shared/tracks'
 
 export interface BestiaryMonster {
-  id: string                    // "dnd2014:<index>"
+  id: string                    // "dnd2014:<index>", "dnd2024:<index>"
   name: string
   source: string                // a key of BestiaryData.sources, e.g. "SRD"
   group?: string                // the article it joins, when not its own
-  size: string
+  size: string                  // as printed: "Large", "Medium or Small"
   type: string                  // lowercase, as printed: "dragon", "swarm of Tiny beasts"
   subtype?: string
   alignment: string
@@ -37,28 +37,23 @@ export interface BestiaryData {
   monsters: BestiaryMonster[]
 }
 
-export type BestiaryEdition = '2014'
+export type BestiaryEdition = '2014' | '2024'
 
 export interface BestiaryChoice {
   edition: BestiaryEdition
-  label: string                 // what the picker calls it
-  note?: string                 // shown when it isn't the campaign's own edition
+  label: string                 // what the Bestiary calls it
 }
 
 // Which bestiary a campaign gets, or null when its system has none.
 export function bestiaryFor(system: string | null | undefined): BestiaryChoice | null {
   if (system === 'D&D 5e 2014') return { edition: '2014', label: 'SRD 5.1 bestiary' }
-  if (system === 'D&D 5e 2024') {
-    return {
-      edition: '2014', label: 'SRD 5.1 bestiary (2014)',
-      note: 'There’s no 2024 bestiary yet: these are the 2014 (SRD 5.1) stat blocks.',
-    }
-  }
+  if (system === 'D&D 5e 2024') return { edition: '2024', label: 'SRD 5.2.1 bestiary' }
   return null
 }
 
 const loaders: Record<BestiaryEdition, () => Promise<{ default: unknown }>> = {
   '2014': () => import('./monsters/dnd2014.json'),
+  '2024': () => import('./monsters/dnd2024.json'),
 }
 const loaded = new Map<BestiaryEdition, Promise<BestiaryData>>()
 
@@ -101,8 +96,12 @@ const cap = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s)
 
 /** The wiki's Creature_Type value: "dragon" → "Dragon", a swarm of beasts → "Beast". */
 export function creatureType(m: Pick<BestiaryMonster, 'type'>): string {
-  return /^swarm of .* beasts$/i.test(m.type) ? 'Beast' : cap(m.type)
+  const swarm = /^swarm of \S+ (\S+)$/i.exec(m.type)
+  return swarm ? cap(swarm[1].replace(/^beasts$/i, 'beast')) : cap(m.type)
 }
+
+/** The sizes a monster can be: 2024 prints "Medium or Small" for many. */
+export const sizesOf = (m: Pick<BestiaryMonster, 'size'>): string[] => m.size.split(' or ').map(cap)
 
 /** "Large dragon, lawful evil" / "Medium humanoid (human, shapechanger), chaotic evil" */
 export function typeLine(m: BestiaryMonster): string {
@@ -127,8 +126,7 @@ const mainMonster = (c: BestiaryCreature) => c.variants.find(v => v.name === c.t
 export const fullStatBlock = (m: BestiaryMonster): StatBlock => ({ ...DEFAULT_STATBLOCK, ...m.statblock })
 
 /**
- * Variant records as creature articles store them (see the starter seeding in
- * src/store/shared.ts). `offset` keeps ids distinct when they're appended to
+ * Variant records as creature articles store them. `offset` keeps ids distinct when they're appended to
  * an article that already has variants.
  */
 export function toVariants(monsters: BestiaryMonster[], offset = 0) {
@@ -171,12 +169,12 @@ export function creatureContent(c: BestiaryCreature): string {
   return JSON.stringify({ type: 'doc', content })
 }
 
-/** Tracks and tags the way the starter creatures get them. */
+/** The tracks and tags a new creature article gets. */
 export function creatureTracksAndTags(c: BestiaryCreature): { tracks: Record<string, string>; tags: string[] } {
   const main = mainMonster(c)
   const tracks: Record<string, string> = { Creature_Type: creatureType(main) }
   const sizes = new Set(c.variants.map(v => v.size))
-  if (sizes.size === 1) tracks.Size = main.size
+  if (sizes.size === 1) tracks.Size = sizesOf(main)[0]
   const subtypes = c.variants
     .flatMap(v => (v.subtype ?? '').split(','))
     .map(s => s.trim().toLowerCase())

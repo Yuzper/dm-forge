@@ -12,7 +12,7 @@ type Preset = 'all' | 'nomaps' | 'core' | 'custom'
 
 const PRESETS: { key: Preset; label: string; hint: string }[] = [
   { key: 'all',    label: 'Everything',      hint: 'Every module on' },
-  { key: 'nomaps', label: 'No maps',         hint: 'Every module but Maps and Table screen, for theatre-of-the-mind play. The hub becomes the wiki-first Codex.' },
+  { key: 'nomaps', label: 'No maps',         hint: "Every module but Maps and Players' screen, for theatre-of-the-mind play. The hub becomes the wiki-first Codex." },
   { key: 'core',   label: 'Wiki & Sessions', hint: 'Every module off: just the wiki and your sessions' },
 ]
 

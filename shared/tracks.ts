@@ -3,7 +3,7 @@
 // visibility defaults.
 //
 // This lived in three drifted copies before — the wiki UI (wikiConstants), the
-// publish pipeline (publishCore) and the starter-creature seeder (store/shared)
+// publish pipeline (publishCore) and a seeder for starter creatures, since removed
 // — and two of them had fallen behind: `Age` was excluded from tags in the UI
 // but still became a `#317` tag on the published player site. Anything imported
 // from here reaches the DM app and the player bundle at the same time, which is
@@ -24,7 +24,7 @@ export const NON_TAG_TRACKS = new Set([
 // Tracks that hold several entries instead of one. Stored as a JSON array of
 // strings in the same `tracks[key]` slot; a legacy plain string reads as a
 // single-element list (see trackValues).
-export const MULTI_TRACKS = new Set(['Allies', 'Rivals', 'Sacred_Sites', 'Domains', 'Faction'])
+export const MULTI_TRACKS = new Set(['Allies', 'Rivals', 'Sacred_Sites', 'Domains', 'Faction', 'Habitat'])
 
 // Tracks that default to DM-only on the player site. `Status` says whether a
 // quest failed, an order disbanded or an artefact was destroyed — knowledge the

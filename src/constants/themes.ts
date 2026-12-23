@@ -448,51 +448,110 @@ export function linkVars(links: Partial<Record<LinkKind, string>>, mode: Mode): 
 }
 
 // ── Type faces ────────────────────────────────────────────────────────────────
-// The three roles the app already had vars for. Families load from Google Fonts
-// on demand — the three defaults come down with index.html, anything else gets a
-// <link> appended when it's first chosen. Each role also offers a System option
-// that needs no network at all, which is the only choice that survives being
-// offline.
+// Three roles: headings (display), reading text (body) and everything you operate
+// (ui). One list serves all three, so any face can go in any role; the groups only
+// sort the dropdown. Families load from Google Fonts on demand: the three defaults
+// come down with index.html, anything else gets a <link> appended when it's first
+// chosen. The two "on this machine" faces need no network at all, which makes them
+// the only choices that survive being offline.
+//
+// Keys are stored in appearances and saved templates, so never rename one. Every
+// `family` value was checked to return 200 from fonts.googleapis.com/css2: a bad
+// axis spec there fails the whole request and the face silently falls back.
+
+export type FontRole = 'display' | 'body' | 'ui'
+export type FontGroup = 'decorative' | 'serif' | 'sans' | 'system'
 
 export interface FontOption {
   key: string
   label: string
+  group: FontGroup
   stack: string
   /** Google Fonts `family=` value, or null for a system stack. */
   family: string | null
 }
 
-export const FONTS: Record<'display' | 'body' | 'ui', FontOption[]> = {
-  display: [
-    { key: 'cinzel',    label: 'Cinzel',    stack: `'Cinzel', serif`,             family: 'Cinzel:wght@400;500;600;700' },
-    { key: 'marcellus', label: 'Marcellus', stack: `'Marcellus', serif`,          family: 'Marcellus' },
-    { key: 'cormorant', label: 'Cormorant', stack: `'Cormorant Garamond', serif`, family: 'Cormorant+Garamond:wght@400;500;600;700' },
-    { key: 'uncial',    label: 'Uncial',    stack: `'Uncial Antiqua', serif`,     family: 'Uncial+Antiqua' },
-    { key: 'fell',      label: 'IM Fell',   stack: `'IM Fell English SC', serif`, family: 'IM+Fell+English+SC' },
-    { key: 'system',    label: 'System',    stack: `Georgia, 'Times New Roman', serif`, family: null },
-  ],
-  body: [
-    { key: 'garamond',  label: 'Garamond',  stack: `'EB Garamond', Georgia, serif`, family: 'EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500' },
-    { key: 'lora',      label: 'Lora',      stack: `'Lora', Georgia, serif`,        family: 'Lora:ital,wght@0,400;0,500;0,600;1,400' },
-    { key: 'crimson',   label: 'Crimson',   stack: `'Crimson Text', Georgia, serif`, family: 'Crimson+Text:ital,wght@0,400;0,600;1,400' },
-    { key: 'fellbody',  label: 'IM Fell',   stack: `'IM Fell English', Georgia, serif`, family: 'IM+Fell+English:ital' },
-    { key: 'system',    label: 'System',    stack: `Georgia, 'Times New Roman', serif`, family: null },
-  ],
-  ui: [
-    { key: 'marcellus', label: 'Marcellus', stack: `'Marcellus', Georgia, serif`,       family: 'Marcellus' },
-    { key: 'raleway',   label: 'Raleway',   stack: `'Raleway', system-ui, sans-serif`,   family: 'Raleway:wght@300;400;500;600' },
-    { key: 'inter',     label: 'Inter',     stack: `'Inter', system-ui, sans-serif`,     family: 'Inter:wght@300;400;500;600' },
-    { key: 'worksans',  label: 'Work Sans', stack: `'Work Sans', system-ui, sans-serif`, family: 'Work+Sans:wght@300;400;500;600' },
-    { key: 'system',    label: 'System',    stack: `system-ui, 'Segoe UI', sans-serif`,  family: null },
-  ],
-}
+export const FONT_GROUPS: { key: FontGroup; label: string }[] = [
+  { key: 'decorative', label: 'Decorative' },
+  { key: 'serif',      label: 'Book serif' },
+  { key: 'sans',       label: 'Sans-serif' },
+  { key: 'system',     label: 'On this machine (works offline)' },
+]
+
+const SERIF_FALLBACK = `Georgia, serif`
+const SANS_FALLBACK = `system-ui, sans-serif`
+
+export const FONTS: FontOption[] = [
+  // Decorative: lettering with character, for titles rather than paragraphs.
+  { key: 'cinzel',        label: 'Cinzel',             group: 'decorative', stack: `'Cinzel', ${SERIF_FALLBACK}`,             family: 'Cinzel:wght@400;500;600;700' },
+  { key: 'cinzeldeco',    label: 'Cinzel Decorative',  group: 'decorative', stack: `'Cinzel Decorative', ${SERIF_FALLBACK}`,  family: 'Cinzel+Decorative:wght@400;700' },
+  { key: 'marcellus',     label: 'Marcellus',          group: 'decorative', stack: `'Marcellus', ${SERIF_FALLBACK}`,          family: 'Marcellus' },
+  { key: 'uncial',        label: 'Uncial Antiqua',     group: 'decorative', stack: `'Uncial Antiqua', ${SERIF_FALLBACK}`,     family: 'Uncial+Antiqua' },
+  { key: 'fell',          label: 'IM Fell SC',         group: 'decorative', stack: `'IM Fell English SC', ${SERIF_FALLBACK}`, family: 'IM+Fell+English+SC' },
+  { key: 'medievalsharp', label: 'MedievalSharp',      group: 'decorative', stack: `'MedievalSharp', ${SERIF_FALLBACK}`,      family: 'MedievalSharp' },
+  { key: 'almendra',      label: 'Almendra',           group: 'decorative', stack: `'Almendra', ${SERIF_FALLBACK}`,           family: 'Almendra:ital,wght@0,400;0,700;1,400' },
+  { key: 'metamorphous',  label: 'Metamorphous',       group: 'decorative', stack: `'Metamorphous', ${SERIF_FALLBACK}`,       family: 'Metamorphous' },
+  { key: 'pirata',        label: 'Pirata One',         group: 'decorative', stack: `'Pirata One', ${SERIF_FALLBACK}`,         family: 'Pirata+One' },
+  { key: 'unifraktur',    label: 'Unifraktur',         group: 'decorative', stack: `'UnifrakturMaguntia', ${SERIF_FALLBACK}`, family: 'UnifrakturMaguntia' },
+
+  // Book serif: made for long reading.
+  { key: 'garamond',      label: 'EB Garamond',        group: 'serif', stack: `'EB Garamond', ${SERIF_FALLBACK}`,        family: 'EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500' },
+  { key: 'cormorant',     label: 'Cormorant Garamond', group: 'serif', stack: `'Cormorant Garamond', ${SERIF_FALLBACK}`, family: 'Cormorant+Garamond:wght@400;500;600;700' },
+  { key: 'lora',          label: 'Lora',               group: 'serif', stack: `'Lora', ${SERIF_FALLBACK}`,               family: 'Lora:ital,wght@0,400;0,500;0,600;1,400' },
+  { key: 'crimson',       label: 'Crimson Text',       group: 'serif', stack: `'Crimson Text', ${SERIF_FALLBACK}`,       family: 'Crimson+Text:ital,wght@0,400;0,600;1,400' },
+  // Was 'IM+Fell+English:ital' until 2026-12-07, which Google rejects (400), so
+  // this face never actually loaded and the Journal look's body text was Georgia.
+  { key: 'fellbody',      label: 'IM Fell',            group: 'serif', stack: `'IM Fell English', ${SERIF_FALLBACK}`,    family: 'IM+Fell+English:ital@0;1' },
+  { key: 'cardo',         label: 'Cardo',              group: 'serif', stack: `'Cardo', ${SERIF_FALLBACK}`,              family: 'Cardo:ital,wght@0,400;0,700;1,400' },
+  { key: 'spectral',      label: 'Spectral',           group: 'serif', stack: `'Spectral', ${SERIF_FALLBACK}`,           family: 'Spectral:ital,wght@0,400;0,500;0,600;1,400' },
+  { key: 'alegreya',      label: 'Alegreya',           group: 'serif', stack: `'Alegreya', ${SERIF_FALLBACK}`,           family: 'Alegreya:ital,wght@0,400;0,500;0,600;1,400' },
+  { key: 'baskerville',   label: 'Libre Baskerville',  group: 'serif', stack: `'Libre Baskerville', ${SERIF_FALLBACK}`,  family: 'Libre+Baskerville:ital,wght@0,400;0,700;1,400' },
+  { key: 'vollkorn',      label: 'Vollkorn',           group: 'serif', stack: `'Vollkorn', ${SERIF_FALLBACK}`,           family: 'Vollkorn:ital,wght@0,400;0,500;0,600;1,400' },
+
+  // Sans-serif: crisp at the small sizes of buttons, labels and menus.
+  { key: 'raleway',       label: 'Raleway',            group: 'sans', stack: `'Raleway', ${SANS_FALLBACK}`,       family: 'Raleway:wght@300;400;500;600' },
+  { key: 'inter',         label: 'Inter',              group: 'sans', stack: `'Inter', ${SANS_FALLBACK}`,         family: 'Inter:wght@300;400;500;600' },
+  { key: 'worksans',      label: 'Work Sans',          group: 'sans', stack: `'Work Sans', ${SANS_FALLBACK}`,     family: 'Work+Sans:wght@300;400;500;600' },
+  { key: 'lato',          label: 'Lato',               group: 'sans', stack: `'Lato', ${SANS_FALLBACK}`,          family: 'Lato:ital,wght@0,300;0,400;0,700;1,400' },
+  { key: 'alegreyasans',  label: 'Alegreya Sans',      group: 'sans', stack: `'Alegreya Sans', ${SANS_FALLBACK}`, family: 'Alegreya+Sans:wght@300;400;500;700' },
+  { key: 'josefin',       label: 'Josefin Sans',       group: 'sans', stack: `'Josefin Sans', ${SANS_FALLBACK}`,  family: 'Josefin+Sans:wght@300;400;500;600' },
+  { key: 'sourcesans',    label: 'Source Sans 3',      group: 'sans', stack: `'Source Sans 3', ${SANS_FALLBACK}`, family: 'Source+Sans+3:wght@300;400;500;600' },
+  { key: 'nunitosans',    label: 'Nunito Sans',        group: 'sans', stack: `'Nunito Sans', ${SANS_FALLBACK}`,   family: 'Nunito+Sans:wght@300;400;500;600' },
+
+  // No download.
+  { key: 'system-serif',  label: 'System serif',       group: 'system', stack: `Georgia, 'Times New Roman', serif`, family: null },
+  { key: 'system-sans',   label: 'System sans',        group: 'system', stack: `system-ui, 'Segoe UI', sans-serif`, family: null },
+]
 
 export interface FontChoice { display: string; body: string; ui: string }
 
 export const DEFAULT_FONTS: FontChoice = { display: 'cinzel', body: 'garamond', ui: 'raleway' }
 
-function fontOption(role: keyof typeof FONTS, key: string): FontOption {
-  return FONTS[role].find(f => f.key === key) ?? FONTS[role][0]
+const FONT_BY_KEY = new Map(FONTS.map(f => [f.key, f]))
+
+/**
+ * A stored key made valid for a role. Before the lists were merged each role had
+ * its own 'System' entry (a serif for headings and body, a sans for the
+ * interface); those map to the matching one of the two. Anything unknown is the
+ * role's default.
+ */
+export function resolveFontKey(role: FontRole, key: unknown): string {
+  if (key === 'system') return role === 'ui' ? 'system-sans' : 'system-serif'
+  return typeof key === 'string' && FONT_BY_KEY.has(key) ? key : DEFAULT_FONTS[role]
+}
+
+/** All three roles, each resolved. */
+export function cleanFonts(raw: unknown): FontChoice {
+  const r = (raw && typeof raw === 'object' ? raw : {}) as Partial<Record<FontRole, unknown>>
+  return {
+    display: resolveFontKey('display', r.display),
+    body: resolveFontKey('body', r.body),
+    ui: resolveFontKey('ui', r.ui),
+  }
+}
+
+function fontOption(role: FontRole, key: string): FontOption {
+  return FONT_BY_KEY.get(resolveFontKey(role, key))!
 }
 
 /** Appends a stylesheet link the first time a family is asked for. */
@@ -543,22 +602,13 @@ export const LOOKS: Look[] = [
  */
 export type Design = 'classic' | 'journal'
 
-/** Drop-cap size range, in lines of text; the Settings slider steps by half a line. */
+/** Drop-cap size range, in lines of text. The editor's drop-cap menu offers whole lines;
+ *  an older Settings slider stepped by half a line, so stored values may be halves. */
 export const DROP_CAP_LINES = { min: 2, max: 5, step: 0.5, default: 3 } as const
 export function clampDropCapLines(n: unknown): number {
   const v = typeof n === 'number' && isFinite(n) ? n : DROP_CAP_LINES.default
   return Math.min(DROP_CAP_LINES.max, Math.max(DROP_CAP_LINES.min, Math.round(v * 2) / 2))
 }
-
-/** Body text in the page editors: size as a percentage of the 16px base, and line spacing. */
-export const TEXT_SIZE = { min: 85, max: 140, step: 5, default: 100 } as const
-export const LINE_HEIGHT = { min: 1.4, max: 2.2, step: 0.05, default: 1.75 } as const
-const clampTo = (v: unknown, r: { min: number; max: number; default: number }) => {
-  const n = Number(v)
-  return Number.isFinite(n) ? Math.min(r.max, Math.max(r.min, n)) : r.default
-}
-export const clampTextSize = (v: unknown) => Math.round(clampTo(v, TEXT_SIZE))
-export const clampLineHeight = (v: unknown) => Math.round(clampTo(v, LINE_HEIGHT) * 20) / 20
 
 export interface Appearance {
   design: Design
@@ -566,11 +616,13 @@ export interface Appearance {
   parchment: boolean
   /** Journal only: glossy highlights and gold glows on cards, buttons, tabs. Off = matte. */
   gloss: boolean
-  /** Journal only: the first letter of a page's text set large (a drop cap). */
+  // Legacy (no longer in Settings, 2026-12-07). A drop cap is now a formatting
+  // choice each text makes in its editor toolbar, stored in the text. These three
+  // only decide how a text that never made that choice looks, so pages keep the
+  // drop caps they had: Journal only, articles always, notes when dropCapNotes.
+  // See undecidedDropCapLines in utils/dropCapOverrides.ts.
   dropCap: boolean
-  /** Drop-cap height in lines of text (DROP_CAP_LINES range). */
   dropCapLines: number
-  /** Drop caps in notes too (DM notes, session notes, scenes, map pins, combat), not only wiki articles. */
   dropCapNotes: boolean
   base: BaseKey
   accent: string
@@ -583,10 +635,6 @@ export interface Appearance {
   /** Colours for in-text links by kind; a missing kind is automatic. */
   links: Partial<Record<LinkKind, string>>
   fonts: FontChoice
-  /** Page text size, percent of 16px (TEXT_SIZE range). */
-  textSize: number
-  /** Page text line spacing, a unitless multiplier (LINE_HEIGHT range). */
-  lineHeight: number
 }
 
 /** A text palette that suits the base, falling back when the mode doesn't match. */
@@ -600,7 +648,7 @@ export function resolveTextTheme(a: Appearance): TextThemeKey {
 export function applyAppearance(a: Appearance): void {
   const base = BASES[a.base] ?? BASES.parchment
   const root = document.documentElement
-  const fonts = { ...DEFAULT_FONTS, ...a.fonts }
+  const fonts = cleanFonts(a.fonts)
   const display = fontOption('display', fonts.display)
   const body = fontOption('body', fonts.body)
   const ui = fontOption('ui', fonts.ui)
@@ -631,10 +679,6 @@ export function applyAppearance(a: Appearance): void {
   root.dataset.skin = a.design === 'classic' ? 'classic' : 'journal'
   root.dataset.pages = a.design !== 'classic' && a.parchment ? 'parchment' : 'theme'
   root.dataset.gloss = a.gloss ? 'on' : 'off'
-  root.style.setProperty('--dropcap-lines', String(clampDropCapLines(a.dropCapLines)))
-  // Read by .ProseMirror in index.css, so every page editor follows it.
-  root.style.setProperty('--prose-size', `${(16 * clampTextSize(a.textSize)) / 100}px`)
-  root.style.setProperty('--prose-leading', String(clampLineHeight(a.lineHeight)))
 }
 
 // ── Storage ───────────────────────────────────────────────────────────────────
@@ -659,7 +703,6 @@ export const DEFAULT_APPEARANCE: Appearance = {
   base: 'parchment', accent: DEFAULT_ACCENT, secondary: null, tint: false, text: 'parchment',
   textCustom: null, links: {},
   fonts: { ...DEFAULT_FONTS },
-  textSize: TEXT_SIZE.default, lineHeight: LINE_HEIGHT.default,
 }
 
 // What each v1 preset becomes: its base family, its accent, and the tint that
@@ -690,9 +733,7 @@ export function normalizeAppearance(p: any): Appearance {
       links: Object.fromEntries(LINK_KINDS
         .map(({ key }) => [key, normalizeHex(p?.links?.[key])] as const)
         .filter(([, hex]) => hex)) as Partial<Record<LinkKind, string>>,
-      fonts: { ...DEFAULT_FONTS, ...(p?.fonts && typeof p.fonts === 'object' ? p.fonts : {}) },
-      textSize: clampTextSize(p?.textSize),
-      lineHeight: clampLineHeight(p?.lineHeight),
+      fonts: cleanFonts(p?.fonts),
     }
 }
 
@@ -727,7 +768,6 @@ export function loadAppearance(campaignId?: number | null): Appearance {
         textCustom: null, links: {},
         text: legacyText && TEXT_THEMES[legacyText] ? legacyText : BASES[legacy.base].text,
         fonts: { ...DEFAULT_FONTS },
-        textSize: TEXT_SIZE.default, lineHeight: LINE_HEIGHT.default,
       }
     }
   } catch { /* fall through to defaults */ }

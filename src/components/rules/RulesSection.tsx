@@ -1,7 +1,7 @@
 // path: src/components/rules/RulesSection.tsx
-// The Party card at the top of the Players page: the party level that unlocks
+// The Party card at the top of the Players tab (Campaign settings): the party level that unlocks
 // level-ups in the portal's builder, and a line pointing at the campaign's Game
-// Rules, where its books, spells and rule packs are managed.
+// Rules, where its books, spells and Home Brew are managed.
 import { useEffect, useState } from 'react'
 import { BookOpen, Library, AlertTriangle } from 'lucide-react'
 import { useRules } from './useRules'
@@ -33,16 +33,16 @@ export default function RulesSection({ campaignId }: { campaignId: number }) {
     return (
       <Card title="Party">
         <div style={{ fontSize: 11, color: MUTED }}>
-          <BookOpen size={12} style={{ verticalAlign: -2 }} /> The character builder needs a D&D 5e (2014) campaign; this campaign's system has no rules data yet.
+          <BookOpen size={12} style={{ verticalAlign: -2 }} /> The character builder needs a D&D 5e campaign (2014 or 2024); this campaign's system has no rules data.
         </div>
       </Card>
     )
   }
 
-  const problems = info.files.filter(f => f.error).length + (rules?.packProblems.length ?? 0)
+  const problems = (info.bookError ? 1 : 0) + (rules?.packProblems.length ?? 0)
   const booksOn = (rules?.sources ?? []).filter(b => b.on && b.id !== 'SRD' && b.id !== 'CUSTOM')
   // A campaign with every book on would list a paragraph of titles; name the
-  // first few and leave the rest to the tooltip and the Game Rules page.
+  // first few and leave the rest to the tooltip and the Game Rules tab.
   const bookNames = booksOn.map(b => b.name)
   const booksText = bookNames.length <= 4 ? bookNames.join(', ') : `${bookNames.slice(0, 3).join(', ')} and ${bookNames.length - 3} more books`
   const homeBrew = info.state.customSpells.length
@@ -68,7 +68,7 @@ export default function RulesSection({ campaignId }: { campaignId: number }) {
         <span style={{ flex: 1, minWidth: 0 }} title={bookNames.length > 4 ? bookNames.join('\n') : undefined}>
           The builder uses this campaign's Game Rules: the SRD{booksText ? ` + ${booksText}` : ''}
           {homeBrew ? `, ${homeBrew} home brew spell${homeBrew === 1 ? '' : 's'}` : ''}.
-          {problems > 0 && <span style={{ color: DANGER, whiteSpace: 'nowrap' }}> <AlertTriangle size={10} style={{ verticalAlign: -1 }} /> {problems} pack problem{problems === 1 ? '' : 's'}</span>}
+          {problems > 0 && <span style={{ color: DANGER, whiteSpace: 'nowrap' }}> <AlertTriangle size={10} style={{ verticalAlign: -1 }} /> {problems} problem{problems === 1 ? '' : 's'} in Game Rules</span>}
         </span>
         <button className="btn btn-sm btn-ghost" onClick={openGameRules} style={{ flexShrink: 0 }}>Game Rules</button>
       </div>

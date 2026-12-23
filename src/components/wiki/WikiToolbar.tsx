@@ -67,7 +67,7 @@ export function ViewSwitchButton({ icon: Icon, label, title, onClick }: {
 // `verb` is the only intentional difference between the views: the list filters
 // ("Search by…"), the graph highlights in place ("Highlight by…").
 // `extras` renders on the checkbox line, before the match count.
-export function WikiSearchBox({ value, onChange, fields, onFieldsChange, matchCount, verb, extras }: {
+export function WikiSearchBox({ value, onChange, fields, onFieldsChange, matchCount, verb, extras, below }: {
   value: string
   onChange: (v: string) => void
   fields: WikiSearchFields
@@ -75,6 +75,8 @@ export function WikiSearchBox({ value, onChange, fields, onFieldsChange, matchCo
   matchCount: number
   verb: 'Search' | 'Highlight'
   extras?: ReactNode
+  /** A row of view controls under the field options (the list's sort and Hide types). */
+  below?: ReactNode
 }) {
   const placeholder = fields.title && fields.tags ? `${verb} by title or tag…`
     : fields.tags ? `${verb} by tag…` : `${verb} by title…`
@@ -113,6 +115,11 @@ export function WikiSearchBox({ value, onChange, fields, onFieldsChange, matchCo
           </span>
         )}
       </div>
+      {below && (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+          {below}
+        </div>
+      )}
     </div>
   )
 }

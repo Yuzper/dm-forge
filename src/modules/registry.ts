@@ -16,7 +16,7 @@
 // 'loot-tables', …), the internal ids the rest of the app already uses whatever
 // the UI calls them today.
 import type { LucideIcon } from 'lucide-react'
-import { Map as MapIcon, Tv, Swords, Timer, Users } from 'lucide-react'
+import { Map as MapIcon, ScreenShare, Swords, Timer, Users } from 'lucide-react'
 import { SECTION_ICONS, SECTION_LABELS, type SectionView } from '../constants/sections'
 
 export type ModuleId =
@@ -42,10 +42,10 @@ function sectionModule(view: SectionView & ModuleId, description: string): Modul
 export const MODULES: ModuleDef[] = [
   { id: 'maps', label: 'Maps', icon: MapIcon,
     description: 'Session and location maps, pins, regions, travel and the map hub.' },
-  { id: 'table', label: 'Table screen', icon: Tv, requires: ['maps'],
-    description: 'Cast maps to a player screen, with walls, fog and a grid.' },
+  { id: 'table', label: "Players' screen", icon: ScreenShare, requires: ['maps'],
+    description: 'Show maps on a second screen for your players, with walls, fog and a grid.' },
   { id: 'rules', label: 'Rules & Combat', icon: Swords,
-    description: 'Game Rules (books, spells, home brew, rulings), stat blocks, item blocks, the bestiary, the combat tracker and encounter balance.' },
+    description: 'Game Rules (books, spells, home brew), rulings, stat blocks, item blocks, the bestiary, the combat tracker and encounter balance.' },
   sectionModule('loot-tables', 'Roll tables, and loot on articles and map pins.'),
   sectionModule('dm-notes', 'Private notes pages, including one for each session.'),
   sectionModule('relations', 'Relationship webs, family trees, hierarchies and article Connections.'),
@@ -56,7 +56,7 @@ export const MODULES: ModuleDef[] = [
   // Was "Player Pages" (a static site export) until the portal replaced it;
   // the id is stored in campaigns.modules, so it stays 'players'.
   { id: 'players', label: 'Player Portal', icon: Users,
-    description: 'The Players page and the player portal: what each player may see, items you give them, their notes and character builds.' },
+    description: 'Players (in Campaign settings) and the player portal: what each player may see, items you give them, their notes and character builds.' },
 ]
 
 export const MODULE_IDS: ModuleId[] = MODULES.map(m => m.id)

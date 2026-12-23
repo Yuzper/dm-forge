@@ -3,12 +3,10 @@
 // legal options (rules are enforced), and finishes with what to write on the
 // paper sheet.
 import { useMemo, useState } from 'react'
-import { classOptionsAt, previewLevels, averageHp, resolve, dropUnusedSpells, type Rules, type HeldItem } from '../../../shared/rules/engine'
+import { classOptionsAt, previewLevels, averageHp, resolve, normalizeBuild, type Rules, type HeldItem } from '../../../shared/rules/engine'
 import type { Build } from '../../../shared/rules/types'
-import { ChoicePicker, SpellPicker, choiceDone } from './BuildForm'
-import { RulesText, Chevron, ResourcesPanel } from './info'
-
-const ordinal = (n: number) => (n === 1 ? '1st' : n === 2 ? '2nd' : n === 3 ? '3rd' : `${n}th`)
+import { LevelChoice, LevelSpells, choiceDone } from './BuildForm'
+import { RulesText, Chevron, ClassInfo, ResourcesPanel, SpellCard, levelWords } from './info'
 
 export function LevelUp({ base, rules, partyLevel, items, spellbookExtra = 0, busy, onFinish, onCancel }: {
   base: Build                      // the saved build, before this level
@@ -21,12 +19,14 @@ export function LevelUp({ base, rules, partyLevel, items, spellbookExtra = 0, bu
   onCancel: () => void
 }) {
   const [draft, setDraft] = useState<Build>(() => {
-    const b: Build = structuredClone(base)
+    // An older build's spell lists are shared out over its levels first, so
+    // the new level only asks for what it adds.
+    const b: Build = normalizeBuild(structuredClone(base), rules)
     const last = b.levels[b.levels.length - 1]?.class
-    b.levels.push({ class: last, choices: {}, hp: null })
     // Picks left over from an earlier class change go now.
-    return dropUnusedSpells(b, rules)
+    return normalizeBuild({ ...b, levels: [...b.levels, { class: last, choices: {}, hp: null }] }, rules)
   })
+  const w = levelWords(rules)
   const [openFeature, setOpenFeature] = useState<string | null>(null)
   const i = draft.levels.length - 1
   const n = i + 1
@@ -38,36 +38,37 @@ export function LevelUp({ base, rules, partyLevel, items, spellbookExtra = 0, bu
   const options = classOptionsAt(draft, rules, i)
   const cls = rules.classes.get(lv.class)
 
-  // Switching this level's class (or its subclass) unmarks the spells picked
-  // for a class the build no longer casts with.
+  // Every change keeps the spell lists in step with the levels; switching this
+  // level's class (or its subclass) unmarks the spells picked for a class the
+  // build no longer casts with.
   const setLevel = (patch: Partial<Build['levels'][number]>) =>
-    setDraft(d => dropUnusedSpells({ ...d, levels: d.levels.map((x, j) => (j === i ? { ...x, ...patch } : x)) }, rules))
+    setDraft(d => normalizeBuild({ ...d, levels: d.levels.map((x, j) => (j === i ? { ...x, ...patch } : x)) }, rules))
   const setChoice = (key: string, sel: string[]) => setLevel({ choices: { ...lv.choices, [key]: sel } })
-  const setSpells = (classId: string, part: 'cantrips' | 'spells' | 'prepared', ids: string[]) => setDraft(d => {
-    const cur = d.spells[classId] ?? { cantrips: [], spells: [] }
-    const next = { ...cur, [part]: ids }
-    // A spell taken out of the spellbook can't stay prepared.
-    if (part === 'spells' && cur.prepared) next.prepared = cur.prepared.filter(id => ids.includes(id))
-    return { ...d, spells: { ...d.spells, [classId]: next } }
-  })
+  // A pick at an earlier level that this one made room in (Ritual Caster, as
+  // the proficiency bonus grows): asked here too, and kept at its own level.
+  const grown = sheet.choices.filter(c => c.scope === 'level' && c.level !== n && !choiceDone(c))
+  const setEarlier = (level: number, key: string, sel: string[]) =>
+    setDraft(d => normalizeBuild({ ...d, levels: d.levels.map((x, j) => (j === level - 1 ? { ...x, choices: { ...x.choices, [key]: sel } } : x)) }, rules))
+  const [earlier, setEarlierKeys] = useState<string[]>([])
+  const grownKeys = grown.map(c => `${c.level}|${c.key}`)
+  const keep = [...new Set([...earlier, ...grownKeys])]
+  if (keep.length !== earlier.length) setEarlierKeys(keep)
+  const asked = sheet.choices.filter(c => c.scope === 'level' && c.level !== n && keep.includes(`${c.level}|${c.key}`))
 
-  const auto = (step?.gained ?? []).filter(f => !step?.choices.some(c => c.key === f.id))
-  const open = (step?.choices ?? []).filter(c => !choiceDone(c))
-
-  // Spells: new cantrips or spells this level lets the player learn.
-  const spellRows = sheet.spellcasting.map(sc => {
-    const old = before.spellcasting.find(x => x.classId === sc.classId)
-    const picked = draft.spells[sc.classId] ?? { cantrips: [], spells: [] }
-    return {
-      sc, picked,
-      newCantrips: sc.cantripsAllowed - (old?.cantripsAllowed ?? 0),
-      newSpells: sc.spellsAllowed != null && old?.spellsAllowed != null ? sc.spellsAllowed - old.spellsAllowed : sc.spellsAllowed ?? 0,
-      newMax: sc.maxSpellLevel > (old?.maxSpellLevel ?? 0),
-    }
-  })
-  const spellsShort = spellRows.some(r => r.picked.cantrips.length < r.sc.cantripsAllowed ||
-    (r.sc.mode !== 'prepared' && r.sc.spellsAllowed != null && r.picked.spells.length < r.sc.spellsAllowed - (r.sc.spellbookExtra ?? 0)))
-  const ready = open.length === 0 && sheet.problems.length === 0 && !spellsShort
+  const gained = (step?.gained ?? []).filter(f => !step?.choices.some(c => c.key === f.id))
+  // A patron's expanded spells only join the list; they're picked below.
+  const auto = gained.filter(f => !f.listOnly)
+  const listed = gained.filter(f => f.listOnly)
+  const open = [...(step?.choices ?? []).filter(c => !choiceDone(c)), ...grown]
+  // This level's own choices, then its class spell picks (new cantrips and
+  // spells, and the optional swap).
+  const featureChoices = (step?.choices ?? []).filter(c => !c.spells)
+  const spellChoices = (step?.choices ?? []).filter(c => c.spells)
+  const newSpells = spellChoices.some(c => !c.optional && c.pick > 0)
+  // The hit points roll is required here (the full editor still takes a blank as the average).
+  const hpMissing = !!cls && lv.hp == null
+  const ready = open.length === 0 && sheet.problems.length === 0 && !hpMissing
+  const choicesLeft = `${open.length} choice${open.length === 1 ? '' : 's'} left`
   const upcoming = previewLevels(sheet, rules, 3).filter(p => p.classId === lv.class)
 
   return (
@@ -91,24 +92,47 @@ export function LevelUp({ base, rules, partyLevel, items, spellbookExtra = 0, bu
             </select>
           </label>
           {cls && (
-            <label className="bf-hp">Hit points rolled
-              <input className="field" inputMode="numeric" placeholder={`avg ${averageHp(cls.hitDie)}`} value={lv.hp ?? ''}
+            <label className={'bf-hp' + (hpMissing ? ' need' : '')}>Hit points rolled
+              <input className="field" inputMode="numeric" required aria-required="true" placeholder={`1–${cls.hitDie}`} value={lv.hp ?? ''}
                 onChange={e => { const v = e.target.value.replace(/[^0-9]/g, '').slice(0, 2); setLevel({ hp: v === '' ? null : Number(v) }) }} />
-              <span className="bf-count">d{cls.hitDie} · blank = average</span>
+              <span className="bf-count">d{cls.hitDie} · required</span>
             </label>
           )}
         </div>
-        {step && <div className="bf-info">{step.className} {step.classLevel}: +{step.hpGained} max HP with your Constitution.</div>}
+        {step && (hpMissing
+          ? <div className="bf-info">Roll your d{cls!.hitDie} at the table and enter what you got; your Constitution is added to it. (The average would be {averageHp(cls!.hitDie)}.)</div>
+          : <div className="bf-info">{step.className} {step.classLevel}: +{step.hpGained} max HP with your Constitution.</div>)}
+        {step?.classLevel === 1 && <ClassInfo key={lv.class} id={lv.class} />}
       </section>
 
       <section className="bf-section">
         <div className="sh-head">You get</div>
         {step?.newSpellLevel != null && (
           <div className="bf-level-note">
-            ✦ {ordinal(step.newSpellLevel)}-level spells: from now on you can learn and cast {ordinal(step.newSpellLevel)}-level {step.className.toLowerCase()} spells.
+            ✦ {w.e24 ? w.head(step.newSpellLevel) : w.adj(step.newSpellLevel)} spells: from now on you can {w.e24 ? 'prepare' : 'learn'} and cast {w.adj(step.newSpellLevel)} {step.className.toLowerCase()} spells.
           </div>
         )}
-        {auto.length === 0 && <div className="bf-info">No new features at this level, just the hit points{spellRows.some(r => r.newMax || r.newSpells > 0) ? ' and more spells' : ''}.</div>}
+        {auto.length === 0 && <div className="bf-info">No new features at this level, just the hit points{newSpells ? ' and new spells' : ''}.</div>}
+        {listed.length > 0 && (() => {
+          const key = 'added-to-list'
+          const isOpen = openFeature === key
+          return (
+            <div className="sh-feature">
+              <button className="sh-f-name" onClick={() => setOpenFeature(isOpen ? null : key)} aria-expanded={isOpen}>
+                <Chevron open={isOpen} />
+                Added to your {step!.className.toLowerCase()} spell list: {listed.map(f => f.name).join(', ')}
+                <span className="sh-f-src">{listed[0].source}</span>
+              </button>
+              {isOpen && (
+                <div className="sh-f-desc">
+                  <RulesText text={listed[0].desc} />
+                  <p>Not learned yet: pick {listed.length === 1 ? 'it' : 'them'} as a new spell below, now or later.</p>
+                  {listed.map(f => f.spell && rules.spells.get(f.spell) && <SpellCard key={f.id} spell={rules.spells.get(f.spell)!} />)}
+                </div>
+              )}
+            </div>
+          )
+        })()}
         {auto.map(f => {
           const isOpen = openFeature === f.id
           return (
@@ -117,48 +141,35 @@ export function LevelUp({ base, rules, partyLevel, items, spellbookExtra = 0, bu
                 <Chevron open={isOpen} />
                 {f.name}<span className="sh-f-src">{f.source}</span>
               </button>
-              {isOpen && <div className="sh-f-desc"><RulesText text={f.desc} /></div>}
+              {isOpen && (
+                <div className="sh-f-desc">
+                  <RulesText text={f.desc} />
+                  {f.spell && rules.spells.get(f.spell) && <SpellCard spell={rules.spells.get(f.spell)!} />}
+                </div>
+              )}
             </div>
           )
         })}
       </section>
 
-      {(step?.choices.length ?? 0) > 0 && (
+      {asked.length > 0 && (
         <section className="bf-section">
-          <div className="sh-head">You choose</div>
-          {step!.choices.map(c => <ChoicePicker key={c.key} choice={c} onChange={sel => setChoice(c.key, sel)} />)}
+          <div className="sh-head">More from earlier <span className="bf-count">this level made room for another pick</span></div>
+          {asked.map(c => <LevelChoice key={`${c.level}-${c.key}`} choice={c} onChange={sel => setEarlier(c.level!, c.key, sel)} />)}
         </section>
       )}
 
-      {spellRows.some(r => r.newCantrips > 0 || r.newSpells > 0 || r.newMax || r.sc.mode !== 'known') && (
+      {featureChoices.length > 0 && (
         <section className="bf-section">
-          <div className="sh-head">Spells</div>
-          {spellRows.map(({ sc, picked, newCantrips, newSpells, newMax }) => (
-            <div key={sc.classId}>
-              <div className="bf-info">
-                {(() => {
-                  const parts = [newCantrips > 0 ? `${newCantrips} new cantrip${newCantrips === 1 ? '' : 's'}` : '',
-                    newSpells > 0 ? `${newSpells} new spell${newSpells === 1 ? '' : 's'}` : '',
-                    newMax ? `spells up to level ${sc.maxSpellLevel} now` : ''].filter(Boolean)
-                  return parts.length ? `${parts.join(', ')}.` : 'No new spells this level.'
-                })()}
-                {sc.mode === 'known' && ' You may also swap one spell you know for another on your list.'}
-              </div>
-              {sc.cantripsAllowed > 0 && <SpellPicker title={`${sc.className} cantrips`} options={sc.options.cantrips} granted={sc.fromFeatures.cantrips} selected={picked.cantrips} max={sc.cantripsAllowed} onChange={ids => setSpells(sc.classId, 'cantrips', ids)} />}
-              {sc.maxSpellLevel > 0 && <SpellPicker title={sc.mode === 'known' ? `${sc.className} spells known` : sc.mode === 'spellbook' ? `${sc.className} spellbook` : `${sc.className} spells you usually prepare`}
-                options={sc.options.spells} granted={sc.fromFeatures.spells} selected={picked.spells} max={sc.spellsAllowed} formula={sc.spellsFormula}
-                chosenLabel={sc.mode === 'spellbook' ? 'In your spellbook' : sc.mode === 'known' ? 'Known' : 'Usually prepared'} optional={sc.mode === 'prepared'}
-                spare={sc.spellbookExtra ?? 0} note={sc.spellsNote}
-                onChange={ids => setSpells(sc.classId, 'spells', ids)} />}
-              {sc.mode === 'spellbook' && sc.maxSpellLevel > 0 && sc.preparedAllowed != null && (
-                <SpellPicker title={`${sc.className}: spells prepared (optional)`}
-                  options={sc.options.spells.filter(s => picked.spells.includes(s.id))}
-                  selected={picked.prepared ?? []} max={sc.preparedAllowed} formula={sc.preparedFormula} optional
-                  chosenLabel="Prepared" emptyText="None marked yet. Pick from your spellbook below; prepared spells are the ones on your cheat sheet."
-                  onChange={ids => setSpells(sc.classId, 'prepared', ids)} />
-              )}
-            </div>
-          ))}
+          <div className="sh-head">You choose</div>
+          {featureChoices.map(c => <LevelChoice key={c.key} choice={c} onChange={sel => setChoice(c.key, sel)} />)}
+        </section>
+      )}
+
+      {spellChoices.length > 0 && (
+        <section className="bf-section">
+          <div className="sh-head">Spells at this level</div>
+          <LevelSpells choices={spellChoices} onChange={(c, sel) => setChoice(c.key, sel)} />
         </section>
       )}
 
@@ -183,7 +194,11 @@ export function LevelUp({ base, rules, partyLevel, items, spellbookExtra = 0, bu
 
       <div className="ch-actions" style={{ marginTop: 12 }}>
         <button className="login-btn ne-save" disabled={!ready || busy} onClick={() => onFinish(draft)}>
-          {busy ? 'Saving…' : ready ? `Finish level ${n}` : `${open.length || ''} ${open.length ? 'choice' + (open.length === 1 ? '' : 's') + ' left' : spellsShort ? 'Pick your spells' : 'Fix the problems above'}`.trim()}
+          {busy ? 'Saving…' : ready ? `Finish level ${n}`
+            : hpMissing && open.length ? `Hit points and ${choicesLeft}`
+            : open.length ? choicesLeft
+            : sheet.problems.length ? 'Fix the problems above'
+            : 'Enter your hit points roll'}
         </button>
         <button className="account-signout" disabled={busy} onClick={onCancel}>Cancel</button>
       </div>

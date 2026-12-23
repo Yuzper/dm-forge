@@ -1,94 +1,55 @@
 // path: src/components/wiki/BuildSummaryPanel.tsx
 // On a player-character page: the character as the player built it in the
-// portal, checked by the rules engine. You don't edit it (comment only,
-// docs/player-portal-plan.md §8): you see what changed since you last looked,
-// leave comments the player sees at once, and can copy the build into this
-// page's stat block. Updated by Players → Portal → Sync.
+// portal, checked by the rules engine. You don't edit it, and there is nothing
+// to approve: the builder only offers legal options, and every save of a
+// finished build is written onto this page's stat block when DM Forge next
+// syncs (electron/main/pcSheets.ts). Here you see where it stands, leave comments the player sees
+// at once, and allow extra wizard spellbook places.
 import { useEffect, useMemo, useState } from 'react'
-import { Swords, AlertTriangle, ChevronRight, Check, X, Send, Loader2, ClipboardCopy, Minus, Plus, BookOpen } from 'lucide-react'
-import { resolve, diffSheets, type Sheet, type CheatEntry } from '../../../shared/rules/engine'
-import { ABILITIES, type Build } from '../../../shared/rules/types'
+import { Swords, AlertTriangle, ChevronRight, Check, X, Send, Loader2, Minus, Plus, BookOpen } from 'lucide-react'
+import { resolve, choiceDone } from '../../../shared/rules/engine'
+import type { Build } from '../../../shared/rules/types'
 import { useRules } from '../rules/useRules'
-import type { PlayerBuildRow, BuildComment, StatBlock } from '../../types'
+import { PC_SHEET_SYNCED } from '../../utils/portalSync'
+import type { PlayerBuildRow, BuildComment, SyncedPcSheet } from '../../types'
 
 const MUTED = 'var(--text-muted)'
 const DANGER = 'var(--danger, #c0432f)'
 const sign = (n: number) => (n >= 0 ? `+${n}` : String(n))
 const parse = <T,>(json: string | null | undefined, fallback: T): T => { try { return json ? JSON.parse(json) : fallback } catch { return fallback } }
 
-// The build as stat block values. AC, HP dice and anything the build doesn't
-// know about are left as they are.
-export function statBlockFromSheet(sheet: Sheet): Partial<StatBlock> {
-  const entry = (e: CheatEntry) => ({ name: e.name, desc: e.summary + (e.uses ? ` (${e.uses})` : '') })
-  const mine = (list: CheatEntry[]) => list.filter(e => e.source !== 'Rules').map(entry)
-  const names = (pick: (l: Sheet['spells'][number]) => { name: string }[]) =>
-    [...new Set(sheet.spells.flatMap(l => pick(l).map(s => s.name)))]
-  const cap = (a: string) => a[0].toUpperCase() + a.slice(1)
-  // One class: a dice formula whose average is the build's max HP (rolled HP
-  // goes into the bonus), so the sheet doesn't show "50 (5d10+24)". Several
-  // classes can't be written as one formula, so the old one is left alone.
-  const single = /^(\d+)d(\d+)$/.exec(sheet.hitDice)
-  const hpDice = single
-    ? (() => { const count = Number(single[1]), die = Number(single[2]); return { count, die, bonus: sheet.hpMax - Math.floor(count * (die + 1) / 2) } })()
-    : undefined
-  return {
-    ...(hpDice ? { hpDice } : {}),
-    level: sheet.level,
-    classLevels: sheet.classLevels.map(c => ({ cls: c.name, level: c.level })),
-    classes: sheet.classLevels.map(c => `${c.name}${c.subclass ? ` (${c.subclass.name})` : ''} ${c.level}`).join(' / '),
-    str: sheet.abilities.str.score, dex: sheet.abilities.dex.score, con: sheet.abilities.con.score,
-    int: sheet.abilities.int.score, wis: sheet.abilities.wis.score, cha: sheet.abilities.cha.score,
-    hp: sheet.hpMax,
-    ...(sheet.speed != null ? { speed: `${sheet.speed} ft.` } : {}),
-    savingThrows: ABILITIES.filter(a => sheet.savingThrows[a].proficient).map(a => `${cap(a)} ${sign(sheet.savingThrows[a].bonus)}`).join(', '),
-    skills: sheet.skills.filter(s => s.proficiency === 'proficient' || s.proficiency === 'expertise').map(s => `${s.name} ${sign(s.bonus)}`).join(', '),
-    languages: sheet.proficiencies.languages.join(', '),
-    traits: mine(sheet.cheat.other),
-    actions: mine(sheet.cheat.action),
-    bonusActions: mine(sheet.cheat.bonus),
-    reactions: mine(sheet.cheat.reaction),
-    cantrips: names(l => l.cantrips),
-    // A wizard's prepared spells once marked, otherwise the whole spellbook.
-    preparedSpells: names(l => [...(l.prepared ?? l.spells), ...l.always]),
-  }
-}
-
-export default function BuildSummaryPanel({ articleId, onApplyToSheet }: {
-  articleId: number
-  onApplyToSheet?: (patch: Partial<StatBlock>) => void
-}) {
+export default function BuildSummaryPanel({ articleId }: { articleId: number }) {
   const [row, setRow] = useState<PlayerBuildRow | null>(null)
   const [open, setOpen] = useState(false)
   const [reload, setReload] = useState(0)
   const [comment, setComment] = useState('')
   const [sending, setSending] = useState(false)
   const [commentError, setCommentError] = useState('')
-  const [confirmApply, setConfirmApply] = useState(false)
-  const [applied, setApplied] = useState(false)
 
   useEffect(() => {
     let cancelled = false
     window.api.getPlayerBuildForArticle(articleId).then(r => { if (!cancelled) setRow(r) })
     return () => { cancelled = true }
   }, [articleId, reload])
+  // A sync just wrote a newer build onto this page: show that one.
+  useEffect(() => {
+    const on = (e: Event) => { if ((e as CustomEvent<SyncedPcSheet>).detail.articleId === articleId) setReload(r => r + 1) }
+    window.addEventListener(PC_SHEET_SYNCED, on)
+    return () => window.removeEventListener(PC_SHEET_SYNCED, on)
+  }, [articleId])
   const { rules, info } = useRules(row?.campaign_id)
 
   const build = useMemo(() => parse<Build | null>(row?.build, null), [row?.build])
   const spellbookExtra = row?.spellbook_extra ?? 0
   const sheet = useMemo(() => (build && rules ? resolve(build, rules, { partyLevel: info?.partyLevel, spellbookExtra }) : null), [build, rules, info?.partyLevel, spellbookExtra])
-  const reviewed = useMemo(() => {
-    const b = parse<Build | null>(row?.reviewed_build, null)
-    return b && rules ? resolve(b, rules, { partyLevel: info?.partyLevel, spellbookExtra }) : null
-  }, [row?.reviewed_build, rules, info?.partyLevel, spellbookExtra])
-  const changes = useMemo(() => (sheet && row?.reviewed_version != null && row.reviewed_version !== row.version && reviewed ? diffSheets(reviewed, sheet) : []), [sheet, reviewed, row])
   const comments = parse<BuildComment[]>(row?.comments, [])
 
   if (!row || !sheet) return null
   const who = row.display_name || row.username
-  const openCount = sheet.choices.filter(c => (c.kind === 'asi' ? c.selected.length === 0 : c.selected.length < c.pick)).length
+  // A spell swap at a level is optional, so it doesn't count as open.
+  const openCount = sheet.choices.filter(c => !choiceDone(c)).length
   const classes = sheet.classLevels.map(c => `${c.name} ${c.level}${c.subclass ? ` (${c.subclass.name})` : ''}`).join(' / ')
 
-  const markReviewed = async () => { await window.api.markBuildReviewed(row.player_id); setReload(r => r + 1) }
   // A wizard's spellbook: 6 + 2 per level, plus the places you allow for spells
   // copied from scrolls or other books found in play.
   const book = sheet.spellcasting.find(sc => sc.mode === 'spellbook')
@@ -154,7 +115,8 @@ export default function BuildSummaryPanel({ articleId, onApplyToSheet }: {
       )}
 
       {book && (() => {
-        const inBook = build?.spells?.[book.classId]?.spells.length ?? 0
+        // From the resolved sheet: builds now pick spells level by level.
+        const inBook = sheet.spells.find(l => l.spellbook && l.source === book.className)?.spells.length ?? 0
         const fromLevels = (book.spellsAllowed ?? 0) - spellbookExtra
         return <>
           <div style={label}><BookOpen size={10} style={{ verticalAlign: -1 }} /> {book.className} spellbook</div>
@@ -173,20 +135,13 @@ export default function BuildSummaryPanel({ articleId, onApplyToSheet }: {
         </>
       })()}
 
-      {/* Review */}
-      <div style={label}>Review</div>
-      <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
-        {row.reviewed_version == null
-          ? <span>Not reviewed yet (version {row.version}).</span>
-          : row.reviewed_version === row.version
-            ? <span style={{ color: MUTED }}><Check size={11} style={{ verticalAlign: -1 }} /> Reviewed at version {row.version}; no changes since.</span>
-            : <>
-                <div>Changes since you reviewed version {row.reviewed_version} (now {row.version}):</div>
-                <ul style={{ margin: '4px 0 0', paddingLeft: 18 }}>{changes.map((c, i) => <li key={i}>{c.text}</li>)}{changes.length === 0 && <li style={{ color: MUTED }}>Nothing that changes the sheet.</li>}</ul>
-              </>}
-        {row.reviewed_version !== row.version && (
-          <button className="btn btn-sm btn-ghost" onClick={markReviewed} style={{ marginTop: 6 }}><Check size={12} /> Mark reviewed</button>
-        )}
+      {/* The stat block above: written from every save, no approval step. */}
+      <div style={{ fontSize: 11.5, color: MUTED, margin: '6px 0' }}>
+        {row.synced_version === row.version
+          ? <><Check size={11} style={{ verticalAlign: -1, color: 'var(--gold)' }} /> The stat block above has this build (version {row.version}). AC and anything the build doesn’t cover stay as you set them.</>
+          : !sheet.complete
+            ? <>Not on the stat block yet: it’s written there once {who} finishes the build. Until then the stat block keeps what it has.</>
+            : <>Not on the stat block yet; the next sync writes it there.</>}
       </div>
 
       {/* Comments: the DM only comments; the player changes the build. */}
@@ -224,29 +179,8 @@ export default function BuildSummaryPanel({ articleId, onApplyToSheet }: {
         </div>
       )}
 
-      {onApplyToSheet && (
-        <div style={{ marginTop: 10 }}>
-          {confirmApply ? (
-            <div style={{ fontSize: 11.5, color: 'var(--text-secondary)' }}>
-              This replaces the stat block's level, classes, ability scores, max HP, speed, saves, skills, languages,
-              actions, bonus actions, reactions, traits and spells with the build's. AC and anything else stay.
-              <div style={{ display: 'flex', gap: 6, marginTop: 6 }}>
-                <button className="btn btn-sm" onClick={() => { onApplyToSheet(statBlockFromSheet(sheet)); setConfirmApply(false); setApplied(true) }}>Replace</button>
-                <button className="btn btn-sm btn-ghost" onClick={() => setConfirmApply(false)}>Cancel</button>
-              </div>
-            </div>
-          ) : (
-            <button className="btn btn-sm btn-ghost" onClick={() => { setConfirmApply(true); setApplied(false) }} disabled={sheet.problems.length > 0}
-              title={sheet.problems.length ? 'Fix the rule problems first' : 'Copy the build into this page’s stat block'}>
-              <ClipboardCopy size={12} /> Update PC sheet from build
-            </button>
-          )}
-          {applied && <span style={{ fontSize: 11, color: 'var(--gold)', marginLeft: 8 }}>Stat block updated; it saves like any other edit.</span>}
-        </div>
-      )}
-
       <div style={{ fontSize: 10.5, color: MUTED, marginTop: 8 }}>
-        From the portal, version {row.version}. {who} edits it there; Players → Portal → Sync fetches the latest.
+        From the portal, version {row.version}. {who} edits it there; DM Forge fetches each save about once a minute while it’s open (or press Sync in Campaign settings, under Players).
       </div>
     </div>
   )

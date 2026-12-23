@@ -366,8 +366,8 @@ svg g[data-menu-target] > circle {
   outline: none;
   min-height: 200px;
   font-family: var(--font-body);
-  font-size: var(--prose-size, 16px);
-  line-height: var(--prose-leading, 1.75);
+  font-size: 16px;
+  line-height: 1.75;
   color: var(--text-primary);
 }
 .ProseMirror p { margin-bottom: 0.75em; }
@@ -406,6 +406,37 @@ svg g[data-menu-target] > circle {
 .rich-preview code, .rich-preview pre { font-size: 0.9em; background: var(--bg-active); border-radius: 3px; padding: 0 4px; white-space: pre-wrap; }
 .rich-preview .rp-link { color: var(--gold); }
 .rich-preview .rp-dm { background: rgba(224,85,85,0.15); border-radius: 2px; }
+
+/* Drop cap: a per-text choice from the editor toolbar (data-dropcap and
+   --dropcap-lines are set by RichEditor). Sized in lines with initial-letter, so
+   it sits exactly N lines tall and aligns with the text in any type face. It goes
+   on the first paragraph, so a text that opens with a heading or image still gets
+   one. The Journal design engraves it (journal.css). */
+[data-dropcap="on"] .ProseMirror > p:first-of-type:not(.is-editor-empty)::first-letter {
+  initial-letter: var(--dropcap-lines, 3);
+  font-family: var(--font-display); font-weight: 400;
+  margin-right: 0.12em;
+  color: var(--gold);
+}
+/* A first paragraph shorter than the letter must not let the next block wrap
+   around it: the paragraph encloses its letter, and whatever follows clears it. */
+[data-dropcap="on"] .ProseMirror > p:first-of-type:not(.is-editor-empty) { display: flow-root; }
+[data-dropcap="on"] .ProseMirror > p:first-of-type:not(.is-editor-empty) + * { clear: both; }
+
+/* The editor's DM-only toggle: a labelled pill in the DM-only red with the same
+   dashed edge as DM-only text, so it never reads as just another style button.
+   Class-styled (no inline style) so Journal's inline-style button rules leave it be. */
+.rte-dm-btn {
+  display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0;
+  height: 26px; padding: 0 9px 0 7px; margin: 0 2px;
+  border: 1px dashed var(--danger-border); border-radius: 4px;
+  background: var(--danger-bg); color: var(--danger-soft);
+  font: 600 11px var(--font-ui); letter-spacing: 0.04em; white-space: nowrap;
+  cursor: pointer; transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+.rte-dm-btn:hover { border-style: solid; border-color: var(--danger); color: var(--danger-hover); }
+.rte-dm-btn[data-active="true"] { border: 1px solid var(--danger); background: var(--danger); color: #fff; }
+.rte-dm-btn[data-active="true"]:hover { background: var(--danger-hover); }
 
 /* DM-only spans: tinted so the DM sees what will be stripped from the player export. */
 .dm-only { background: rgba(224,85,85,0.15); border-bottom: 1px dashed rgba(224,85,85,0.55); border-radius: 2px; }

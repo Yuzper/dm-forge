@@ -33,7 +33,8 @@ export function registerCampaignIPC() {
     let lootTables = count('loot_tables')
     if (lootTables === 0) lootTables = seedDefaultTables(campaignId).length
     return {
-      articles:   count('articles'),
+      // Minor articles stand in for web nodes; the wiki list hides them too.
+      articles:   (db.prepare('SELECT COUNT(*) AS n FROM articles WHERE campaign_id = ? AND minor = 0').get(campaignId) as { n: number }).n,
       notes:      count('dm_notes_pages'),
       lootTables,
       webs:       count('relation_webs'),
@@ -55,6 +56,19 @@ export function registerCampaignIPC() {
   })
 
   ipcMain.handle('campaigns:update', (_e, id: number, data: any) => {
+    // Moving to the other D&D edition: its books have other ids, so its core book
+    // is turned on as it would be for a new campaign. The old edition's stay listed,
+    // for moving back. NULL means every book is on already.
+    if (typeof data?.system === 'string') {
+      const was = db.prepare('SELECT system, rule_books FROM campaigns WHERE id = ?').get(id) as
+        { system: string | null; rule_books: string | null } | undefined
+      const edition = spellEdition(data.system)
+      if (was?.rule_books != null && spellEdition(was.system) !== edition) {
+        let on: string[] = []
+        try { on = JSON.parse(was.rule_books) } catch { /* unreadable: start from the core book */ }
+        data = { ...data, rule_books: JSON.stringify([...new Set([...(Array.isArray(on) ? on : []), ...CORE_BOOKS[edition]])].sort()) }
+      }
+    }
     const fields = Object.keys(data).map(k => `${k} = @${k}`).join(', ')
     db.prepare(`UPDATE campaigns SET ${fields}, updated_at = datetime('now') WHERE id = @id`).run({ ...data, id })
     return db.prepare('SELECT * FROM campaigns WHERE id = ?').get(id)

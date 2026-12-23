@@ -1,0 +1,623 @@
+{
+ "id": "dnd2024",
+ "name": "D&D 5e (2024) — SRD 5.2.1",
+ "version": "srd-5.2.1+5e-database@a6212be",
+ "edition": "2024",
+ "attribution": "This work includes material from the System Reference Document 5.2.1 (\"SRD 5.2.1\") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Data prepared by the 5e-database project (MIT).",
+ "skills": [
+  {
+   "id": "acrobatics",
+   "name": "Acrobatics",
+   "ability": "dex"
+  },
+  {
+   "id": "animal-handling",
+   "name": "Animal Handling",
+   "ability": "wis"
+  },
+  {
+   "id": "arcana",
+   "name": "Arcana",
+   "ability": "int"
+  },
+  {
+   "id": "athletics",
+   "name": "Athletics",
+   "ability": "str"
+  },
+  {
+   "id": "deception",
+   "name": "Deception",
+   "ability": "cha"
+  },
+  {
+   "id": "history",
+   "name": "History",
+   "ability": "int"
+  },
+  {
+   "id": "insight",
+   "name": "Insight",
+   "ability": "wis"
+  },
+  {
+   "id": "intimidation",
+   "name": "Intimidation",
+   "ability": "cha"
+  },
+  {
+   "id": "investigation",
+   "name": "Investigation",
+   "ability": "int"
+  },
+  {
+   "id": "medicine",
+   "name": "Medicine",
+   "ability": "wis"
+  },
+  {
+   "id": "nature",
+   "name": "Nature",
+   "ability": "int"
+  },
+  {
+   "id": "perception",
+   "name": "Perception",
+   "ability": "wis"
+  },
+  {
+   "id": "performance",
+   "name": "Performance",
+   "ability": "cha"
+  },
+  {
+   "id": "persuasion",
+   "name": "Persuasion",
+   "ability": "cha"
+  },
+  {
+   "id": "religion",
+   "name": "Religion",
+   "ability": "int"
+  },
+  {
+   "id": "sleight-of-hand",
+   "name": "Sleight of Hand",
+   "ability": "dex"
+  },
+  {
+   "id": "stealth",
+   "name": "Stealth",
+   "ability": "dex"
+  },
+  {
+   "id": "survival",
+   "name": "Survival",
+   "ability": "wis"
+  }
+ ],
+ "languages": [
+  {
+   "id": "common",
+   "name": "Common"
+  },
+  {
+   "id": "common-sign-language",
+   "name": "Common Sign Language"
+  },
+  {
+   "id": "draconic",
+   "name": "Draconic"
+  },
+  {
+   "id": "dwarvish",
+   "name": "Dwarvish"
+  },
+  {
+   "id": "elvish",
+   "name": "Elvish"
+  },
+  {
+   "id": "giant",
+   "name": "Giant"
+  },
+  {
+   "id": "gnomish",
+   "name": "Gnomish"
+  },
+  {
+   "id": "goblin",
+   "name": "Goblin"
+  },
+  {
+   "id": "halfling",
+   "name": "Halfling"
+  },
+  {
+   "id": "orc",
+   "name": "Orc"
+  },
+  {
+   "id": "abyssal",
+   "name": "Abyssal",
+   "rare": true
+  },
+  {
+   "id": "celestial",
+   "name": "Celestial",
+   "rare": true
+  },
+  {
+   "id": "deep-speech",
+   "name": "Deep Speech",
+   "rare": true
+  },
+  {
+   "id": "druidic",
+   "name": "Druidic",
+   "rare": true
+  },
+  {
+   "id": "infernal",
+   "name": "Infernal",
+   "rare": true
+  },
+  {
+   "id": "primordial",
+   "name": "Primordial",
+   "rare": true
+  },
+  {
+   "id": "sylvan",
+   "name": "Sylvan",
+   "rare": true
+  },
+  {
+   "id": "thieves-cant",
+   "name": "Thieves' Cant",
+   "rare": true
+  },
+  {
+   "id": "undercommon",
+   "name": "Undercommon",
+   "rare": true
+  }
+ ],
+ "startingLanguages": {
+  "fixed": [
+   "language:common"
+  ],
+  "pick": 2,
+  "from": [
+   "language:common-sign-language",
+   "language:draconic",
+   "language:dwarvish",
+   "language:elvish",
+   "language:giant",
+   "language:gnomish",
+   "language:goblin",
+   "language:halfling",
+   "language:orc"
+  ]
+ },
+ "proficiencyNames": {
+  "armor:heavy": "Heavy armor",
+  "armor:light": "Light armor",
+  "armor:medium": "Medium armor",
+  "armor:shields": "Shields",
+  "language:abyssal": "Abyssal",
+  "language:celestial": "Celestial",
+  "language:common": "Common",
+  "language:common-sign-language": "Common Sign Language",
+  "language:deep-speech": "Deep Speech",
+  "language:draconic": "Draconic",
+  "language:druidic": "Druidic",
+  "language:dwarvish": "Dwarvish",
+  "language:elvish": "Elvish",
+  "language:giant": "Giant",
+  "language:gnomish": "Gnomish",
+  "language:goblin": "Goblin",
+  "language:halfling": "Halfling",
+  "language:infernal": "Infernal",
+  "language:orc": "Orc",
+  "language:primordial": "Primordial",
+  "language:sylvan": "Sylvan",
+  "language:thieves-cant": "Thieves' Cant",
+  "language:undercommon": "Undercommon",
+  "save:cha": "CHA",
+  "save:con": "CON",
+  "save:dex": "DEX",
+  "save:int": "INT",
+  "save:str": "STR",
+  "save:wis": "WIS",
+  "skill:acrobatics": "Acrobatics",
+  "skill:animal-handling": "Animal Handling",
+  "skill:arcana": "Arcana",
+  "skill:athletics": "Athletics",
+  "skill:deception": "Deception",
+  "skill:history": "History",
+  "skill:insight": "Insight",
+  "skill:intimidation": "Intimidation",
+  "skill:investigation": "Investigation",
+  "skill:medicine": "Medicine",
+  "skill:nature": "Nature",
+  "skill:perception": "Perception",
+  "skill:performance": "Performance",
+  "skill:persuasion": "Persuasion",
+  "skill:religion": "Religion",
+  "skill:sleight-of-hand": "Sleight of Hand",
+  "skill:stealth": "Stealth",
+  "skill:survival": "Survival",
+  "tool:alchemists-supplies": "Alchemist's Supplies",
+  "tool:bagpipes": "Bagpipes",
+  "tool:brewers-supplies": "Brewer's Supplies",
+  "tool:calligraphers-supplies": "Calligrapher's Supplies",
+  "tool:carpenters-tools": "Carpenter's Tools",
+  "tool:cartographers-tools": "Cartographer's Tools",
+  "tool:cobblers-tools": "Cobbler's Tools",
+  "tool:cooks-utensils": "Cook's Utensils",
+  "tool:dice": "Dice",
+  "tool:disguise-kit": "Disguise Kit",
+  "tool:dragonchess": "Dragonchess",
+  "tool:drum": "Drum",
+  "tool:dulcimer": "Dulcimer",
+  "tool:flute": "Flute",
+  "tool:forgery-kit": "Forgery Kit",
+  "tool:glassblowers-tools": "Glassblower's Tools",
+  "tool:herbalism-kit": "Herbalism Kit",
+  "tool:horn": "Horn",
+  "tool:jewelers-tools": "Jeweler's Tools",
+  "tool:leatherworkers-tools": "Leatherworker's Tools",
+  "tool:lute": "Lute",
+  "tool:lyre": "Lyre",
+  "tool:masons-tools": "Mason's Tools",
+  "tool:navigators-tools": "Navigator's Tools",
+  "tool:painters-supplies": "Painter's Supplies",
+  "tool:pan-flute": "Pan Flute",
+  "tool:playing-cards": "Playing Cards",
+  "tool:poisoners-kit": "Poisoner's Kit",
+  "tool:potters-tools": "Potter's Tools",
+  "tool:shawm": "Shawm",
+  "tool:smiths-tools": "Smith's Tools",
+  "tool:thieves-tools": "Thieves' Tools",
+  "tool:three-dragon-ante": "Three-Dragon Ante",
+  "tool:tinkers-tools": "Tinker's Tools",
+  "tool:viol": "Viol",
+  "tool:weavers-tools": "Weaver's Tools",
+  "tool:woodcarvers-tools": "Woodcarver's Tools",
+  "weapon:martial": "Martial weapons",
+  "weapon:martial-finesse-light": "Martial weapons with the Finesse or Light property",
+  "weapon:martial-light": "Martial weapons with the Light property",
+  "weapon:simple": "Simple weapons"
+ },
+ "proficiencyBonus": [
+  2,
+  2,
+  2,
+  2,
+  3,
+  3,
+  3,
+  3,
+  4,
+  4,
+  4,
+  4,
+  5,
+  5,
+  5,
+  5,
+  6,
+  6,
+  6,
+  6
+ ],
+ "multiclassSlots": [
+  [
+   2,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  [
+   3,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  [
+   4,
+   2,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  [
+   4,
+   3,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  [
+   4,
+   3,
+   2,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  [
+   4,
+   3,
+   3,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  [
+   4,
+   3,
+   3,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  [
+   4,
+   3,
+   3,
+   2,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  [
+   4,
+   3,
+   3,
+   3,
+   1,
+   0,
+   0,
+   0,
+   0
+  ],
+  [
+   4,
+   3,
+   3,
+   3,
+   2,
+   0,
+   0,
+   0,
+   0
+  ],
+  [
+   4,
+   3,
+   3,
+   3,
+   2,
+   1,
+   0,
+   0,
+   0
+  ],
+  [
+   4,
+   3,
+   3,
+   3,
+   2,
+   1,
+   0,
+   0,
+   0
+  ],
+  [
+   4,
+   3,
+   3,
+   3,
+   2,
+   1,
+   1,
+   0,
+   0
+  ],
+  [
+   4,
+   3,
+   3,
+   3,
+   2,
+   1,
+   1,
+   0,
+   0
+  ],
+  [
+   4,
+   3,
+   3,
+   3,
+   2,
+   1,
+   1,
+   1,
+   0
+  ],
+  [
+   4,
+   3,
+   3,
+   3,
+   2,
+   1,
+   1,
+   1,
+   0
+  ],
+  [
+   4,
+   3,
+   3,
+   3,
+   2,
+   1,
+   1,
+   1,
+   1
+  ],
+  [
+   4,
+   3,
+   3,
+   3,
+   3,
+   1,
+   1,
+   1,
+   1
+  ],
+  [
+   4,
+   3,
+   3,
+   3,
+   3,
+   2,
+   1,
+   1,
+   1
+  ],
+  [
+   4,
+   3,
+   3,
+   3,
+   3,
+   2,
+   2,
+   1,
+   1
+  ]
+ ],
+ "baseActions": [
+  {
+   "economy": "action",
+   "name": "Attack",
+   "summary": "Make one attack with a weapon or an Unarmed Strike (more with Extra Attack). An Unarmed Strike can grapple or shove instead of dealing damage."
+  },
+  {
+   "economy": "action",
+   "name": "Magic",
+   "summary": "Cast a spell with a casting time of an action, or use a feature or magic item that needs the Magic action."
+  },
+  {
+   "economy": "action",
+   "name": "Dash",
+   "summary": "Gain extra movement equal to your Speed this turn."
+  },
+  {
+   "economy": "action",
+   "name": "Disengage",
+   "summary": "Your movement doesn't provoke Opportunity Attacks for the rest of the turn."
+  },
+  {
+   "economy": "action",
+   "name": "Dodge",
+   "summary": "Until your next turn, attacks by anyone you can see have Disadvantage against you, and you have Advantage on DEX saves."
+  },
+  {
+   "economy": "action",
+   "name": "Help",
+   "summary": "Give an ally Advantage on their next check with a skill or tool you're proficient in, or on the next attack against an enemy within 5 ft of you."
+  },
+  {
+   "economy": "action",
+   "name": "Hide",
+   "summary": "DC 15 Dexterity (Stealth) check while heavily obscured or behind Three-Quarters or Total Cover. You're Invisible while hidden."
+  },
+  {
+   "economy": "action",
+   "name": "Influence",
+   "summary": "Urge a creature to do something; if it hesitates, make a Charisma check or a Wisdom (Animal Handling) check."
+  },
+  {
+   "economy": "action",
+   "name": "Ready",
+   "summary": "Choose a trigger and an action (or a spell, or a move) to take as a Reaction when it happens."
+  },
+  {
+   "economy": "action",
+   "name": "Search",
+   "summary": "Make a Wisdom check to notice something: Insight, Medicine, Perception or Survival."
+  },
+  {
+   "economy": "action",
+   "name": "Study",
+   "summary": "Make an Intelligence check to recall or work out something: Arcana, History, Investigation, Nature or Religion."
+  },
+  {
+   "economy": "action",
+   "name": "Utilize",
+   "summary": "Use an object that needs an action."
+  },
+  {
+   "economy": "bonus",
+   "name": "Light weapon attack",
+   "summary": "After attacking with a Light weapon, attack with a different Light weapon (no ability modifier to its damage)."
+  },
+  {
+   "economy": "reaction",
+   "name": "Opportunity Attack",
+   "summary": "One melee attack when a creature you can see leaves your reach."
+  }
+ ],
+ "subclassChoiceFeatures": {
+  "dnd2024:barbarian": "dnd2024:barbarian-subclass",
+  "dnd2024:bard": "dnd2024:bard-subclass",
+  "dnd2024:cleric": "dnd2024:cleric-subclass",
+  "dnd2024:druid": "dnd2024:druid-subclass",
+  "dnd2024:fighter": "dnd2024:fighter-subclass",
+  "dnd2024:monk": "dnd2024:monk-subclass",
+  "dnd2024:paladin": "dnd2024:paladin-subclass",
+  "dnd2024:ranger": "dnd2024:ranger-subclass",
+  "dnd2024:rogue": "dnd2024:rogue-subclass",
+  "dnd2024:sorcerer": "dnd2024:sorcerer-subclass",
+  "dnd2024:warlock": "dnd2024:warlock-subclass",
+  "dnd2024:wizard": "dnd2024:wizard-subclass"
+ }
+}

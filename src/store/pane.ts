@@ -15,11 +15,11 @@ import { loadVisitView, saveVisitView, sessionScope } from '../utils/visitLayers
 import { sharedStore } from './shared'
 import { forEachPane } from './paneRegistry'
 import type { PaneStoreApi } from './paneRegistry'
-import { newTabId, locationView, samePlace, type Location } from './location'
+import { newTabId, locationView, samePlace, type Location, type CampaignSubView } from './location'
 import { loadWorkspace } from './workspacePersist'
 import { paneIdOf, getPane, type PaneId } from './paneRegistry'
 import { finishAnimatedPick, importVTTWithFrame } from '../utils/mapAnimation'
-import { mapDefaults } from '../utils/mapDefaults'
+import { newFeatureColor } from '../utils/mapDefaults'
 import { moduleOnNow } from '../modules/current'
 
 export type View = 'campaigns' | 'campaign' | 'session' | 'wiki' | 'dm-notes' | 'loot-tables' | 'relations' | 'timeline' | 'soundboard'
@@ -32,7 +32,7 @@ export type View = 'campaigns' | 'campaign' | 'session' | 'wiki' | 'dm-notes' | 
  * back would silently reset the filter.
  */
 export interface TabViewState {
-  campaignSubView: 'hub' | 'sessions' | 'rules' | 'players'
+  campaignSubView: CampaignSubView
   wikiFilter: ArticleType | 'all'
   wikiSearch: string
   wikiTagFilter: string | null
@@ -60,8 +60,8 @@ export interface PaneSlice {
   // Navigation
   view: View
   setView: (v: View) => void
-  campaignSubView: 'hub' | 'sessions' | 'rules' | 'players'
-  setCampaignSubView: (v: 'hub' | 'sessions' | 'rules' | 'players') => void
+  campaignSubView: CampaignSubView
+  setCampaignSubView: (v: CampaignSubView) => void
   navigateToSessionById: (sessionId: number) => Promise<void>
 
   // Tabs. Only the active tab is materialised into the pane; the rest are
@@ -765,7 +765,7 @@ export function createPaneStore() {
       // On an attached article map, new POIs belong to this session's visit
       // layer; on session-owned maps layer_id stays null.
       const layer_id = currentMap.attached ? currentMap.layer_id ?? null : null
-      const poi = await window.api.createPOI({ map_id: currentMap.id, label: 'New Point of Interest', x, y, layer_id, color: mapDefaults.get().pinColor })
+      const poi = await window.api.createPOI({ map_id: currentMap.id, label: 'New Point of Interest', x, y, layer_id, color: newFeatureColor() })
       set(s => ({ pois: [...s.pois, poi], selectedPOI: poi, poiPanelOpen: true }))
     },
 
@@ -846,6 +846,8 @@ export function createPaneStore() {
         tracks:         updated.tracks,
         loot_table:     updated.loot_table,
         loot_table_id:  updated.loot_table_id,
+        minor:          updated.minor,
+        source:         updated.source,
         updated_at:     updated.updated_at,
       } : a
       sharedStore.setState(s => ({ allArticles: s.allArticles.map(patch) }))
@@ -975,6 +977,8 @@ export function createPaneStore() {
         tracks:         updated.tracks,
         loot_table:     updated.loot_table,
         loot_table_id:  updated.loot_table_id,
+        minor:          updated.minor,
+        source:         updated.source,
         updated_at:     updated.updated_at,
       } : a),
       // Tab titles are derived from allArticles at render time, so a rename

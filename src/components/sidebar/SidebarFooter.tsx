@@ -1,11 +1,12 @@
 // path: src/components/sidebar/SidebarFooter.tsx
 // A slim bar of buttons, replacing the six full-width setting rows the sidebar
-// used to end with. The first two open SettingsModal, each landing on the tab
-// it used to be a popover for; the third toggles the table (VTT) cast panel,
-// which is its own floating widget rather than a settings tab because it is
-// used *during* play. The version sits in the tail.
+// used to end with. The first opens SettingsModal (Backup & restore is its Data
+// tab; the footer's own shortcut to it was removed 2026-12-07). The second
+// toggles the players' screen (VTT "table") panel, which is its own floating
+// widget rather than a settings tab because it is used *during* play. A dot on
+// it says the players can see a map right now. The version sits in the tail.
 import { useState } from 'react'
-import { Database, Settings, PanelLeftClose, Tv } from 'lucide-react'
+import { Settings, PanelLeftClose, ScreenShare } from 'lucide-react'
 import { useStore } from '../../store/store'
 import { useModules } from '../../modules/useModules'
 
@@ -19,6 +20,7 @@ export default function SidebarFooter({ rail = false, version = '', onCollapse }
   const setSettingsTab = useStore(s => s.setSettingsTab)
   const setTableCastOpen = useStore(s => s.setTableCastOpen)
   const tableCastOpen = useStore(s => s.tableCastOpen)
+  const showing = useStore(s => (s.tableStatus.open && s.castMapId != null ? s.castMapName : null))
   // The table panel is the Table module's; isOn also needs Maps for it.
   const tableOn = useModules().isOn('table')
 
@@ -28,14 +30,12 @@ export default function SidebarFooter({ rail = false, version = '', onCollapse }
         icon={<Settings size={15} />} title="Appearance & settings"
         onClick={() => setSettingsTab('appearance')}
       />
-      <FooterButton
-        icon={<Database size={15} />} title="Backup & restore"
-        onClick={() => setSettingsTab('data')}
-      />
       {tableOn && (
         <FooterButton
-          icon={<Tv size={15} />} title="Table / player screen"
+          icon={<ScreenShare size={15} />}
+          title={showing ? `Players' screen — showing ${showing}` : "Players' screen"}
           active={tableCastOpen}
+          dot={showing != null}
           onClick={() => setTableCastOpen(!tableCastOpen)}
         />
       )}
@@ -69,12 +69,14 @@ export default function SidebarFooter({ rail = false, version = '', onCollapse }
   )
 }
 
-function FooterButton({ icon, title, onClick, active = false }: {
+function FooterButton({ icon, title, onClick, active = false, dot = false }: {
   icon: React.ReactNode
   title: string
   onClick: () => void
   /** Lit while the thing this opens is on screen. */
   active?: boolean
+  /** A small accent dot in the corner: something is live. */
+  dot?: boolean
 }) {
   const [hovered, setHovered] = useState(false)
   return (
@@ -84,15 +86,22 @@ function FooterButton({ icon, title, onClick, active = false }: {
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       style={{
-        width: 30, height: 30, flexShrink: 0,
+        position: 'relative', width: 30, height: 30, flexShrink: 0,
         display: 'flex', alignItems: 'center', justifyContent: 'center',
-        background: hovered || active ? 'var(--bg-hover)' : 'transparent',
+        // Open = an accent tint, so it reads as "on" rather than just hovered.
+        background: active ? 'color-mix(in srgb, var(--gold) 14%, transparent)' : hovered ? 'var(--bg-hover)' : 'transparent',
         border: 'none', borderRadius: 'var(--radius-sm)', cursor: 'pointer',
         color: hovered || active ? 'var(--gold)' : 'var(--text-muted)',
         transition: 'background var(--transition), color var(--transition)',
       }}
     >
       {icon}
+      {dot && (
+        <span style={{
+          position: 'absolute', top: 5, right: 5, width: 6, height: 6, borderRadius: '50%',
+          background: 'var(--gold)', boxShadow: '0 0 0 2px var(--bg-surface)',
+        }} />
+      )}
     </button>
   )
 }

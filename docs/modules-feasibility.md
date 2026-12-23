@@ -71,7 +71,7 @@ module.
 | **Core: Sessions** | Sessions list, arcs, session notes, **text scenes**, session links | ~2.1k | — | — |
 | **Maps** | Session maps, location-article maps, campaign world map / map hub, pins, shapes and regions, visit layers, travel measure, party trail card, map search results | ~8.6k | — | Rules & Combat, Random Tables, Player Pages, Table |
 | **Table / VTT** | Cast window, walls / fog, grid calibration, VTT import | ~3.3k | **Maps** | — |
-| **Rules & Combat** | Stat blocks (character, PC, creature variants), item stat blocks, spell links and cards, stat-block overlay windows, CR/XP, combat tracker, encounter balance, starter monsters | ~3.4k + data | — (the combat tracker needs Maps) | Maps, Random Tables |
+| **Rules & Combat** | Stat blocks (character, PC, creature variants), item stat blocks, spell links and cards, stat-block overlay windows, CR/XP, combat tracker, encounter balance | ~3.4k + data | — (the combat tracker needs Maps) | Maps, Random Tables |
 | **Random Tables** | Random Tables page, loot sections on articles and pins, loot rolling | ~1.5k | — | Maps, Rules & Combat |
 | **DM Notes** | DM Notes page, notes search group | ~1.3k | — | — |
 | **Webs** | Webs page, the article Connections / Affiliations / Member count sections, "Show in web" | ~5.4k | — | — |
@@ -314,7 +314,7 @@ layout, so it should stay. Sound and spell links in text go inert, as in
 | Piece | Recommendation |
 |---|---|
 | Sound library | Stays app-wide. |
-| Settings → Maps & Table tab | Stays visible: these are app preferences. |
+| Settings → Maps & Screen tab | Stays visible: these are app preferences. |
 | `SoundboardWidget` | Deliberately keeps playing across the campaign. On switching into a campaign with Soundboard off, the music **fades out and stops**: the widget is hidden there, so nothing could stop it otherwise. |
 | `TableCastPanel` (App-level) | Hides when the current campaign has Maps or Table off. Like the soundboard, a cast would then have nothing left to stop it, so entering such a campaign also blanks the players' screen and closes the table window (built in stage 3). |
 
@@ -353,8 +353,8 @@ is **Player Portal**.
 
 | Owned by | What |
 |---|---|
-| Player Portal (`players`) | The Players page (sidebar row, hub docks, Codex foot row; a tab left on it shows the module-off placeholder), audience pills and track eyes, the DM-only toolbar button, pin/region audience rows, "Given to" on item articles, "Written by" player notes on PC pages |
-| Rules & Combat (`rules`) | The Game Rules page (same placement rules as Players), the Party card on the Players page, the build panel on PC pages (it needs Player Portal too), the bestiary picker |
+| Player Portal (`players`) | The Players tab of Campaign settings (a settings tab left on it shows the module-off placeholder), audience pills and track eyes, the DM-only toolbar button, pin/region audience rows, "Given to" on item articles, "Written by" player notes on PC pages |
+| Rules & Combat (`rules`) | The Game Rules tab of Campaign settings (same placement rules as Players), the Rulings page (sidebar row, hub docks, Codex foot row), the Party card on the Players tab, the build panel on PC pages (it needs Player Portal too), the bestiary picker |
 
 **What a push leaves out** (§5.8, now in `projectPlayers`):
 

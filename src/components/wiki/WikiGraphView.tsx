@@ -10,7 +10,7 @@ import ReactFlow, { Background, BackgroundVariant, Controls, Handle, Position, N
 // @ts-ignore
 import 'reactflow/dist/style.css'
 import { forceSimulation, forceLink, forceManyBody, forceX, forceY, forceCollide } from 'd3-force'
-import { Network, X, LayoutGrid, Unlink, Plus, Minus, Clock, Target, SlidersHorizontal, RotateCcw } from 'lucide-react'
+import { Network, X, LayoutGrid, Unlink, Plus, Minus, Target, SlidersHorizontal, RotateCcw, Feather, Library } from 'lucide-react'
 import type { LinkGraph, ArticleType } from '../../types'
 import { ARTICLE_TYPE_COLORS } from '../../constants/articleTypes'
 import {
@@ -23,6 +23,7 @@ import { useMenuClose } from '../../hooks/useMenuClose'
 import { useContextMenu, useMenuCtx } from '../../hooks/useContextMenu'
 import { buildArticleMenu } from '../../utils/contextMenus'
 import { useArticleHoverCard } from '../../hooks/useArticleHoverCard'
+import { useLocalPref } from '../../hooks/useLocalPref'
 
 interface LayoutNode {
   id: number          // article id, or a negative synthetic id for ghosts
@@ -32,14 +33,12 @@ interface LayoutNode {
 
   degree: number
   ghost: boolean
-  updatedAt?: string  // article's last-edited timestamp (undefined for ghosts)
   x: number
   y: number
 }
 
 const nodeRadius = (degree: number) => 7 + Math.min(11, degree * 1.5)
 const GHOST_COLOR = '#8a7a5a'    // muted warm gray for broken-link placeholders
-const RECENCY_COLOR = '#ff952b'  // hot amber — the fresh end of the recency ramp
 
 // ── Force-layout tuning ──────────────────────────────────────────────────────────
 // The d3-force simulation is static (pre-settled with .tick, then .stop), so these
@@ -97,24 +96,6 @@ function loadForceParams(): ForceParams {
   return { ...DEFAULT_FORCE }
 }
 
-// ── Recency heat ────────────────────────────────────────────────────────────────
-// When the recency lens is on, node color encodes how recently the article was
-// edited — freshest = hot amber, stalest = cold slate-blue — so neglected corners
-// of the wiki visibly fade. Wide hue+brightness swing (not just a tint) so it
-// reads at a glance instead of blending into the rest of the palette.
-const RECENCY_FRESH = [255, 149, 43]    // #ff952b — hot amber
-const RECENCY_STALE = [58, 66, 92]      // #3a425c — cold slate-blue
-
-// Percentile rank (0 = stalest, 1 = freshest) rather than raw-timestamp min/max —
-// campaigns tend to have a burst of recent edits and a long flat tail of old
-// articles, which washes a linear scale out to one color. Rank spreads the full
-// gradient evenly across whatever nodes are actually visible.
-function recencyColor(f: number | null | undefined): string {
-  if (f == null) return '#8a8a8a'
-  const c = RECENCY_STALE.map((sv, i) => Math.round(sv + (RECENCY_FRESH[i] - sv) * f))
-  return '#' + c.map(v => v.toString(16).padStart(2, '0')).join('')
-}
-
 // ── Custom node ────────────────────────────────────────────────────────────────
 
 interface GraphNodeData {
@@ -125,7 +106,6 @@ interface GraphNodeData {
   ghost: boolean
   dim: boolean
   highlight: boolean
-  recency: boolean   // recency lens active — fills solid instead of a faint tint
 }
 
 // Invisible centered handles so edges run node-center to node-center.
@@ -150,12 +130,10 @@ function WikiGraphNode({ data }: NodeProps<GraphNodeData>) {
         position: 'relative',
         width: data.r * 2, height: data.r * 2, borderRadius: '50%',
         // Ghosts are hollow with a dashed outline — a "missing article" placeholder.
-        // Recency mode fills solid (it's a single hue axis, needs the saturation
-        // to read) — type mode stays a faint tint since hue alone distinguishes it.
-        background: data.ghost ? 'transparent'
-          : data.color + (data.recency ? (data.highlight ? 'ff' : 'd9') : (data.highlight ? '55' : '2e')),
-        border: `${data.recency ? 2 : 1.5}px ${data.ghost ? 'dashed' : 'solid'} ${data.color}`,
-        boxShadow: data.highlight ? `0 0 10px ${data.color}66` : data.recency ? `0 0 6px ${data.color}40` : 'none',
+        // Articles get a faint tint of their type colour, since hue alone tells them apart.
+        background: data.ghost ? 'transparent' : data.color + (data.highlight ? '55' : '2e'),
+        border: `1.5px ${data.ghost ? 'dashed' : 'solid'} ${data.color}`,
+        boxShadow: data.highlight ? `0 0 10px ${data.color}66` : 'none',
         transition: 'box-shadow 120ms ease',
         display: 'flex', alignItems: 'center', justifyContent: 'center',
       }}>
@@ -328,9 +306,6 @@ export default function WikiGraphView({ onSwitchToList, onCreateArticle, initial
   const [showGhosts, setShowGhosts] = useState(() => localStorage.getItem('wiki-graph-ghosts') !== 'off')
   const [orphanOnly, setOrphanOnly] = useState(false)
   const toggleGhosts = () => setShowGhosts(v => { localStorage.setItem('wiki-graph-ghosts', v ? 'off' : 'on'); return !v })
-  // Recency lens: recolor nodes by last-edited age instead of by article type.
-  const [recencyOn, setRecencyOn] = useState(() => localStorage.getItem('wiki-graph-recency') === 'on')
-  const toggleRecency = () => setRecencyOn(v => { localStorage.setItem('wiki-graph-recency', v ? 'off' : 'on'); return !v })
   // Adjustable force-layout params (see ForceParams). Persisted so a tuned layout
   // survives reloads; changing any of them re-runs the simulation below.
   const [force, setForce] = useState<ForceParams>(loadForceParams)
@@ -345,10 +320,10 @@ export default function WikiGraphView({ onSwitchToList, onCreateArticle, initial
   const clickTimer = useRef<any>(null)
   // Article types removed from the graph entirely (not just dimmed) — dropped
   // before the force layout runs, so it re-settles without them. Shared control;
-  // creatures are excluded by default here (usually a bestiary, rarely linked).
+  // nothing hidden by default. (Creatures used to be: the SRD ones nothing links
+  // to wait behind their own toggle now, so the ones you've woven in show.)
   const { excluded: excludedTypes, toggle: toggleTypeExcluded, clear: clearExcludedTypes } = useExcludedTypes(
-    'wiki-graph-excluded-types',
-    () => localStorage.getItem('wiki-graph-creatures') === 'shown' ? new Set() : new Set(['creature']),
+    'wiki-graph-excluded-types', () => new Set(),
   )
   // A hidden type can't remain the active highlight filter.
   useEffect(() => {
@@ -372,18 +347,46 @@ export default function WikiGraphView({ onSwitchToList, onCreateArticle, initial
     return () => { cancelled = true }
   }, [currentCampaign?.id, reloadNonce])
 
-  // Visible article ids (after type exclusion).
-  const visibleIds = useMemo(
-    () => new Set((graph?.nodes ?? []).filter(n => !excludedTypes.has(n.article_type)).map(n => n.id)),
+  // Minor articles (stand-ins for web nodes) follow the wiki list's own Minor
+  // toggle — one shared preference, so switching views keeps the choice.
+  const [showMinor, setShowMinor] = useLocalPref('wiki-list-show-minor', false)
+  const minorCount = useMemo(
+    () => (graph?.nodes ?? []).filter(n => n.minor && !excludedTypes.has(n.article_type)).length,
     [graph, excludedTypes],
   )
+
+  // SRD articles nothing links to yet are reference, not part of the web of
+  // your setting: they'd only be loose dots, so they wait behind the SRD toggle.
+  // One you've linked (a Habitat, a [[link]]) shows like any article.
+  const linkedIds = useMemo(() => {
+    const ids = new Set<number>()
+    for (const e of graph?.edges ?? []) { ids.add(e.from); ids.add(e.to) }
+    return ids
+  }, [graph])
+  const [showLooseSrd, setShowLooseSrd] = useLocalPref('wiki-graph-show-srd', false)
+  const looseSrdCount = useMemo(
+    () => (graph?.nodes ?? []).filter(n => n.source === 'srd' && !linkedIds.has(n.id)
+      && !excludedTypes.has(n.article_type) && (showMinor || !n.minor)).length,
+    [graph, linkedIds, excludedTypes, showMinor],
+  )
+
+  // The article nodes drawn: every type not excluded, minor articles only while
+  // the Minor toggle is on, and unlinked SRD ones only while the SRD toggle is.
+  const shownNodes = useMemo(() => {
+    if (!graph) return []
+    return graph.nodes.filter(n => !excludedTypes.has(n.article_type) && (showMinor || !n.minor)
+      && (showLooseSrd || n.source !== 'srd' || linkedIds.has(n.id)))
+  }, [graph, excludedTypes, showMinor, showLooseSrd, linkedIds])
+
+  // Visible article ids (after type exclusion).
+  const visibleIds = useMemo(() => new Set(shownNodes.map(n => n.id)), [shownNodes])
 
   // Run the force layout. Re-runs when type exclusion or the ghost toggle change
   // what's laid out. Ghost nodes get negative synthetic ids and are positioned by
   // the same simulation (via ghost edges to their referencing articles).
   useEffect(() => {
     if (!graph) return
-    const nodes = graph.nodes.filter(n => !excludedTypes.has(n.article_type))
+    const nodes = shownNodes
     const idSet = new Set(nodes.map(n => n.id))
     const edges = graph.edges.filter(e => idSet.has(e.from) && idSet.has(e.to))
     const degree = new Map<number, number>()
@@ -401,7 +404,7 @@ export default function WikiGraphView({ onSwitchToList, onCreateArticle, initial
         const sources = g.sources.filter(id => idSet.has(id))
         if (sources.length === 0) continue
         const id = gid--
-        ghostSim.push({ id, title: g.title, articleType: '', tagText: '', degree: 0, ghost: true, updatedAt: undefined })
+        ghostSim.push({ id, title: g.title, articleType: '', tagText: '', degree: 0, ghost: true })
         for (const s of sources) gLinks.push({ from: s, to: id })
       }
     }
@@ -410,7 +413,7 @@ export default function WikiGraphView({ onSwitchToList, onCreateArticle, initial
       ...nodes.map(n => ({
         id: n.id, title: n.title, articleType: n.article_type,
         tagText: `${n.tags ?? ''} ${(n.webs ?? []).join(' ')}`.toLowerCase(),
-        degree: degree.get(n.id) ?? 0, ghost: false, updatedAt: n.updated_at,
+        degree: degree.get(n.id) ?? 0, ghost: false,
       })),
       ...ghostSim,
     ]
@@ -423,11 +426,11 @@ export default function WikiGraphView({ onSwitchToList, onCreateArticle, initial
       .force('collide', forceCollide().radius((d: any) => nodeRadius(d.degree) + force.collide))
       .stop()
       .tick(300)
-    setLayout(simNodes.map(n => ({ id: n.id, title: n.title, articleType: n.articleType, tagText: n.tagText, degree: n.degree, ghost: n.ghost, updatedAt: n.updatedAt, x: n.x, y: n.y })))
+    setLayout(simNodes.map(n => ({ id: n.id, title: n.title, articleType: n.articleType, tagText: n.tagText, degree: n.degree, ghost: n.ghost, x: n.x, y: n.y })))
     setLinks(edges)
     setGhostLinks(gLinks)
     setLoaded(true)
-  }, [graph, excludedTypes, showGhosts, force])
+  }, [graph, shownNodes, showGhosts, force])
 
   // Adjacency for hover highlighting — spans real and ghost edges so hovering
   // any node lights everything connected to it.
@@ -442,18 +445,6 @@ export default function WikiGraphView({ onSwitchToList, onCreateArticle, initial
     for (const e of ghostLinks) add(e.from, e.to)
     return m
   }, [links, ghostLinks])
-
-  // Percentile rank (0 = stalest, 1 = freshest) of each article's last edit
-  // among the currently visible ones — drives the recency lens.
-  const recencyRank = useMemo(() => {
-    const entries = layout.filter(n => !n.ghost && n.updatedAt)
-      .map(n => ({ id: n.id, t: Date.parse(n.updatedAt!) }))
-      .filter(e => !Number.isNaN(e.t))
-      .sort((a, b) => a.t - b.t)
-    const m = new Map<number, number>()
-    entries.forEach((e, i) => m.set(e.id, entries.length > 1 ? i / (entries.length - 1) : 1))
-    return m
-  }, [layout])
 
   // Focus neighborhood: BFS out from the focused node over the same adjacency
   // used for hover, capped at focusDepth hops. Empty when nothing is focused.
@@ -516,15 +507,12 @@ export default function WikiGraphView({ onSwitchToList, onCreateArticle, initial
       position: { x: n.x - NODE_W / 2, y: n.y - nodeRadius(n.degree) },
       data: {
         title: n.title,
-        color: n.ghost ? GHOST_COLOR
-          : recencyOn ? recencyColor(recencyRank.get(n.id))
-          : ARTICLE_TYPE_COLORS[n.articleType] ?? '#8a8a8a',
+        color: n.ghost ? GHOST_COLOR : ARTICLE_TYPE_COLORS[n.articleType] ?? '#8a8a8a',
         r: nodeRadius(n.degree),
         degree: n.degree,
         ghost: n.ghost,
         dim: false,
         highlight: false,
-        recency: recencyOn && !n.ghost,
       } satisfies GraphNodeData,
     })))
     const mk = (e: { from: number; to: number }, i: number, kind: EdgeKind) => ({
@@ -539,7 +527,7 @@ export default function WikiGraphView({ onSwitchToList, onCreateArticle, initial
       ...links.map((e, i) => mk(e, i, 'real')),
       ...ghostLinks.map((e, i) => mk(e, i, 'ghost')),
     ])
-  }, [layout, links, ghostLinks, recencyOn, recencyRank])
+  }, [layout, links, ghostLinks])
 
   useEffect(() => {
     const q = search.trim().toLowerCase()
@@ -596,7 +584,7 @@ export default function WikiGraphView({ onSwitchToList, onCreateArticle, initial
         }
       })
     })
-  }, [layout, neighbors, typeFilter, search, searchFields, hoverId, orphanOnly, focusSet, recencyOn, recencyRank])
+  }, [layout, neighbors, typeFilter, search, searchFields, hoverId, orphanOnly, focusSet])
 
   const articleNodes = useMemo(() => layout.filter(n => !n.ghost), [layout])
   // Articles the current query hits — surfaced next to the field toggles so a
@@ -668,6 +656,7 @@ export default function WikiGraphView({ onSwitchToList, onCreateArticle, initial
             value={search} onChange={setSearch}
             fields={searchFields} onFieldsChange={setSearchFields}
             matchCount={matchCount}
+            below={<TypeVisibilityMenu excluded={excludedTypes} onToggle={toggleTypeExcluded} onClear={clearExcludedTypes} align="left" />}
           />
           <ToolbarDivider />
           <WikiTypeFilters excluded={excludedTypes} value={typeFilter} onChange={setTypeFilter} />
@@ -683,20 +672,36 @@ export default function WikiGraphView({ onSwitchToList, onCreateArticle, initial
               </button>
             </>
           )}
-          {articleNodes.length > 0 && (
+          {minorCount > 0 && (
             <>
               <ToolbarDivider />
               <button
-                onClick={toggleRecency}
-                title="Recency lens: color nodes by last edited — fresh work glows amber, neglected corners turn cold"
-                style={toolbarPillStyle(recencyOn, RECENCY_COLOR)}>
-                <Clock size={11} /> Recency
+                onClick={() => setShowMinor(!showMinor)}
+                title={showMinor
+                  ? 'Hide minor articles — the stand-ins for people and things in webs'
+                  : 'Show minor articles — the stand-ins for people and things in webs'}
+                style={toolbarPillStyle(showMinor)}>
+                <Feather size={11} /> Minor
+                <span style={pillCountStyle()}>{minorCount}</span>
+              </button>
+            </>
+          )}
+          {looseSrdCount > 0 && (
+            <>
+              <ToolbarDivider />
+              <button
+                onClick={() => setShowLooseSrd(!showLooseSrd)}
+                title={showLooseSrd
+                  ? 'Hide the SRD creatures nothing links to yet. Linked ones always show.'
+                  : 'Show the SRD creatures nothing links to yet. Linked ones always show.'}
+                style={toolbarPillStyle(showLooseSrd)}>
+                <Library size={11} /> SRD
+                <span style={pillCountStyle()}>{looseSrdCount}</span>
               </button>
             </>
           )}
           <ToolbarDivider />
           <ForcePanel force={force} setForce={setForce} />
-          <TypeVisibilityMenu excluded={excludedTypes} onToggle={toggleTypeExcluded} onClear={clearExcludedTypes} />
         </div>
       </div>
 
@@ -827,14 +832,8 @@ export default function WikiGraphView({ onSwitchToList, onCreateArticle, initial
         })()}
 
         {/* Legend — only for the overlays whose meaning isn't obvious */}
-        {loaded && ((showGhosts && ghostCount > 0) || (recencyOn && recencyRank.size > 0)) && (
+        {loaded && showGhosts && ghostCount > 0 && (
           <div style={{ position: 'absolute', left: 12, bottom: 12, display: 'flex', flexDirection: 'column', gap: 5, background: 'color-mix(in srgb, var(--bg-elevated) 92%, transparent)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '7px 10px', pointerEvents: 'none' }}>
-            {recencyOn && recencyRank.size > 0 && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 11, color: 'var(--text-muted)' }}>
-                <span style={{ width: 26, height: 8, borderRadius: 99, background: `linear-gradient(90deg, rgb(${RECENCY_STALE.join(',')}), rgb(${RECENCY_FRESH.join(',')}))` }} />
-                Recency — stale → freshly edited
-              </div>
-            )}
             {showGhosts && ghostCount > 0 && (
               <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 11, color: 'var(--text-muted)' }}>
                 <svg width="26" height="12"><circle cx="6" cy="6" r="5" fill="none" stroke={GHOST_COLOR} strokeWidth="1.5" strokeDasharray="3 2" /><line x1="12" y1="6" x2="26" y2="6" stroke={GHOST_COLOR} strokeWidth="1" strokeDasharray="4 3" /></svg>

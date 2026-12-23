@@ -2,6 +2,15 @@
 import { ipcMain } from 'electron'
 import { db } from '../db'
 import { deriveRelationsForNode, deriveHierarchyForNode, syncHierarchyForWeb, syncFactionForNode, syncFactionForWeb } from '../relationsSync'
+import { ensureNodeArticles, isSpentPlaceholder } from '../webArticles'
+import { deleteArticle } from './articles'
+
+// Deletes the minor articles among `ids` that only stood in for nodes now gone.
+function dropSpentPlaceholders(ids: (number | null | undefined)[]) {
+  for (const id of new Set(ids)) {
+    if (id != null && isSpentPlaceholder(id)) deleteArticle(id)
+  }
+}
 
 export function registerRelationIPC() {
 
@@ -51,13 +60,17 @@ export function registerRelationIPC() {
   })
 
   ipcMain.handle('relation-webs:delete', (_e, id: number) => {
+    const members = db.prepare('SELECT article_id FROM relation_nodes WHERE web_id = ?').all(id) as { article_id: number | null }[]
     db.prepare('DELETE FROM relation_webs WHERE id = ?').run(id)
+    // The web's own stand-ins go with it; anyone also in another web, or
+    // written about since, stays.
+    dropSpentPlaceholders(members.map(m => m.article_id))
   })
 
   ipcMain.handle('relation-webs:get-data', (_e, webId: number) => {
     const nodes = db.prepare(`
       SELECT n.id, n.web_id, n.article_id, n.label, n.node_type, n.rank_id, n.frame, n.pos_x, n.pos_y,
-             a.title AS article_title, a.article_type, a.tracks, a.portrait_image
+             a.title AS article_title, a.article_type, a.tracks, a.portrait_image, a.minor AS article_minor
       FROM relation_nodes n
       LEFT JOIN articles a ON a.id = n.article_id
       WHERE n.web_id = ?
@@ -85,23 +98,29 @@ export function registerRelationIPC() {
   // ── Relation Nodes ────────────────────────────────────────────────────────────
 
   ipcMain.handle('relation-nodes:create', (_e, data: any) => {
+    // `article_type` isn't a node column: it's the type of the minor article a
+    // node without one gets (the web's default when absent).
+    const { article_type: newArticleType, ...row } = data ?? {}
     const result = db.prepare(`
       INSERT INTO relation_nodes (web_id, article_id, label, node_type, rank_id, frame, pos_x, pos_y)
       VALUES (@web_id, @article_id, @label, @node_type, @rank_id, @frame, @pos_x, @pos_y)
-    `).run({ article_id: null, node_type: 'person', rank_id: '', frame: '', pos_x: 100, pos_y: 100, ...data })
+    `).run({ article_id: null, node_type: 'person', rank_id: '', frame: '', pos_x: 100, pos_y: 100, ...row })
+    const nodeId = result.lastInsertRowid as number
 
-    db.prepare(`UPDATE relation_webs SET updated_at = datetime('now') WHERE id = ?`).run(data.web_id)
+    db.prepare(`UPDATE relation_webs SET updated_at = datetime('now') WHERE id = ?`).run(row.web_id)
     // A character dropped straight into a web already linked to a faction
-    // picks up that faction for free.
-    if (data.article_id) syncFactionForNode(result.lastInsertRowid as number)
+    // picks up that faction for free. A new name becomes a minor article,
+    // which does the same.
+    if (row.article_id) syncFactionForNode(nodeId)
+    else ensureNodeArticles({ nodeId }, newArticleType)
 
     const node = db.prepare(`
       SELECT n.id, n.web_id, n.article_id, n.label, n.node_type, n.rank_id, n.frame, n.pos_x, n.pos_y,
-             a.title AS article_title, a.article_type, a.tracks, a.portrait_image
+             a.title AS article_title, a.article_type, a.tracks, a.portrait_image, a.minor AS article_minor
       FROM relation_nodes n
       LEFT JOIN articles a ON a.id = n.article_id
       WHERE n.id = ?
-    `).get(result.lastInsertRowid) as any
+    `).get(nodeId) as any
 
     let vitality: string | null = null
     if (node?.tracks) {
@@ -115,16 +134,25 @@ export function registerRelationIPC() {
   ipcMain.handle('relation-nodes:update', (_e, id: number, data: any) => {
     const allowed = ['article_id', 'label', 'node_type', 'rank_id', 'frame', 'pos_x', 'pos_y']
     const clean = Object.fromEntries(Object.entries(data).filter(([k]) => allowed.includes(k)))
+    // Every node has an article: a node can be pointed at another one, never at none.
+    if ('article_id' in clean && clean.article_id == null) delete clean.article_id
     if (Object.keys(clean).length === 0) return null
+    const before = 'article_id' in clean
+      ? (db.prepare('SELECT article_id FROM relation_nodes WHERE id = ?').get(id) as any)?.article_id ?? null
+      : null
     const fields = Object.keys(clean).map(k => `${k} = @${k}`).join(', ')
     db.prepare(`UPDATE relation_nodes SET ${fields} WHERE id = @id`).run({ ...clean, id })
     // Re-pointing a node at a character counts as joining the web from here —
-    // same free-faction treatment as a brand new node.
-    if ('article_id' in clean) syncFactionForNode(id)
+    // same free-faction treatment as a brand new node. The stand-in it had is
+    // dropped if nothing else needs it.
+    if ('article_id' in clean) {
+      syncFactionForNode(id)
+      if (before !== clean.article_id) dropSpentPlaceholders([before])
+    }
 
     const node = db.prepare(`
       SELECT n.id, n.web_id, n.article_id, n.label, n.node_type, n.rank_id, n.frame, n.pos_x, n.pos_y,
-             a.title AS article_title, a.article_type, a.tracks, a.portrait_image
+             a.title AS article_title, a.article_type, a.tracks, a.portrait_image, a.minor AS article_minor
       FROM relation_nodes n
       LEFT JOIN articles a ON a.id = n.article_id
       WHERE n.id = ?
@@ -144,9 +172,11 @@ export function registerRelationIPC() {
   })
 
   ipcMain.handle('relation-nodes:delete', (_e, id: number) => {
-    const node = db.prepare('SELECT web_id FROM relation_nodes WHERE id = ?').get(id) as any
+    const node = db.prepare('SELECT web_id, article_id FROM relation_nodes WHERE id = ?').get(id) as any
     db.prepare('DELETE FROM relation_edges WHERE from_node_id = ? OR to_node_id = ?').run(id, id)
     db.prepare('DELETE FROM relation_nodes WHERE id = ?').run(id)
+    // A minor article that only stood in for this node goes with it.
+    dropSpentPlaceholders([node?.article_id])
     // Refresh the linked article's Leader track in case the deleted node was a
     // leader (no-op for non-hierarchy webs). Family relations are computed live.
     if (node?.web_id) syncHierarchyForWeb(node.web_id)
@@ -413,7 +443,7 @@ export function registerRelationIPC() {
 
     const allNodes = db.prepare(`
       SELECT n.id, n.web_id, n.article_id, n.label, n.node_type, n.rank_id, n.frame, n.pos_x, n.pos_y,
-             a.title AS article_title, a.article_type, a.tracks, a.portrait_image
+             a.title AS article_title, a.article_type, a.tracks, a.portrait_image, a.minor AS article_minor
       FROM relation_nodes n
       LEFT JOIN articles a ON a.id = n.article_id
       WHERE n.web_id = ?

@@ -66,7 +66,11 @@ export const ARTICLE_TRACKS: Partial<Record<ArticleType, Record<string, string[]
     Disposition:   ['Hostile', 'Neutral', 'Friendly'],
     Creature_Type: ['Beast', 'Dragon', 'Fiend', 'Celestial', 'Fey', 'Undead', 'Aberration', 'Humanoid', 'Construct', 'Elemental', 'Giant', 'Monstrosity', 'Ooze', 'Plant'],
     Size:          ['Tiny', 'Small', 'Medium', 'Large', 'Huge', 'Gargantuan'],
+    // Several entries (MULTI_TRACKS): the stock terrains, then your own Location
+    // articles (ARTICLE_BACKED_TRACKS) — "Forest, the Whispering Woods".
     Habitat:       ['Forest', 'Desert', 'Mountain', 'Swamp', 'Ocean', 'Underdark', 'Urban', 'Arctic', 'Plains'],
+    // Who they serve or run with: Faction articles, as on a character.
+    Faction:       [],
   },
   location: {
     State:  ['Discovered', 'Undiscovered', 'Destroyed', 'Abandoned'],
@@ -176,6 +180,8 @@ export const ARTICLE_BACKED_TRACKS: Record<string, ArticleType[]> = {
   Rivals:             ['character', 'playerCharacter', 'faction', 'religion'],
   // Merged with the standard species list rather than replacing it.
   Species:            ['creature'],
+  // A creature's: merged with the stock terrains the same way.
+  Habitat:            ['location'],
 }
 
 export function articleTypeLabel(type: ArticleType): string {

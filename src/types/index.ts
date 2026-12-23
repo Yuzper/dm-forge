@@ -1,6 +1,7 @@
 // path: src/types/index.ts
 import type { SpellDef } from '../../shared/rules/types'
 import type { CampaignRulesState, SpellEdition } from '../../shared/rules/campaignSpells'
+import type { HomebrewKind, HomebrewEntry } from '../../shared/rules/homebrew'
 
 export interface Campaign {
   id: number
@@ -267,7 +268,25 @@ export interface ArticleSummary {
   tracks: string
   loot_table: string
   loot_table_id: number | null
+  /** 1 = a minor article: it stands in for someone or something in a web and
+   *  the wiki list hides it until shown (electron/main/webArticles.ts). */
+  minor?: number
+  /** Where it came from: '' = written in this campaign, 'srd' = an SRD creature
+   *  the app brought in (from the Bestiary; electron/main/srdArticles.ts). */
+  source?: string
   created_at: string
+  updated_at: string
+}
+
+/** A creature article as the Bestiary view lists it (articles:creatures). */
+export interface CreatureArticle {
+  id: number
+  title: string
+  tracks: string
+  statblock: string
+  portrait_image: string | null
+  source: string
+  minor: number
   updated_at: string
 }
 
@@ -281,6 +300,11 @@ export interface Article extends ArticleSummary {
   track_visibility: string
   /** Hover-card framing of the preview image; '' = default. See utils/previewCrop. */
   preview_crop?: string
+  /** A character using a creature's stat block: that creature article, and its
+   *  variant's id ('' = the first). `statblock` then holds the creature's block,
+   *  resolved by the main process (electron/main/statblockLinks.ts). */
+  statblock_source_id?: number | null
+  statblock_variant?: string
 }
 
 // Per-track / per-milestone player visibility (companion to `tracks`).
@@ -332,7 +356,9 @@ export interface Clock {
 export interface LinkGraph {
   // `webs` = names of the relation webs this article is a node in. The wiki's
   // tag search counts those as tags, so the graph needs them to match the list.
-  nodes: { id: number; title: string; article_type: string; tags: string; webs: string[]; updated_at: string }[]
+  // `minor` = a stand-in for a web node, drawn only while the Minor toggle is on.
+  // `source` = 'srd' for an SRD creature; one nothing links to waits behind the SRD toggle.
+  nodes: { id: number; title: string; article_type: string; tags: string; webs: string[]; minor?: boolean; source?: string }[]
   edges: { from: number; to: number }[]
   ghosts: { title: string; sources: number[] }[]   // broken [[links]] → nonexistent titles
 }
@@ -362,6 +388,10 @@ export interface StatBlockEntry {
 export interface StatBlock {
   ac: number
   acNote: string
+  // Printed by the 2024 stat blocks: "+7", and what the creature carries.
+  // Optional: 2014 stat blocks have neither.
+  initiative?: string
+  gear?: string
   hp: number
   hpDice: { count: number; die: number; bonus: number }
   speed: string
@@ -710,6 +740,11 @@ export interface CreateArticleInput {
   substeps?: string
   rewards?: string
   track_visibility?: string
+  minor?: number
+  /** 'srd' for an SRD creature brought in by the app; see ArticleSummary.source. */
+  source?: string
+  statblock_source_id?: number | null
+  statblock_variant?: string
 }
 
 export interface CreateLootTableInput {
@@ -825,6 +860,7 @@ export interface ElectronAPI {
   getArticleBacklinks: (title: string, campaignId: number) => Promise<ArticleSummary[]>
   getArticlesHealth:   (campaignId: number) => Promise<WikiHealth>
   getArticleLinkGraph: (campaignId: number) => Promise<LinkGraph>
+  getCreatureArticles: (campaignId: number) => Promise<CreatureArticle[]>
   /** `skip` leaves result groups out for modules that are off ('notes' = DM Notes, 'pois' = Maps). */
   globalSearch:        (campaignId: number, query: string, opts?: { skip?: ('notes' | 'pois')[] }) => Promise<GlobalSearchResults>
   /** Opens a web link in the user's own browser. False = refused (not http/https/mailto). */
@@ -848,7 +884,7 @@ export interface ElectronAPI {
   selectImageFile: () => Promise<string | null>
   getImagePath:    (relativePath: string) => Promise<string>
   exportBackup:    (campaignId?: number | null) => Promise<{ success: boolean; path?: string; error?: string; canceled?: boolean; failedImages?: number }>
-  importBackup:    () => Promise<{ success: boolean; error?: string; canceled?: boolean; imported?: string[]; replaced?: string[]; skipped?: string[] }>
+  importBackup:    () => Promise<{ success: boolean; error?: string; canceled?: boolean; imported?: string[]; replaced?: string[]; skipped?: string[]; notes?: string[] }>
 
   checkForUpdates:    () => Promise<void>
   installUpdate:      () => Promise<void>
@@ -979,22 +1015,21 @@ export interface ElectronAPI {
   removeInventoryItem:   (id: number) => Promise<void>
   getPlayerNotesForArticle: (articleId: number) => Promise<PlayerNotesRow | null>
   getPlayerBuildForArticle: (articleId: number) => Promise<PlayerBuildRow | null>
-  markBuildReviewed:     (playerId: number) => Promise<void>
   /** Extra wizard spellbook places (copied spells) the DM allows this player; returns the stored value. */
   setSpellbookExtra:     (playerId: number, extra: number) => Promise<number>
   addBuildComment:       (campaignId: number, playerId: number, text: string) => Promise<{ success: boolean; comments?: BuildComment[]; error?: string }>
   deleteBuildComment:    (campaignId: number, playerId: number, commentId: number) => Promise<{ success: boolean; comments?: BuildComment[]; error?: string }>
 
-  // Rules: the DM's private rule packs (userData/rule-packs) and the party level
-  getRulePacks:          (campaignId?: number) => Promise<RulePacksInfo>
-  openRulePacksFolder:   () => Promise<string>
-  /** Writes a starter pack (my-pack.json, my-pack-2.json…) and shows it in the folder. */
-  newRulePack:           () => Promise<{ file: string; id: string; name: string }>
+  // Rules: the campaign's Game Rules, the books' content and the party level
+  getGameRules:          (campaignId?: number) => Promise<GameRulesInfo>
   setPartyLevel:         (campaignId: number, level: number | null) => Promise<number | null>
   setRuleBooks:          (campaignId: number, ids: string[] | null) => Promise<CampaignRulesState>
   setSpellRemoved:       (campaignId: number, spellId: string, removed: boolean) => Promise<CampaignRulesState>
+  setSubclassRemoved:    (campaignId: number, subclassId: string, removed: boolean) => Promise<CampaignRulesState>
   saveCustomSpell:       (campaignId: number, spell: Partial<SpellDef>) => Promise<{ spell: SpellDef; state: CampaignRulesState }>
   deleteCustomSpell:     (campaignId: number, spellId: string) => Promise<CampaignRulesState>
+  saveHomebrew:          (campaignId: number, kind: HomebrewKind, entry: unknown) => Promise<{ entry: HomebrewEntry; state: CampaignRulesState }>
+  deleteHomebrew:        (campaignId: number, entryId: string) => Promise<CampaignRulesState>
   /** Game Rules > Previous rulings. Saving sends the whole list and gets it back cleaned. */
   getRulings:            (campaignId: number) => Promise<Ruling[]>
   setRulings:            (campaignId: number, rulings: Ruling[]) => Promise<Ruling[]>
@@ -1113,6 +1148,7 @@ export interface PortalPullResult {
   changed?: number    // of those, how many changed since the last pull
   builds?: number
   buildsChanged?: number
+  sheets?: SyncedPcSheet[] // PC pages whose stat block took a newly saved build
 }
 
 // A player's character build as last pulled from the portal (shared/rules Build JSON).
@@ -1127,9 +1163,12 @@ export interface PlayerBuildRow {
   updated_at: string | null
   pulled_at: string
   comments: string                 // JSON BuildComment[]
-  reviewed_build: string | null    // the build when the DM last marked it reviewed
-  reviewed_version: number | null
+  synced_version: number | null    // the build version last written onto this page's stat block
 }
+
+// A finished build written onto a player-character page by a pull (electron/main/pcSheets.ts).
+// `patch` is the stat block fields that were replaced, so an open page can take them too.
+export interface SyncedPcSheet { articleId: number; title: string; player: string; version: number; patch: Partial<StatBlock> }
 
 // A DM comment on a player's build, as stored on the portal server.
 export interface BuildComment { id: number; build_version: number; text: string; created_at: string }
@@ -1137,10 +1176,9 @@ export interface BuildComment { id: number; build_version: number; text: string;
 /** A call the DM made at the table (Game Rules > Previous rulings). `at` is when it was written down (ISO). */
 export interface Ruling { id: string; text: string; at: string }
 
-export interface RulePacksInfo {
-  dir: string
-  files: { file: string; id?: string; name?: string; error?: string }[]
-  packs: any[]
+export interface GameRulesInfo {
+  packs: any[]                                 // the non-SRD books' subclasses, species, backgrounds, feats…
+  bookError: string | null                     // why those couldn't be read
   ruleset: string | null
   partyLevel: number | null
   partyLevelSet: boolean
@@ -1161,7 +1199,7 @@ export interface PortalPushResult {
     uploadedBytes: number
     imagesRemoved: number
   }
-  notes?: { notes: number; changed: number; builds: number; buildsChanged: number }   // pulled at the end of the push
+  notes?: { notes: number; changed: number; builds: number; buildsChanged: number; sheets?: SyncedPcSheet[] }   // pulled at the end of the push
   status?: PortalStatus
 }
 

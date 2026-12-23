@@ -2,6 +2,7 @@
 import { BrowserWindow, ipcMain } from 'electron'
 import path from 'path'
 import { db } from '../db'
+import { withLinkedStatblock } from '../statblockLinks'
 
 export function registerCombatIPC() {
 
@@ -16,7 +17,8 @@ export function registerCombatIPC() {
 
   ipcMain.handle('combat:get-creatures', (_e, encounterId: number) => {
     const rows = db.prepare(`
-      SELECT cc.*, a.title, a.statblock, a.loot_table, a.loot_table_id, a.article_type
+      SELECT cc.*, a.title, a.statblock, a.loot_table, a.loot_table_id, a.article_type,
+             a.statblock_source_id, a.statblock_variant
       FROM combat_creatures cc
       JOIN articles a ON a.id = cc.article_id
       WHERE cc.encounter_id = ?
@@ -28,8 +30,9 @@ export function registerCombatIPC() {
     return rows.map(r => ({
       ...r,
       is_dead: r.is_dead === 1,
-      // Variant statblock takes priority over article statblock
-      statblock:     r.variant_statblock     ?? r.statblock,
+      // Variant statblock takes priority over article statblock (for a
+      // character using a creature's stat block, that creature's, live)
+      statblock:     r.variant_statblock     ?? withLinkedStatblock(r).statblock,
       // Variant loot takes priority over article loot
       loot_table_id: r.variant_loot_table_id ?? r.loot_table_id,
       loot_table:    r.variant_loot_table    ?? r.loot_table,
@@ -70,7 +73,8 @@ export function registerCombatIPC() {
     )
 
     const row = db.prepare(`
-      SELECT cc.*, a.title, a.statblock, a.loot_table, a.loot_table_id, a.article_type
+      SELECT cc.*, a.title, a.statblock, a.loot_table, a.loot_table_id, a.article_type,
+             a.statblock_source_id, a.statblock_variant
       FROM combat_creatures cc
       JOIN articles a ON a.id = cc.article_id
       WHERE cc.id = ?
@@ -79,7 +83,7 @@ export function registerCombatIPC() {
     return {
       ...row,
       is_dead:       row.is_dead === 1,
-      statblock:     row.variant_statblock     ?? row.statblock,
+      statblock:     row.variant_statblock     ?? withLinkedStatblock(row).statblock,
       loot_table_id: row.variant_loot_table_id ?? row.loot_table_id,
       loot_table:    row.variant_loot_table     ?? row.loot_table,
       display_name:  row.variant_name           ?? row.title,

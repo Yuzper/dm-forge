@@ -1,5 +1,8 @@
 // path: src/components/TableCastPanel.tsx
-// The DM's control surface for the table screen.
+// The DM's control surface for the players' screen (internally "the table").
+//
+// Visual language (2026-12-08): plain words, no metaphor. "Players' screen",
+// "Show players", "Hide map"; the accent marks what the players can see now.
 //
 // It does not own the cast — the shared store does (see shared.ts), because a
 // map can be put on the table from the Cast button beside Contents on the
@@ -23,7 +26,7 @@
 // on the picture now rather than on a list beside it. See TableMinimap.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
-  Tv, X, Maximize2, Minimize2, Grid3x3, MonitorPlay, Ban,
+  ScreenShare, X, Maximize2, Minimize2, Grid3x3, EyeOff,
   Crosshair, AlertTriangle, DoorOpen, Users,
 } from 'lucide-react'
 import { useStore } from '../store/store'
@@ -34,7 +37,6 @@ import {
 import { POI_LABEL_SIZE_MAX, POI_LABEL_SIZE_MIN } from '../vtt/protocol'
 import { panToCentre, percentToImage, tableScale } from '../vtt/camera'
 import TableMinimap from './vtt/TableMinimap'
-import { castDefaults } from '../utils/castDefaults'
 import { useThrottledCommit } from '../hooks/useThrottledCommit'
 
 type Tab = 'play' | 'setup'
@@ -107,8 +109,8 @@ export default function TableCastPanel() {
     void window.api.vttStatus().then(setTableStatus)
     void window.api.vttListDisplays().then(ds => {
       setDisplays(ds)
-      const wantsMain = castDefaults.get().tableDisplay === 'primary'
-      setPickedDisplay(prev => prev ?? (wantsMain ? ds.find(d => d.primary)?.id : ds.find(d => !d.primary)?.id) ?? ds[0]?.id ?? null)
+      // A second display if there is one, else the only screen.
+      setPickedDisplay(prev => prev ?? ds.find(d => !d.primary)?.id ?? ds[0]?.id ?? null)
     })
     return window.api.onVTTStatus(setTableStatus)
   }, [setTableStatus])
@@ -247,10 +249,20 @@ export default function TableCastPanel() {
         display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px 8px 20px',
         borderBottom: '1px solid var(--border)', flexShrink: 0,
       }}>
-        <Tv size={14} style={{ color: 'var(--gold)' }} />
-        <span style={{ fontSize: 12, fontWeight: 600, letterSpacing: '0.04em' }}>Table</span>
-        <span style={{ marginLeft: 'auto', fontSize: 10, color: status.open ? 'var(--gold)' : 'var(--text-muted)' }}>
-          {status.open ? (status.fullscreen ? 'fullscreen' : 'windowed') : 'closed'}
+        <ScreenShare size={14} style={{ color: 'var(--gold)', flexShrink: 0 }} />
+        <span style={{ fontSize: 12, fontWeight: 600, letterSpacing: '0.04em', whiteSpace: 'nowrap' }}>Players&rsquo; screen</span>
+        {/* What the players see right now, in the accent when it is a map. */}
+        <span
+          title={status.open && castMapId != null ? `Your players see ${castMapName}` : undefined}
+          style={{
+            marginLeft: 'auto', minWidth: 0, fontSize: 10.5, padding: '1px 8px', borderRadius: 99,
+            overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
+            ...(status.open && castMapId != null
+              ? { background: 'color-mix(in srgb, var(--gold) 16%, transparent)', color: 'var(--gold)' }
+              : { background: 'var(--bg-hover)', color: 'var(--text-muted)' }),
+          }}
+        >
+          {!status.open ? 'closed' : castMapId != null ? `showing ${castMapName}` : 'blank'}
         </span>
         <button onClick={() => setTableCastOpen(false)} title="Close panel" className="btn btn-ghost btn-sm" style={ICON}>
           <X size={13} />
@@ -261,22 +273,28 @@ export default function TableCastPanel() {
       <div style={{ display: 'flex', gap: 6, padding: '8px 10px', borderBottom: '1px solid var(--border)', flexShrink: 0 }}>
         {!status.open ? (
           <button onClick={() => void window.api.vttOpen(pickedDisplay).then(setTableStatus)} className="btn btn-sm btn-primary" style={FILL}>
-            <MonitorPlay size={12} /> Open table
+            <ScreenShare size={12} /> Open players&rsquo; screen
           </button>
         ) : (
           <>
-            <button onClick={() => void window.api.vttClose().then(setTableStatus)} className="btn btn-sm" style={FILL}>Close</button>
-            <button onClick={() => void window.api.vttSetFullscreen(!status.fullscreen).then(setTableStatus)} className="btn btn-sm" style={FILL}>
-              {status.fullscreen ? <Minimize2 size={12} /> : <Maximize2 size={12} />}
-              {status.fullscreen ? 'Windowed' : 'Full'}
-            </button>
             <button
               onClick={blankTable}
               disabled={castMapId == null}
-              title={castMapId == null ? 'The table is already blank' : "Clear the players' screen"}
+              title={castMapId == null ? 'The players already see a blank screen' : "Take the map off the players' screen"}
               className="btn btn-sm" style={FILL}
             >
-              <Ban size={12} /> Blank
+              <EyeOff size={12} /> Hide map
+            </button>
+            <button
+              onClick={() => void window.api.vttSetFullscreen(!status.fullscreen).then(setTableStatus)}
+              title={status.fullscreen ? 'Show it in a window' : 'Fill the screen'}
+              className="btn btn-sm" style={FILL}
+            >
+              {status.fullscreen ? <Minimize2 size={12} /> : <Maximize2 size={12} />}
+              {status.fullscreen ? 'Window' : 'Fullscreen'}
+            </button>
+            <button onClick={() => void window.api.vttClose().then(setTableStatus)} className="btn btn-sm" style={FILL}>
+              <X size={12} /> Close screen
             </button>
           </>
         )}
@@ -290,12 +308,6 @@ export default function TableCastPanel() {
       <div ref={bodyRef} style={{ flex: 1, overflowY: 'auto', overflowX: 'hidden', padding: 10, display: 'flex', flexDirection: 'column', gap: 12 }}>
         {tab === 'play' ? (
           <>
-            <div style={{ fontSize: 11, color: 'var(--text-secondary)' }}>
-              {castMapId != null
-                ? <>On table: <strong style={{ color: 'var(--text-primary)' }}>{castMapName}</strong></>
-                : <span style={{ color: 'var(--text-muted)' }}>Table is blank</span>}
-            </div>
-
             {castImage ? (
               <>
                 <TableMinimap
@@ -341,7 +353,7 @@ export default function TableCastPanel() {
                 </div>
               </>
             ) : (
-              <Note>Cast a map with the Cast button next to its Contents toggle, on the world map, a session map or a wiki map.</Note>
+              <Note>Show a map with the <strong>Show players</strong> button next to its Contents toggle, on the world map, a session map or a wiki map.</Note>
             )}
 
             <Section title="Fog of war">
@@ -359,7 +371,7 @@ export default function TableCastPanel() {
                 <Note>{castWalls.length} walls ready. Players currently see the whole map.</Note>
               ) : castViewers.length === 0 ? (
                 <Note icon={<AlertTriangle size={11} />}>
-                  Nobody placed, so the table is black. Press <strong>Add party</strong>, then click the
+                  Nobody placed, so the players&rsquo; screen is black. Press <strong>Add party</strong>, then click the
                   map where they are, or untick the box above to show the whole map.
                 </Note>
               ) : (
@@ -426,8 +438,8 @@ export default function TableCastPanel() {
               )}
               <Note>
                 {castShowPois
-                  ? 'Captured when you cast. Positions and names only — no notes are sent.'
-                  : 'Players see the bare map. No point or region data is sent to the table at all.'}
+                  ? 'Taken when you show the map. Positions and names only — no notes are sent.'
+                  : 'Players see the bare map. No point or region data is sent to their screen at all.'}
               </Note>
             </Section>
 
@@ -471,8 +483,8 @@ export default function TableCastPanel() {
               </select>
               {singleDisplay && (
                 <Note icon={<AlertTriangle size={11} />}>
-                  Only one screen detected. The table opens as a window on this one —
-                  drag it to the TV and press F11.
+                  Only one screen detected. The players&rsquo; screen opens as a window on this
+                  one — drag it to the TV and press F11.
                 </Note>
               )}
               {status.mode === 'primary-windowed' && !singleDisplay && (
@@ -531,12 +543,12 @@ export default function TableCastPanel() {
                       </Row>
                     )}
                     <Note icon={<Grid3x3 size={11} />}>
-                      Change it with the Grid tool on the map itself — the table follows live.
+                      Change it with the Grid tool on the map itself — the players' screen follows live.
                     </Note>
                   </>
                 ) : (
                   <Note icon={<AlertTriangle size={11} />}>
-                    No grid — the table is fitting this map to the screen, so
+                    No grid — the map is stretched to fit the players&rsquo; screen, so
                     squares are not 1 inch. A Dungeon Alchemist import sets it
                     automatically; otherwise line one up with the Grid tool on the map.
                   </Note>

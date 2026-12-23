@@ -233,6 +233,16 @@ export default function StatBlockEditor({ value, onChange, showLevel, showCR }: 
             onChange={e => set('speed', e.target.value)}
           />
         </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>Initiative</span>
+          <input
+            className="input"
+            style={{ width: 72, height: 34, fontSize: 13, textAlign: 'center' }}
+            placeholder="+2"
+            value={value.initiative ?? ''}
+            onChange={e => set('initiative', e.target.value)}
+          />
+        </div>
       </div>
 
       {/* ── HP ── */}
@@ -315,6 +325,7 @@ export default function StatBlockEditor({ value, onChange, showLevel, showCR }: 
       {([
         ['savingThrows', 'Saving Throws', 'Con +4, Wis +2…'],
         ['skills',       'Skills',        'Perception +4, Stealth +3…'],
+        ['gear',         'Gear',          'Longsword, Shield…'],
         ['senses',       'Senses',        'darkvision 60 ft., passive Perception 14…'],
         ['languages',    'Languages',     'Common, Goblin…'],
       ] as [keyof StatBlock, string, string][]).map(([key, label, placeholder]) => (
@@ -324,7 +335,7 @@ export default function StatBlockEditor({ value, onChange, showLevel, showCR }: 
             className="input"
             style={{ height: 32, fontSize: 13 }}
             placeholder={placeholder}
-            value={value[key] as string}
+            value={(value[key] as string | undefined) ?? ''}
             onChange={e => set(key, e.target.value)}
           />
         </div>

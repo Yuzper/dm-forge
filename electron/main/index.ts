@@ -1,11 +1,13 @@
 // path: electron/main/index.ts
 import { app, BrowserWindow } from 'electron'
-import { db, initDatabase } from './db'
+import { db, initDatabase, sourceColumnAdded } from './db'
 import { createWindow, getMainWindow } from './window'
 import { buildAppMenu } from './appMenu'
 import { registerMenuIPC } from './menu'
 import { initUpdater } from './updater'
 import { syncTerritoryWeb } from './relationsSync'
+import { ensureNodeArticles } from './webArticles'
+import { markSrdArticles } from './srdArticles'
 import { registerCampaignIPC } from './ipc/campaigns'
 import { registerSessionIPC } from './ipc/sessions'
 import { registerMapIPC } from './ipc/maps'
@@ -66,6 +68,13 @@ app.whenReady().then(() => {
       syncTerritoryWeb(c.id)
     }
   } catch (e) { console.error('territory reconcile on launch failed:', e) }
+  // Every web node is an article: older webs held bare labels, which become
+  // minor articles here (a no-op once there are none left).
+  try { ensureNodeArticles() } catch (e) { console.error('web node articles on launch failed:', e) }
+  // The launch that adds articles.source marks the SRD creatures already there.
+  if (sourceColumnAdded) {
+    try { markSrdArticles() } catch (e) { console.error('marking SRD articles failed:', e) }
+  }
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()
   })

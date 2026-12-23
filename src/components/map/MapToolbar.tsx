@@ -119,7 +119,7 @@ export function toolHint(tool: MapTool, isDrawing: boolean): string {
 
 const WALL_KINDS: { kind: MapWallKind; label: string; icon: typeof BrickWall; hint: string }[] = [
   { kind: 'wall',   label: 'Wall',   icon: BrickWall,  hint: 'Blocks sight' },
-  { kind: 'door',   label: 'Door',   icon: DoorClosed, hint: 'Blocks sight until opened (O, or click it on the table preview)' },
+  { kind: 'door',   label: 'Door',   icon: DoorClosed, hint: "Blocks sight until opened (O, or click it on the players' screen preview)" },
   { kind: 'window', label: 'Window', icon: PanelTop,   hint: 'Never blocks sight: a window, railing or low wall' },
 ]
 

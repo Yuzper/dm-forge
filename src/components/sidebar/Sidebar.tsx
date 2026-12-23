@@ -11,9 +11,10 @@
 // collapsed into SidebarFooter's two popovers.
 import { useEffect, useState } from 'react'
 import { useStorePick } from '../../store/store'
-import { ChevronLeft, Scroll, Layers, Search } from 'lucide-react'
+import { ChevronLeft, Scroll, Layers, Search, Settings } from 'lucide-react'
 import { useContextMenu, useMenuCtx } from '../../hooks/useContextMenu'
 import { buildLocationMenu } from '../../utils/contextMenus'
+import { isCampaignSettings } from '../../store/location'
 import { StoreMapProvider } from '../../context/MapContext'
 import POIList from '../POIList'
 import { NavRow, useSidebarNav } from './sidebarShared'
@@ -62,6 +63,7 @@ export default function Sidebar() {
   }
 
   const showNav = inCampaignContext && currentCampaign
+  const settingsOpen = view === 'campaign' && isCampaignSettings(campaignSubView)
   const sessionPois = view === 'session' && mapsOn
 
   return (
@@ -143,6 +145,26 @@ export default function Sidebar() {
             active={view === 'campaign' && campaignSubView === 'hub'}
             onClick={() => { setView('campaign'); setCampaignSubView('hub') }}
             onContextMenu={e => showMenu(e, buildLocationMenu({ type: 'campaign', subView: 'hub' }, menuCtx))}
+            trailing={
+              // Campaign settings (General, Game Rules, Players) hangs off the
+              // campaign's own row rather than taking a row of its own.
+              <span
+                role="button"
+                title="Campaign settings"
+                className={settingsOpen ? '' : 'hover-gold'}
+                onClick={e => { e.stopPropagation(); setView('campaign'); setCampaignSubView('settings') }}
+                onContextMenu={e => { e.stopPropagation(); showMenu(e, buildLocationMenu({ type: 'campaign', subView: 'settings' }, menuCtx)) }}
+                style={{
+                  display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+                  width: 22, height: 22, borderRadius: 'var(--radius-sm)',
+                  color: settingsOpen ? 'var(--gold)' : 'var(--text-muted)',
+                  background: settingsOpen ? 'color-mix(in srgb, var(--gold) 13%, transparent)' : 'transparent',
+                  transition: 'color var(--transition)',
+                }}
+              >
+                <Settings size={13} />
+              </span>
+            }
           />
 
           <div style={{ marginTop: 4 }}>

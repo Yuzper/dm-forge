@@ -1,10 +1,11 @@
 // path: src/data/spells.ts
-// The two spell datasets — one per edition, every spell once, in the rules
-// format (shared/rules SpellDef):
+// The two spell datasets — one per edition, in the rules format (shared/rules
+// SpellDef), every spell once; one that books print differently has an entry
+// per printing ("Booming Blade (SCAG)"):
 //   2014: spells/dnd2014.json (SRD spells + the other books', tagged by book)
 //   2024: spells/dnd2024.json
 // and a campaign's spell list built from them by its Game Rules (books on,
-// spells taken out, home brew spells) plus the spells in the DM's rule packs,
+// spells taken out, home brew spells) plus the spells in the books' content,
 // for DM Forge's spell links, hover cards and stat blocks. The push builds the
 // same list (electron/main/ipc/rules.ts) with the same shared code, so DM Forge
 // and the players' builder always agree.
@@ -56,8 +57,8 @@ function showablePackSpells(pack: PackDef): PackDef | null {
   return { ...pack, spells }
 }
 
-export function campaignSpellList(edition: SpellEdition, state: CampaignRulesState, rulePacks: PackDef[] = []): SpellList {
-  const usable = rulePacks.map(showablePackSpells).filter((p): p is PackDef => p !== null)
+export function campaignSpellList(edition: SpellEdition, state: CampaignRulesState, bookPacks: PackDef[] = []): SpellList {
+  const usable = bookPacks.map(showablePackSpells).filter((p): p is PackDef => p !== null)
   const packs = campaignPacks(SPELL_DATASETS[edition], state, usable)
   const entries = spellStatuses(packs, state)
     .map(({ spell, status }) => ({ def: spell, spell: cardSpell(spell), status }))

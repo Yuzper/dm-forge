@@ -8,6 +8,12 @@ import log from 'electron-log'
 import { db } from '../db'
 import { getMainWindow } from '../window'
 import { copyDirContentsAsync, copyFilesWithSkip } from '../helpers'
+import { ensureNodeArticles } from '../webArticles'
+import { markSrdArticles } from '../srdArticles'
+import {
+  readPlayerSet, writePlayerSet, indexCampaign, matchIndexes, describeFrom, describeIn,
+  type IdMaps, type PlayerSet, type WriteSummary,
+} from '../backupPlayers'
 
 // Backup folder layout:
 //   manifest.json   { format: 1, type: 'full' | 'campaign', campaignName?, exportedAt, appVersion }
@@ -197,7 +203,8 @@ export function registerBackupIPC() {
   // campaigns; nothing is ever wiped and no restart is needed. The importer
   // loops whatever campaigns the backup DB contains. Duplicates (matched by
   // campaign uuid, falling back to name for pre-uuid backups) prompt the user
-  // to keep the current campaign or replace it with the imported one.
+  // to keep the current campaign or replace it with the imported one; a
+  // replace keeps this computer's players unless the user unticks that.
 
   ipcMain.handle('backup:import', async () => {
     const mainWindow = getMainWindow()
@@ -229,6 +236,7 @@ export function registerBackupIPC() {
       const imported: string[] = []
       const replaced: string[] = []
       const skipped: string[] = []
+      const notes: string[] = []
       try {
         const srcCampaigns = src.prepare('SELECT * FROM campaigns').all() as any[]
         if (srcCampaigns.length === 0) return { success: false, error: 'Backup contains no campaigns' }
@@ -246,11 +254,21 @@ export function registerBackupIPC() {
             : db.prepare('SELECT id, name FROM campaigns WHERE name = ? COLLATE NOCASE').get(srcCampaign.name)) as any
 
           if (dup) {
-            const { response } = await dialog.showMessageBox(mainWindow, {
+            // Players are the one part a backup from another computer usually
+            // lacks: the portal (and so the roster) lives on this one. Offer to
+            // keep them, ticked, whenever there are some to lose.
+            const ours = (db.prepare('SELECT COUNT(*) AS c FROM players WHERE campaign_id = ?').get(dup.id) as { c: number }).c
+            const theirs = readPlayerSet(src, srcCampaign.id).players.length
+            const { response, checkboxChecked } = await dialog.showMessageBox(mainWindow, {
               type: 'question',
               title: 'Campaign already exists',
               message: `"${srcCampaign.name}" already exists in your library.`,
-              detail: 'Keep your current campaign and skip this one, or replace it with the version from the backup?',
+              detail: 'Keep your current campaign and skip this one, or replace it with the version from the backup?'
+                + (ours === 0 ? ''
+                  : theirs === 0
+                    ? '\n\nThe backup has no players. Leave the box ticked to keep yours: their portal logins, the pages they can see and the items they hold.'
+                    : `\n\nThe backup has players of its own (${theirs}). Ticked, yours are kept instead of them.`),
+              ...(ours > 0 ? { checkboxLabel: `Keep this computer’s players (${ours})`, checkboxChecked: true } : {}),
               buttons: ['Keep current', 'Replace with imported'],
               defaultId: 0,
               cancelId: 0,
@@ -260,11 +278,17 @@ export function registerBackupIPC() {
             // Replace: drop the current campaign (cascades all its rows), then
             // import the backup version. Image files on disk are left alone —
             // the imported version typically references the same filenames.
-            db.prepare('DELETE FROM campaigns WHERE id = ?').run(dup.id)
-            importOneCampaign(src, srcCampaign, imagesDir)
+            // One transaction, so a failed import leaves the current campaign.
+            notes.push(...db.transaction(() => {
+              const kept = ours > 0 && checkboxChecked
+                ? { set: readPlayerSet(db, dup.id), index: indexCampaign(dup.id) }
+                : null
+              db.prepare('DELETE FROM campaigns WHERE id = ?').run(dup.id)
+              return importWithPlayers(src, srcCampaign, imagesDir, kept)
+            })())
             replaced.push(srcCampaign.name)
           } else {
-            importOneCampaign(src, srcCampaign, imagesDir)
+            notes.push(...db.transaction(() => importWithPlayers(src, srcCampaign, imagesDir, null))())
             imported.push(srcCampaign.name)
           }
         }
@@ -272,7 +296,7 @@ export function registerBackupIPC() {
         src.close()
       }
 
-      return { success: true, imported, replaced, skipped }
+      return { success: true, imported, replaced, skipped, notes }
     } catch (err: any) {
       log.error(`Backup import failed: ${err?.message ?? err}`)
       return { success: false, error: err.message }
@@ -320,6 +344,53 @@ function importSoundLibrary(src: InstanceType<typeof Database>) {
   }
 }
 
+// ── Players ─────────────────────────────────────────────────────────────────────
+// Imports one campaign, then its players: this computer's (`kept`, read from the
+// campaign being replaced before it was deleted) or else the backup's own. See
+// backupPlayers.ts. Returns lines for the import summary.
+
+type KeptPlayers = { set: PlayerSet; index: ReturnType<typeof indexCampaign> }
+
+function importWithPlayers(
+  src: InstanceType<typeof Database>,
+  srcCampaign: any,
+  imagesDir: string,
+  kept: KeptPlayers | null,
+): string[] {
+  const res = importOneCampaign(src, srcCampaign, imagesDir)
+  if (kept) {
+    // The imported pages replace the ones builds were copied onto, so the next
+    // sync writes each finished build onto them again.
+    const ids = matchIndexes(kept.index, indexCampaign(res.campaignId))
+    return summarize(res.name, 'kept', writePlayerSet(kept.set, res.campaignId, ids,
+      { keepSheetSync: false, describe: describeFrom(kept.index) }))
+  }
+  const theirs = readPlayerSet(src, srcCampaign.id)
+  if (theirs.players.length === 0) return []
+  return summarize(res.name, 'backup', writePlayerSet(theirs, res.campaignId, res.ids,
+    { keepSheetSync: true, describe: describeIn(src) }))
+}
+
+function summarize(name: string, from: 'kept' | 'backup', s: WriteSummary): string[] {
+  const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
+  const list = (names: string[]) => names.length > 7
+    ? `${names.slice(0, 6).join(', ')} and ${names.length - 6} more`
+    : names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names.join('')
+  const lines = [
+    `${name}: ${from === 'kept' ? 'kept this computer’s' : 'brought'} ${count(s.players, 'player')}`
+    + ` (${count(s.grants, 'share')}, ${count(s.items, 'given item')})${from === 'backup' ? ' from the backup' : ''}.`,
+  ]
+  if (s.lost.length) {
+    lines.push(`${from === 'kept' ? 'Not in the backup, so no longer shared or held' : 'Missing from the backup'}: ${list(s.lost)}.`)
+  }
+  if (s.renumbered.length) {
+    lines.push(s.renumbered.length === 1
+      ? `${s.renumbered[0]} got a new player number here, so the portal won’t recognise their login.`
+      : `${list(s.renumbered)} got new player numbers here, so the portal won’t recognise their logins.`)
+  }
+  return lines
+}
+
 // ── Campaign merge import ───────────────────────────────────────────────────────
 // Imports ONE campaign from the source DB into the live DB, remapping every id.
 // The source may contain several campaigns (a full backup): direct tables are
@@ -329,7 +400,7 @@ function importOneCampaign(
   src: InstanceType<typeof Database>,
   srcCampaign: any,
   imagesDir: string,
-): string {
+): { name: string; campaignId: number; ids: IdMaps } {
   {
     // Column intersection guard: the backup may come from an older app version
     // with fewer columns. Insert only columns both DBs know about (minus id).
@@ -385,6 +456,10 @@ function importOneCampaign(
       for (const r of allOptional('custom_spells')) {
         if (r.campaign_id === srcCampaign.id) insertRow('custom_spells', { ...r, campaign_id: campaignId })
       }
+      // ...and its other Home Brew (classes, subclasses, species, backgrounds, feats).
+      for (const r of allOptional('homebrew_entries')) {
+        if (r.campaign_id === srcCampaign.id) insertRow('homebrew_entries', { ...r, campaign_id: campaignId })
+      }
 
       const boardMap = new Map<number, number>()
       for (const r of mine('sound_boards')) boardMap.set(r.id, insertRow('sound_boards', { ...r, campaign_id: campaignId }))
@@ -417,7 +492,18 @@ function importOneCampaign(
           content: rewriteDocImagePaths(r.content, imagesDir),
           cover_image: rewriteImageRef(r.cover_image, imagesDir),
           portrait_image: rewriteImageRef(r.portrait_image, imagesDir),
+          // Points at an article id in the backup: set below, once every
+          // article has its new id.
+          statblock_source_id: null,
         }))
+      }
+      // A character using a creature's stat block keeps that link, to the
+      // creature's copy in this campaign.
+      const setStatblockSource = db.prepare('UPDATE articles SET statblock_source_id = ? WHERE id = ?')
+      for (const r of mine('articles')) {
+        if (r.statblock_source_id == null) continue
+        const to = articleMap.get(r.statblock_source_id)
+        if (to != null) setStatblockSource.run(to, articleMap.get(r.id))
       }
 
       const mapMap = new Map<number, number>()
@@ -474,16 +560,17 @@ function importOneCampaign(
         const mapId = mapMap.get(r.map_id)
         if (mapId != null) shapeLayerMap.set(r.id, insertRow('map_shape_layers', { ...r, map_id: mapId }))
       }
+      const shapeMap = new Map<number, number>()
       for (const r of allOptional('map_shapes')) {
         const mapId = mapMap.get(r.map_id)
         if (mapId == null) continue
-        insertRow('map_shapes', {
+        shapeMap.set(r.id, insertRow('map_shapes', {
           ...r,
           map_id: mapId,
           layer_id: r.layer_id != null ? shapeLayerMap.get(r.layer_id) ?? null : null,
           hub_links: remapHubLinks(r.hub_links),
           content: rewriteDocImagePaths(r.content, imagesDir),
-        })
+        }))
       }
 
       // Session↔map visit links — all three ends must have remapped.
@@ -568,9 +655,22 @@ function importOneCampaign(
           })
         }
       }
+      // Everything a player can be shown, for the players that follow.
+      const ids: IdMaps = {
+        article: articleMap, map: mapMap, poi: poiMap,
+        shape: shapeMap, layer: layerMap, shape_layer: shapeLayerMap,
+      }
+      return { campaignId, ids }
     })
-    run()
+    const { campaignId: newCampaignId, ids } = run()
+    // A backup from before every web node was an article can still hold bare
+    // nodes — they get their minor articles now, as at launch.
+    ensureNodeArticles()
+    // One from before articles.source: its SRD creatures are marked, as on the
+    // launch that added the column. Only this campaign's, so nothing the DM
+    // marked as homebrew elsewhere is marked again.
+    markSrdArticles(newCampaignId)
 
-    return name
+    return { name, campaignId: newCampaignId, ids }
   }
 }

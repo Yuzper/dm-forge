@@ -1,0 +1,1036 @@
+[
+ {
+  "id": "dnd2024:dragonborn",
+  "name": "Dragonborn",
+  "speed": 30,
+  "size": "Medium",
+  "features": [
+   {
+    "id": "dnd2024:dragonborn-draconic-ancestry",
+    "name": "Draconic Ancestry",
+    "desc": "Your lineage stems from a dragon progenitor. Choose the kind of dragon from the Draconic Ancestors table. Your choice affects your Breath Weapon and Damage Resistance traits as well as your appearance.",
+    "choice": {
+     "kind": "option",
+     "pick": 1,
+     "options": [
+      {
+       "id": "dnd2024:dragonborn-black",
+       "name": "Black (Acid)",
+       "desc": "Acid damage, for your Breath Weapon and your Resistance."
+      },
+      {
+       "id": "dnd2024:dragonborn-blue",
+       "name": "Blue (Lightning)",
+       "desc": "Lightning damage, for your Breath Weapon and your Resistance."
+      },
+      {
+       "id": "dnd2024:dragonborn-brass",
+       "name": "Brass (Fire)",
+       "desc": "Fire damage, for your Breath Weapon and your Resistance."
+      },
+      {
+       "id": "dnd2024:dragonborn-bronze",
+       "name": "Bronze (Lightning)",
+       "desc": "Lightning damage, for your Breath Weapon and your Resistance."
+      },
+      {
+       "id": "dnd2024:dragonborn-copper",
+       "name": "Copper (Acid)",
+       "desc": "Acid damage, for your Breath Weapon and your Resistance."
+      },
+      {
+       "id": "dnd2024:dragonborn-gold",
+       "name": "Gold (Fire)",
+       "desc": "Fire damage, for your Breath Weapon and your Resistance."
+      },
+      {
+       "id": "dnd2024:dragonborn-green",
+       "name": "Green (Poison)",
+       "desc": "Poison damage, for your Breath Weapon and your Resistance."
+      },
+      {
+       "id": "dnd2024:dragonborn-red",
+       "name": "Red (Fire)",
+       "desc": "Fire damage, for your Breath Weapon and your Resistance."
+      },
+      {
+       "id": "dnd2024:dragonborn-silver",
+       "name": "Silver (Cold)",
+       "desc": "Cold damage, for your Breath Weapon and your Resistance."
+      },
+      {
+       "id": "dnd2024:dragonborn-white",
+       "name": "White (Cold)",
+       "desc": "Cold damage, for your Breath Weapon and your Resistance."
+      }
+     ]
+    }
+   },
+   {
+    "id": "dnd2024:dragonborn-breath-weapon",
+    "name": "Breath Weapon",
+    "desc": "When you take the Attack action on your turn, you can replace one of your attacks with an exhalation of magical energy in either a 15-foot Cone or a 30-foot Line that is 5 feet wide (choose the shape each time). Each creature in that area must make a Dexterity saving throw (DC 8 plus your Constitution modifier and Proficiency Bonus). On a failed save, a creature takes 1d10 damage of the type determined by your Draconic Ancestry trait. On a successful save, a creature takes half as much damage. This damage increases by 1d10 when you reach character levels 5 (2d10), 11 (3d10), and 17 (4d10).\n\nYou can use this Breath Weapon a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "other",
+      "summary": "In place of one attack: a 15-ft Cone or 30-ft Line, DEX save (DC 8 + CON + your Proficiency Bonus), {tier}d10 damage of your ancestry's type, half on a success.",
+      "uses": "{prof}/long rest"
+     }
+    ]
+   },
+   {
+    "id": "dnd2024:dragonborn-damage-resistance",
+    "name": "Damage Resistance",
+    "desc": "You have Resistance to the damage type determined by your Draconic Ancestry trait."
+   },
+   {
+    "id": "dnd2024:dragonborn-darkvision",
+    "name": "Darkvision",
+    "desc": "You have Darkvision with a range of 60 feet."
+   },
+   {
+    "id": "dnd2024:dragonborn-draconic-flight",
+    "name": "Draconic Flight",
+    "desc": "When you reach character level 5, you can channel draconic magic to give yourself temporary flight. As a Bonus Action, you sprout spectral wings on your back that last for 10 minutes or until you retract the wings (no action required) or have the Incapacitated condition. During that time, you have a Fly Speed equal to your Speed. Your wings appear to be made of the same energy as your Breath Weapon. Once you use this trait, you can't use it again until you finish a Long Rest.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "bonus",
+      "summary": "Spectral wings for 10 minutes: a Fly Speed equal to your Speed.",
+      "uses": "1/long rest",
+      "minLevel": 5
+     }
+    ]
+   }
+  ],
+  "desc": "Creature type: Humanoid. Size: Medium (about 5–7 feet tall). Speed: 30 feet."
+ },
+ {
+  "id": "dnd2024:dwarf",
+  "name": "Dwarf",
+  "speed": 30,
+  "size": "Medium",
+  "features": [
+   {
+    "id": "dnd2024:dwarf-darkvision",
+    "name": "Darkvision",
+    "desc": "You have Darkvision with a range of 120 feet."
+   },
+   {
+    "id": "dnd2024:dwarf-dwarven-resilience",
+    "name": "Dwarven Resilience",
+    "desc": "You have Resistance to Poison damage. You also have Advantage on saving throws you make to avoid or end the Poisoned condition."
+   },
+   {
+    "id": "dnd2024:dwarf-dwarven-toughness",
+    "name": "Dwarven Toughness",
+    "desc": "Your Hit Point maximum increases by 1, and it increases by 1 again whenever you gain a level.",
+    "grants": [
+     {
+      "type": "hpPerLevel",
+      "value": 1
+     }
+    ]
+   },
+   {
+    "id": "dnd2024:dwarf-stonecunning",
+    "name": "Stonecunning",
+    "desc": "As a Bonus Action, you gain Tremorsense with a range of 60 feet for 10 minutes. You must be on a stone surface or touching a stone surface to use this Tremorsense. The stone can be natural or worked.\n\nYou can use this Bonus Action a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "bonus",
+      "summary": "On or touching stone: Tremorsense 60 ft for 10 minutes.",
+      "uses": "{prof}/long rest"
+     }
+    ]
+   }
+  ],
+  "desc": "Creature type: Humanoid. Size: Medium (about 4–5 feet tall). Speed: 30 feet."
+ },
+ {
+  "id": "dnd2024:elf",
+  "name": "Elf",
+  "speed": 30,
+  "size": "Medium",
+  "features": [
+   {
+    "id": "dnd2024:elf-darkvision",
+    "name": "Darkvision",
+    "desc": "You have Darkvision with a range of 60 feet."
+   },
+   {
+    "id": "dnd2024:elf-elven-lineage",
+    "name": "Elven Lineage",
+    "desc": "You are part of a lineage that grants you supernatural abilities. Choose a lineage from the Elven Lineages table. You gain the level 1 benefit of that lineage.\n\nWhen you reach character levels 3 and 5, you learn a higher-level spell, as shown on the table. You always have that spell prepared. You can cast it once without a spell slot, and you regain the ability to cast it in that way when you finish a Long Rest. You can also cast the spell using any spell slots you have of the appropriate level.\n\nIntelligence, Wisdom, or Charisma is your spellcasting ability for the spells you cast with this trait (choose the ability when you select the lineage).",
+    "choice": {
+     "kind": "option",
+     "pick": 1,
+     "options": [
+      {
+       "id": "dnd2024:elf-drow",
+       "name": "Drow",
+       "desc": "The range of your Darkvision increases to 120 feet. You also know the Dancing Lights cantrip. At character level 3 you learn Faerie Fire, and at level 5 Darkness.",
+       "grants": [
+        {
+         "type": "spell",
+         "spell": "dnd2024:dancing-lights"
+        },
+        {
+         "type": "spell",
+         "spell": "dnd2024:faerie-fire",
+         "note": "Always prepared. You can cast it once per long rest without a spell slot, or with any slots you have of the right level.",
+         "minLevel": 3
+        },
+        {
+         "type": "spell",
+         "spell": "dnd2024:darkness",
+         "note": "Always prepared. You can cast it once per long rest without a spell slot, or with any slots you have of the right level.",
+         "minLevel": 5
+        }
+       ],
+       "choice": {
+        "kind": "option",
+        "pick": 1,
+        "options": [
+         {
+          "id": "dnd2024:elf-drow-int",
+          "name": "Intelligence",
+          "desc": "Intelligence is your spellcasting ability for these spells.",
+          "grants": [
+           {
+            "type": "castingAbility",
+            "ability": "int"
+           }
+          ]
+         },
+         {
+          "id": "dnd2024:elf-drow-wis",
+          "name": "Wisdom",
+          "desc": "Wisdom is your spellcasting ability for these spells.",
+          "grants": [
+           {
+            "type": "castingAbility",
+            "ability": "wis"
+           }
+          ]
+         },
+         {
+          "id": "dnd2024:elf-drow-cha",
+          "name": "Charisma",
+          "desc": "Charisma is your spellcasting ability for these spells.",
+          "grants": [
+           {
+            "type": "castingAbility",
+            "ability": "cha"
+           }
+          ]
+         }
+        ]
+       }
+      },
+      {
+       "id": "dnd2024:elf-high-elf",
+       "name": "High Elf",
+       "desc": "You know the Prestidigitation cantrip. Whenever you finish a Long Rest, you can replace that cantrip with a different cantrip from the Wizard spell list. At character level 3 you learn Detect Magic, and at level 5 Misty Step.",
+       "spellsAs": "High Elf",
+       "grants": [
+        {
+         "type": "spell",
+         "spell": "dnd2024:detect-magic",
+         "note": "Always prepared. You can cast it once per long rest without a spell slot, or with any slots you have of the right level.",
+         "minLevel": 3
+        },
+        {
+         "type": "spell",
+         "spell": "dnd2024:misty-step",
+         "note": "Always prepared. You can cast it once per long rest without a spell slot, or with any slots you have of the right level.",
+         "minLevel": 5
+        }
+       ],
+       "choices": [
+        {
+         "id": "ability",
+         "name": "Spellcasting ability",
+         "kind": "option",
+         "pick": 1,
+         "options": [
+          {
+           "id": "dnd2024:elf-high-elf-int",
+           "name": "Intelligence",
+           "desc": "Intelligence is your spellcasting ability for these spells.",
+           "grants": [
+            {
+             "type": "castingAbility",
+             "ability": "int"
+            }
+           ]
+          },
+          {
+           "id": "dnd2024:elf-high-elf-wis",
+           "name": "Wisdom",
+           "desc": "Wisdom is your spellcasting ability for these spells.",
+           "grants": [
+            {
+             "type": "castingAbility",
+             "ability": "wis"
+            }
+           ]
+          },
+          {
+           "id": "dnd2024:elf-high-elf-cha",
+           "name": "Charisma",
+           "desc": "Charisma is your spellcasting ability for these spells.",
+           "grants": [
+            {
+             "type": "castingAbility",
+             "ability": "cha"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "id": "cantrip",
+         "name": "Cantrip (Prestidigitation, until you swap it on a long rest)",
+         "kind": "spell",
+         "pick": 1,
+         "filter": {
+          "class": "dnd2024:wizard",
+          "level": 0
+         }
+        }
+       ]
+      },
+      {
+       "id": "dnd2024:elf-wood-elf",
+       "name": "Wood Elf",
+       "desc": "Your Speed increases to 35 feet. You also know the Druidcraft cantrip. At character level 3 you learn Longstrider, and at level 5 Pass without Trace.",
+       "grants": [
+        {
+         "type": "speed",
+         "value": 5
+        },
+        {
+         "type": "spell",
+         "spell": "dnd2024:druidcraft"
+        },
+        {
+         "type": "spell",
+         "spell": "dnd2024:longstrider",
+         "note": "Always prepared. You can cast it once per long rest without a spell slot, or with any slots you have of the right level.",
+         "minLevel": 3
+        },
+        {
+         "type": "spell",
+         "spell": "dnd2024:pass-without-trace",
+         "note": "Always prepared. You can cast it once per long rest without a spell slot, or with any slots you have of the right level.",
+         "minLevel": 5
+        }
+       ],
+       "choice": {
+        "kind": "option",
+        "pick": 1,
+        "options": [
+         {
+          "id": "dnd2024:elf-wood-elf-int",
+          "name": "Intelligence",
+          "desc": "Intelligence is your spellcasting ability for these spells.",
+          "grants": [
+           {
+            "type": "castingAbility",
+            "ability": "int"
+           }
+          ]
+         },
+         {
+          "id": "dnd2024:elf-wood-elf-wis",
+          "name": "Wisdom",
+          "desc": "Wisdom is your spellcasting ability for these spells.",
+          "grants": [
+           {
+            "type": "castingAbility",
+            "ability": "wis"
+           }
+          ]
+         },
+         {
+          "id": "dnd2024:elf-wood-elf-cha",
+          "name": "Charisma",
+          "desc": "Charisma is your spellcasting ability for these spells.",
+          "grants": [
+           {
+            "type": "castingAbility",
+            "ability": "cha"
+           }
+          ]
+         }
+        ]
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "dnd2024:elf-fey-ancestry",
+    "name": "Fey Ancestry",
+    "desc": "You have Advantage on saving throws you make to avoid or end the Charmed condition."
+   },
+   {
+    "id": "dnd2024:elf-keen-senses",
+    "name": "Keen Senses",
+    "desc": "You have proficiency in the Insight, Perception, or Survival skill.",
+    "choice": {
+     "kind": "skill",
+     "pick": 1,
+     "from": [
+      "insight",
+      "perception",
+      "survival"
+     ]
+    }
+   },
+   {
+    "id": "dnd2024:elf-trance",
+    "name": "Trance",
+    "desc": "You don't need to sleep, and magic can't put you to sleep. You can finish a Long Rest in 4 hours if you spend those hours in a trancelike meditation, during which you retain consciousness."
+   }
+  ],
+  "desc": "Creature type: Humanoid. Size: Medium (about 5–6 feet tall). Speed: 30 feet."
+ },
+ {
+  "id": "dnd2024:gnome",
+  "name": "Gnome",
+  "speed": 30,
+  "size": "Small",
+  "features": [
+   {
+    "id": "dnd2024:gnome-darkvision",
+    "name": "Darkvision",
+    "desc": "You have Darkvision with a range of 60 feet."
+   },
+   {
+    "id": "dnd2024:gnome-gnomish-cunning",
+    "name": "Gnomish Cunning",
+    "desc": "You have Advantage on Intelligence, Wisdom, and Charisma saving throws."
+   },
+   {
+    "id": "dnd2024:gnome-gnomish-lineage",
+    "name": "Gnomish Lineage",
+    "desc": "You are part of a lineage that grants you supernatural abilities. Choose one of the following options; whichever one you choose, Intelligence, Wisdom, or Charisma is your spellcasting ability for the spells you cast with this trait (choose the ability when you select the lineage).",
+    "choice": {
+     "kind": "option",
+     "pick": 1,
+     "options": [
+      {
+       "id": "dnd2024:gnome-forest-gnome",
+       "name": "Forest Gnome",
+       "desc": "You know the Minor Illusion cantrip. You also always have the Speak with Animals spell prepared. You can cast it without a spell slot a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest. You can also use any spell slots you have to cast the spell.",
+       "grants": [
+        {
+         "type": "spell",
+         "spell": "dnd2024:minor-illusion"
+        },
+        {
+         "type": "spell",
+         "spell": "dnd2024:speak-with-animals",
+         "note": "also without a slot (see your uses)"
+        },
+        {
+         "type": "resource",
+         "name": "Speak with Animals without a slot",
+         "max": "{prof}",
+         "per": "long rest"
+        }
+       ],
+       "choice": {
+        "kind": "option",
+        "pick": 1,
+        "options": [
+         {
+          "id": "dnd2024:gnome-forest-gnome-int",
+          "name": "Intelligence",
+          "desc": "Intelligence is your spellcasting ability for these spells.",
+          "grants": [
+           {
+            "type": "castingAbility",
+            "ability": "int"
+           }
+          ]
+         },
+         {
+          "id": "dnd2024:gnome-forest-gnome-wis",
+          "name": "Wisdom",
+          "desc": "Wisdom is your spellcasting ability for these spells.",
+          "grants": [
+           {
+            "type": "castingAbility",
+            "ability": "wis"
+           }
+          ]
+         },
+         {
+          "id": "dnd2024:gnome-forest-gnome-cha",
+          "name": "Charisma",
+          "desc": "Charisma is your spellcasting ability for these spells.",
+          "grants": [
+           {
+            "type": "castingAbility",
+            "ability": "cha"
+           }
+          ]
+         }
+        ]
+       }
+      },
+      {
+       "id": "dnd2024:gnome-rock-gnome",
+       "name": "Rock Gnome",
+       "desc": "You know the Mending and Prestidigitation cantrips. In addition, you can spend 10 minutes casting Prestidigitation to create a Tiny clockwork device (AC 5, 1 HP), such as a toy, fire starter, or music box. When you create the device, you determine its function by choosing one effect from Prestidigitation; the device produces that effect whenever you or another creature takes a Bonus Action to activate it with a touch. If the chosen effect has options within it, you choose one of those options for the device when you create it. For example, if you choose the spell's ignite-extinguish effect, you determine whether the device ignites or extinguishes fire; the device doesn't do both. You can have three such devices in existence at a time, and each falls apart 8 hours after its creation or when you dismantle it with a touch as a Utilize action.",
+       "grants": [
+        {
+         "type": "spell",
+         "spell": "dnd2024:mending"
+        },
+        {
+         "type": "spell",
+         "spell": "dnd2024:prestidigitation"
+        }
+       ],
+       "choice": {
+        "kind": "option",
+        "pick": 1,
+        "options": [
+         {
+          "id": "dnd2024:gnome-rock-gnome-int",
+          "name": "Intelligence",
+          "desc": "Intelligence is your spellcasting ability for these spells.",
+          "grants": [
+           {
+            "type": "castingAbility",
+            "ability": "int"
+           }
+          ]
+         },
+         {
+          "id": "dnd2024:gnome-rock-gnome-wis",
+          "name": "Wisdom",
+          "desc": "Wisdom is your spellcasting ability for these spells.",
+          "grants": [
+           {
+            "type": "castingAbility",
+            "ability": "wis"
+           }
+          ]
+         },
+         {
+          "id": "dnd2024:gnome-rock-gnome-cha",
+          "name": "Charisma",
+          "desc": "Charisma is your spellcasting ability for these spells.",
+          "grants": [
+           {
+            "type": "castingAbility",
+            "ability": "cha"
+           }
+          ]
+         }
+        ]
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "desc": "Creature type: Humanoid. Size: Small (about 3–4 feet tall). Speed: 30 feet."
+ },
+ {
+  "id": "dnd2024:goliath",
+  "name": "Goliath",
+  "speed": 35,
+  "size": "Medium",
+  "features": [
+   {
+    "id": "dnd2024:goliath-giant-ancestry",
+    "name": "Giant Ancestry",
+    "desc": "You are descended from Giants. Choose one of the following benefits—a supernatural boon from your ancestry; you can use the chosen benefit a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest.",
+    "choice": {
+     "kind": "option",
+     "pick": 1,
+     "options": [
+      {
+       "id": "dnd2024:goliath-clouds-jaunt",
+       "name": "Cloud's Jaunt (Cloud Giant)",
+       "desc": "As a Bonus Action, you magically teleport up to 30 feet to an unoccupied space you can see.",
+       "grants": [
+        {
+         "type": "action",
+         "economy": "bonus",
+         "summary": "Teleport up to 30 ft to a space you can see.",
+         "uses": "{prof}/long rest"
+        }
+       ]
+      },
+      {
+       "id": "dnd2024:goliath-fires-burn",
+       "name": "Fire's Burn (Fire Giant)",
+       "desc": "When you hit a target with an attack roll and deal damage to it, you can also deal 1d10 Fire damage to that target.",
+       "grants": [
+        {
+         "type": "action",
+         "economy": "other",
+         "summary": "On a hit that deals damage: +1d10 Fire damage.",
+         "uses": "{prof}/long rest"
+        }
+       ]
+      },
+      {
+       "id": "dnd2024:goliath-frosts-chill",
+       "name": "Frost's Chill (Frost Giant)",
+       "desc": "When you hit a target with an attack roll and deal damage to it, you can also deal 1d6 Cold damage to that target and reduce its Speed by 10 feet until the start of your next turn.",
+       "grants": [
+        {
+         "type": "action",
+         "economy": "other",
+         "summary": "On a hit that deals damage: +1d6 Cold damage and −10 ft Speed until your next turn.",
+         "uses": "{prof}/long rest"
+        }
+       ]
+      },
+      {
+       "id": "dnd2024:goliath-hills-tumble",
+       "name": "Hill's Tumble (Hill Giant)",
+       "desc": "When you hit a Large or smaller creature with an attack roll and deal damage to it, you can give that target the Prone condition.",
+       "grants": [
+        {
+         "type": "action",
+         "economy": "other",
+         "summary": "On a hit that damages a Large or smaller creature: it's Prone.",
+         "uses": "{prof}/long rest"
+        }
+       ]
+      },
+      {
+       "id": "dnd2024:goliath-stones-endurance",
+       "name": "Stone's Endurance (Stone Giant)",
+       "desc": "When you take damage, you can take a Reaction to roll 1d12. Add your Constitution modifier to the number rolled and reduce the damage by that total.",
+       "grants": [
+        {
+         "type": "action",
+         "economy": "reaction",
+         "summary": "When you take damage: reduce it by 1d12 + your CON modifier.",
+         "uses": "{prof}/long rest"
+        }
+       ]
+      },
+      {
+       "id": "dnd2024:goliath-storms-thunder",
+       "name": "Storm's Thunder (Storm Giant)",
+       "desc": "When you take damage from a creature within 60 feet of you, you can take a Reaction to deal 1d8 Thunder damage to that creature.",
+       "grants": [
+        {
+         "type": "action",
+         "economy": "reaction",
+         "summary": "A creature within 60 ft damages you: it takes 1d8 Thunder damage.",
+         "uses": "{prof}/long rest"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "dnd2024:goliath-large-form",
+    "name": "Large Form",
+    "desc": "Starting at character level 5, you can change your size to Large as a Bonus Action if you're in a big enough space. This transformation lasts for 10 minutes or until you end it (no action required). For that duration, you have Advantage on Strength checks, and your Speed increases by 10 feet. Once you use this trait, you can't use it again until you finish a Long Rest.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "bonus",
+      "summary": "Become Large for 10 minutes: Advantage on Strength checks and +10 ft Speed.",
+      "uses": "1/long rest",
+      "minLevel": 5
+     }
+    ]
+   },
+   {
+    "id": "dnd2024:goliath-powerful-build",
+    "name": "Powerful Build",
+    "desc": "You have Advantage on any ability check you make to end the Grappled condition. You also count as one size larger when determining your carrying capacity."
+   }
+  ],
+  "desc": "Creature type: Humanoid. Size: Medium (about 7–8 feet tall). Speed: 35 feet."
+ },
+ {
+  "id": "dnd2024:halfling",
+  "name": "Halfling",
+  "speed": 30,
+  "size": "Small",
+  "features": [
+   {
+    "id": "dnd2024:halfling-brave",
+    "name": "Brave",
+    "desc": "You have Advantage on saving throws you make to avoid or end the Frightened condition."
+   },
+   {
+    "id": "dnd2024:halfling-halfling-nimbleness",
+    "name": "Halfling Nimbleness",
+    "desc": "You can move through the space of any creature that is a size larger than you, but you can't stop in the same space."
+   },
+   {
+    "id": "dnd2024:halfling-luck",
+    "name": "Luck",
+    "desc": "When you roll a 1 on the d20 of a D20 Test, you can reroll the die, and you must use the new roll.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "other",
+      "summary": "Reroll a 1 on the d20 of any D20 Test, and use the new roll."
+     }
+    ]
+   },
+   {
+    "id": "dnd2024:halfling-naturally-stealthy",
+    "name": "Naturally Stealthy",
+    "desc": "You can take the Hide action even when you are obscured only by a creature that is at least one size larger than you."
+   }
+  ],
+  "desc": "Creature type: Humanoid. Size: Small (about 2–3 feet tall). Speed: 30 feet."
+ },
+ {
+  "id": "dnd2024:human",
+  "name": "Human",
+  "speed": 30,
+  "features": [
+   {
+    "id": "dnd2024:human-size",
+    "name": "Size",
+    "desc": "Medium (about 4–7 feet tall) or Small (about 2–4 feet tall), chosen when you select this species.",
+    "choice": {
+     "kind": "option",
+     "pick": 1,
+     "options": [
+      {
+       "id": "dnd2024:human-medium",
+       "name": "Medium",
+       "desc": "About 4–7 feet tall."
+      },
+      {
+       "id": "dnd2024:human-small",
+       "name": "Small",
+       "desc": "About 2–4 feet tall."
+      }
+     ]
+    }
+   },
+   {
+    "id": "dnd2024:human-resourceful",
+    "name": "Resourceful",
+    "desc": "You gain Heroic Inspiration whenever you finish a Long Rest."
+   },
+   {
+    "id": "dnd2024:human-skillful",
+    "name": "Skillful",
+    "desc": "You gain proficiency in one skill of your choice.",
+    "choice": {
+     "kind": "skill",
+     "pick": 1,
+     "from": []
+    }
+   },
+   {
+    "id": "dnd2024:human-versatile",
+    "name": "Versatile",
+    "desc": "You gain an Origin feat of your choice (see \"Feats\"). Skilled is recommended.",
+    "choice": {
+     "kind": "feat",
+     "pick": 1,
+     "category": "origin"
+    }
+   }
+  ],
+  "desc": "Creature type: Humanoid. Size: Medium or Small, chosen when you select this species. Speed: 30 feet."
+ },
+ {
+  "id": "dnd2024:orc",
+  "name": "Orc",
+  "speed": 30,
+  "size": "Medium",
+  "features": [
+   {
+    "id": "dnd2024:orc-adrenaline-rush",
+    "name": "Adrenaline Rush",
+    "desc": "You can take the Dash action as a Bonus Action. When you do so, you gain a number of Temporary Hit Points equal to your Proficiency Bonus.\n\nYou can use this trait a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Short or Long Rest.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "bonus",
+      "summary": "Dash, and gain {prof} Temporary HP.",
+      "uses": "{prof}/short rest"
+     }
+    ]
+   },
+   {
+    "id": "dnd2024:orc-darkvision",
+    "name": "Darkvision",
+    "desc": "You have Darkvision with a range of 120 feet."
+   },
+   {
+    "id": "dnd2024:orc-relentless-endurance",
+    "name": "Relentless Endurance",
+    "desc": "When you are reduced to 0 Hit Points but not killed outright, you can drop to 1 Hit Point instead. Once you use this trait, you can't do so again until you finish a Long Rest.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "other",
+      "summary": "Reduced to 0 HP but not killed: drop to 1 HP instead.",
+      "uses": "1/long rest"
+     }
+    ]
+   }
+  ],
+  "desc": "Creature type: Humanoid. Size: Medium (about 6–7 feet tall). Speed: 30 feet."
+ },
+ {
+  "id": "dnd2024:tiefling",
+  "name": "Tiefling",
+  "speed": 30,
+  "features": [
+   {
+    "id": "dnd2024:tiefling-size",
+    "name": "Size",
+    "desc": "Medium (about 4–7 feet tall) or Small (about 3–4 feet tall), chosen when you select this species.",
+    "choice": {
+     "kind": "option",
+     "pick": 1,
+     "options": [
+      {
+       "id": "dnd2024:tiefling-medium",
+       "name": "Medium",
+       "desc": "About 4–7 feet tall."
+      },
+      {
+       "id": "dnd2024:tiefling-small",
+       "name": "Small",
+       "desc": "About 3–4 feet tall."
+      }
+     ]
+    }
+   },
+   {
+    "id": "dnd2024:tiefling-darkvision",
+    "name": "Darkvision",
+    "desc": "You have Darkvision with a range of 60 feet."
+   },
+   {
+    "id": "dnd2024:tiefling-fiendish-legacy",
+    "name": "Fiendish Legacy",
+    "desc": "You are the recipient of a legacy that grants you supernatural abilities. Choose a legacy from the Fiendish Legacies table. You gain the level 1 benefit of the chosen legacy.\n\nWhen you reach character levels 3 and 5, you learn a higher-level spell, as shown on the table. You always have that spell prepared. You can cast it once without a spell slot, and you regain the ability to cast it in that way when you finish a Long Rest. You can also cast the spell using any spell slots you have of the appropriate level.\n\nIntelligence, Wisdom, or Charisma is your spellcasting ability for the spells you cast with this trait (choose the ability when you select the legacy).",
+    "choice": {
+     "kind": "option",
+     "pick": 1,
+     "options": [
+      {
+       "id": "dnd2024:tiefling-abyssal",
+       "name": "Abyssal",
+       "desc": "You have Resistance to Poison damage. You also know the Poison Spray cantrip. At character level 3 you learn Ray of Sickness, and at level 5 Hold Person.",
+       "grants": [
+        {
+         "type": "spell",
+         "spell": "dnd2024:poison-spray"
+        },
+        {
+         "type": "spell",
+         "spell": "dnd2024:ray-of-sickness",
+         "note": "Always prepared. You can cast it once per long rest without a spell slot, or with any slots you have of the right level.",
+         "minLevel": 3
+        },
+        {
+         "type": "spell",
+         "spell": "dnd2024:hold-person",
+         "note": "Always prepared. You can cast it once per long rest without a spell slot, or with any slots you have of the right level.",
+         "minLevel": 5
+        }
+       ],
+       "choice": {
+        "kind": "option",
+        "pick": 1,
+        "options": [
+         {
+          "id": "dnd2024:tiefling-abyssal-int",
+          "name": "Intelligence",
+          "desc": "Intelligence is your spellcasting ability for these spells.",
+          "grants": [
+           {
+            "type": "castingAbility",
+            "ability": "int"
+           }
+          ]
+         },
+         {
+          "id": "dnd2024:tiefling-abyssal-wis",
+          "name": "Wisdom",
+          "desc": "Wisdom is your spellcasting ability for these spells.",
+          "grants": [
+           {
+            "type": "castingAbility",
+            "ability": "wis"
+           }
+          ]
+         },
+         {
+          "id": "dnd2024:tiefling-abyssal-cha",
+          "name": "Charisma",
+          "desc": "Charisma is your spellcasting ability for these spells.",
+          "grants": [
+           {
+            "type": "castingAbility",
+            "ability": "cha"
+           }
+          ]
+         }
+        ]
+       }
+      },
+      {
+       "id": "dnd2024:tiefling-chthonic",
+       "name": "Chthonic",
+       "desc": "You have Resistance to Necrotic damage. You also know the Chill Touch cantrip. At character level 3 you learn False Life, and at level 5 Ray of Enfeeblement.",
+       "grants": [
+        {
+         "type": "spell",
+         "spell": "dnd2024:chill-touch"
+        },
+        {
+         "type": "spell",
+         "spell": "dnd2024:false-life",
+         "note": "Always prepared. You can cast it once per long rest without a spell slot, or with any slots you have of the right level.",
+         "minLevel": 3
+        },
+        {
+         "type": "spell",
+         "spell": "dnd2024:ray-of-enfeeblement",
+         "note": "Always prepared. You can cast it once per long rest without a spell slot, or with any slots you have of the right level.",
+         "minLevel": 5
+        }
+       ],
+       "choice": {
+        "kind": "option",
+        "pick": 1,
+        "options": [
+         {
+          "id": "dnd2024:tiefling-chthonic-int",
+          "name": "Intelligence",
+          "desc": "Intelligence is your spellcasting ability for these spells.",
+          "grants": [
+           {
+            "type": "castingAbility",
+            "ability": "int"
+           }
+          ]
+         },
+         {
+          "id": "dnd2024:tiefling-chthonic-wis",
+          "name": "Wisdom",
+          "desc": "Wisdom is your spellcasting ability for these spells.",
+          "grants": [
+           {
+            "type": "castingAbility",
+            "ability": "wis"
+           }
+          ]
+         },
+         {
+          "id": "dnd2024:tiefling-chthonic-cha",
+          "name": "Charisma",
+          "desc": "Charisma is your spellcasting ability for these spells.",
+          "grants": [
+           {
+            "type": "castingAbility",
+            "ability": "cha"
+           }
+          ]
+         }
+        ]
+       }
+      },
+      {
+       "id": "dnd2024:tiefling-infernal",
+       "name": "Infernal",
+       "desc": "You have Resistance to Fire damage. You also know the Fire Bolt cantrip. At character level 3 you learn Hellish Rebuke, and at level 5 Darkness.",
+       "grants": [
+        {
+         "type": "spell",
+         "spell": "dnd2024:fire-bolt"
+        },
+        {
+         "type": "spell",
+         "spell": "dnd2024:hellish-rebuke",
+         "note": "Always prepared. You can cast it once per long rest without a spell slot, or with any slots you have of the right level.",
+         "minLevel": 3
+        },
+        {
+         "type": "spell",
+         "spell": "dnd2024:darkness",
+         "note": "Always prepared. You can cast it once per long rest without a spell slot, or with any slots you have of the right level.",
+         "minLevel": 5
+        }
+       ],
+       "choice": {
+        "kind": "option",
+        "pick": 1,
+        "options": [
+         {
+          "id": "dnd2024:tiefling-infernal-int",
+          "name": "Intelligence",
+          "desc": "Intelligence is your spellcasting ability for these spells.",
+          "grants": [
+           {
+            "type": "castingAbility",
+            "ability": "int"
+           }
+          ]
+         },
+         {
+          "id": "dnd2024:tiefling-infernal-wis",
+          "name": "Wisdom",
+          "desc": "Wisdom is your spellcasting ability for these spells.",
+          "grants": [
+           {
+            "type": "castingAbility",
+            "ability": "wis"
+           }
+          ]
+         },
+         {
+          "id": "dnd2024:tiefling-infernal-cha",
+          "name": "Charisma",
+          "desc": "Charisma is your spellcasting ability for these spells.",
+          "grants": [
+           {
+            "type": "castingAbility",
+            "ability": "cha"
+           }
+          ]
+         }
+        ]
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "dnd2024:tiefling-otherworldly-presence",
+    "name": "Otherworldly Presence",
+    "desc": "You know the Thaumaturgy cantrip. When you cast it with this trait, the spell uses the same spellcasting ability you use for your Fiendish Legacy trait.",
+    "grants": [
+     {
+      "type": "spell",
+      "spell": "dnd2024:thaumaturgy"
+     }
+    ]
+   }
+  ],
+  "desc": "Creature type: Humanoid. Size: Medium or Small, chosen when you select this species. Speed: 30 feet."
+ }
+]

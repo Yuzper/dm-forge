@@ -1,0 +1,579 @@
+[
+ {
+  "id": "dnd2024:alert",
+  "name": "Alert",
+  "desc": "You gain the following benefits.\n\nInitiative Proficiency. When you roll Initiative, you can add your Proficiency Bonus to the roll.\n\nInitiative Swap. Immediately after you roll Initiative, you can swap your Initiative with the Initiative of one willing ally in the same combat. You can't make this swap if you or the ally has the Incapacitated condition.",
+  "category": "origin",
+  "grants": [
+   {
+    "type": "action",
+    "economy": "other",
+    "summary": "When you roll Initiative: add +{prof}, then you may swap your place with a willing ally."
+   }
+  ]
+ },
+ {
+  "id": "dnd2024:magic-initiate",
+  "name": "Magic Initiate",
+  "desc": "You gain the following benefits.\n\nTwo Cantrips. You learn two cantrips of your choice from the Cleric, Druid, or Wizard spell list. Intelligence, Wisdom, or Charisma is your spellcasting ability for this feat's spells (choose when you select this feat).\n\nLevel 1 Spell. Choose a level 1 spell from the same list you selected for this feat's cantrips. You always have that spell prepared. You can cast it once without a spell slot, and you regain the ability to cast it in that way when you finish a Long Rest. You can also cast the spell using any spell slots you have.\n\nSpell Change. Whenever you gain a new level, you can replace one of the spells you chose for this feat with a different spell of the same level from the chosen spell list.\n\nRepeatable. You can take this feat more than once, but you must choose a different spell list each time.",
+  "category": "origin",
+  "choice": {
+   "kind": "option",
+   "pick": 1,
+   "options": [
+    {
+     "id": "dnd2024:magic-initiate-cleric",
+     "name": "Cleric",
+     "desc": "You learn two cantrips and a level 1 spell from the Cleric spell list. You always have that spell prepared. You can cast it once without a spell slot, and you regain the ability to cast it in that way when you finish a Long Rest. You can also cast the spell using any spell slots you have.",
+     "spellsAs": "Magic Initiate (Cleric)",
+     "choices": [
+      {
+       "id": "ability",
+       "name": "Spellcasting ability",
+       "kind": "option",
+       "pick": 1,
+       "options": [
+        {
+         "id": "dnd2024:magic-initiate-cleric-int",
+         "name": "Intelligence",
+         "desc": "Intelligence is your spellcasting ability for these spells.",
+         "grants": [
+          {
+           "type": "castingAbility",
+           "ability": "int"
+          }
+         ]
+        },
+        {
+         "id": "dnd2024:magic-initiate-cleric-wis",
+         "name": "Wisdom",
+         "desc": "Wisdom is your spellcasting ability for these spells.",
+         "grants": [
+          {
+           "type": "castingAbility",
+           "ability": "wis"
+          }
+         ]
+        },
+        {
+         "id": "dnd2024:magic-initiate-cleric-cha",
+         "name": "Charisma",
+         "desc": "Charisma is your spellcasting ability for these spells.",
+         "grants": [
+          {
+           "type": "castingAbility",
+           "ability": "cha"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "cantrips",
+       "name": "Cantrips",
+       "kind": "spell",
+       "pick": 2,
+       "filter": {
+        "class": "dnd2024:cleric",
+        "level": 0
+       }
+      },
+      {
+       "id": "spell",
+       "name": "Level 1 spell",
+       "kind": "spell",
+       "pick": 1,
+       "filter": {
+        "class": "dnd2024:cleric",
+        "level": 1
+       }
+      }
+     ]
+    },
+    {
+     "id": "dnd2024:magic-initiate-druid",
+     "name": "Druid",
+     "desc": "You learn two cantrips and a level 1 spell from the Druid spell list. You always have that spell prepared. You can cast it once without a spell slot, and you regain the ability to cast it in that way when you finish a Long Rest. You can also cast the spell using any spell slots you have.",
+     "spellsAs": "Magic Initiate (Druid)",
+     "choices": [
+      {
+       "id": "ability",
+       "name": "Spellcasting ability",
+       "kind": "option",
+       "pick": 1,
+       "options": [
+        {
+         "id": "dnd2024:magic-initiate-druid-int",
+         "name": "Intelligence",
+         "desc": "Intelligence is your spellcasting ability for these spells.",
+         "grants": [
+          {
+           "type": "castingAbility",
+           "ability": "int"
+          }
+         ]
+        },
+        {
+         "id": "dnd2024:magic-initiate-druid-wis",
+         "name": "Wisdom",
+         "desc": "Wisdom is your spellcasting ability for these spells.",
+         "grants": [
+          {
+           "type": "castingAbility",
+           "ability": "wis"
+          }
+         ]
+        },
+        {
+         "id": "dnd2024:magic-initiate-druid-cha",
+         "name": "Charisma",
+         "desc": "Charisma is your spellcasting ability for these spells.",
+         "grants": [
+          {
+           "type": "castingAbility",
+           "ability": "cha"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "cantrips",
+       "name": "Cantrips",
+       "kind": "spell",
+       "pick": 2,
+       "filter": {
+        "class": "dnd2024:druid",
+        "level": 0
+       }
+      },
+      {
+       "id": "spell",
+       "name": "Level 1 spell",
+       "kind": "spell",
+       "pick": 1,
+       "filter": {
+        "class": "dnd2024:druid",
+        "level": 1
+       }
+      }
+     ]
+    },
+    {
+     "id": "dnd2024:magic-initiate-wizard",
+     "name": "Wizard",
+     "desc": "You learn two cantrips and a level 1 spell from the Wizard spell list. You always have that spell prepared. You can cast it once without a spell slot, and you regain the ability to cast it in that way when you finish a Long Rest. You can also cast the spell using any spell slots you have.",
+     "spellsAs": "Magic Initiate (Wizard)",
+     "choices": [
+      {
+       "id": "ability",
+       "name": "Spellcasting ability",
+       "kind": "option",
+       "pick": 1,
+       "options": [
+        {
+         "id": "dnd2024:magic-initiate-wizard-int",
+         "name": "Intelligence",
+         "desc": "Intelligence is your spellcasting ability for these spells.",
+         "grants": [
+          {
+           "type": "castingAbility",
+           "ability": "int"
+          }
+         ]
+        },
+        {
+         "id": "dnd2024:magic-initiate-wizard-wis",
+         "name": "Wisdom",
+         "desc": "Wisdom is your spellcasting ability for these spells.",
+         "grants": [
+          {
+           "type": "castingAbility",
+           "ability": "wis"
+          }
+         ]
+        },
+        {
+         "id": "dnd2024:magic-initiate-wizard-cha",
+         "name": "Charisma",
+         "desc": "Charisma is your spellcasting ability for these spells.",
+         "grants": [
+          {
+           "type": "castingAbility",
+           "ability": "cha"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "cantrips",
+       "name": "Cantrips",
+       "kind": "spell",
+       "pick": 2,
+       "filter": {
+        "class": "dnd2024:wizard",
+        "level": 0
+       }
+      },
+      {
+       "id": "spell",
+       "name": "Level 1 spell",
+       "kind": "spell",
+       "pick": 1,
+       "filter": {
+        "class": "dnd2024:wizard",
+        "level": 1
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "repeatable": true
+ },
+ {
+  "id": "dnd2024:savage-attacker",
+  "name": "Savage Attacker",
+  "desc": "You've trained to deal particularly damaging strikes. Once per turn when you hit a target with a weapon, you can roll the weapon's damage dice twice and use either roll against the target.",
+  "category": "origin",
+  "grants": [
+   {
+    "type": "action",
+    "economy": "other",
+    "summary": "Once per turn on a weapon hit: roll the damage dice twice and use either."
+   }
+  ]
+ },
+ {
+  "id": "dnd2024:skilled",
+  "name": "Skilled",
+  "desc": "You gain proficiency in any combination of three skills or tools of your choice.\n\nRepeatable. You can take this feat more than once.",
+  "category": "origin",
+  "choice": {
+   "kind": "proficiency",
+   "pick": 3,
+   "from": [
+    "skill:acrobatics",
+    "skill:animal-handling",
+    "skill:arcana",
+    "skill:athletics",
+    "skill:deception",
+    "skill:history",
+    "skill:insight",
+    "skill:intimidation",
+    "skill:investigation",
+    "skill:medicine",
+    "skill:nature",
+    "skill:perception",
+    "skill:performance",
+    "skill:persuasion",
+    "skill:religion",
+    "skill:sleight-of-hand",
+    "skill:stealth",
+    "skill:survival",
+    "tool:alchemists-supplies",
+    "tool:brewers-supplies",
+    "tool:calligraphers-supplies",
+    "tool:carpenters-tools",
+    "tool:cartographers-tools",
+    "tool:cobblers-tools",
+    "tool:cooks-utensils",
+    "tool:glassblowers-tools",
+    "tool:jewelers-tools",
+    "tool:leatherworkers-tools",
+    "tool:masons-tools",
+    "tool:painters-supplies",
+    "tool:potters-tools",
+    "tool:smiths-tools",
+    "tool:tinkers-tools",
+    "tool:weavers-tools",
+    "tool:woodcarvers-tools",
+    "tool:dice",
+    "tool:dragonchess",
+    "tool:playing-cards",
+    "tool:three-dragon-ante",
+    "tool:bagpipes",
+    "tool:drum",
+    "tool:dulcimer",
+    "tool:flute",
+    "tool:horn",
+    "tool:lute",
+    "tool:lyre",
+    "tool:pan-flute",
+    "tool:shawm",
+    "tool:viol",
+    "tool:disguise-kit",
+    "tool:forgery-kit",
+    "tool:herbalism-kit",
+    "tool:navigators-tools",
+    "tool:poisoners-kit",
+    "tool:thieves-tools"
+   ]
+  },
+  "repeatable": true
+ },
+ {
+  "id": "dnd2024:grappler",
+  "name": "Grappler",
+  "desc": "You gain the following benefits.\n\nAbility Score Increase. Increase your Strength or Dexterity score by 1, to a maximum of 20.\n\nPunch and Grab. When you hit a creature with an Unarmed Strike as part of the Attack action on your turn, you can use both the Damage and the Grapple option. You can use this benefit only once per turn.\n\nAttack Advantage. You have Advantage on attack rolls against a creature Grappled by you.\n\nFast Wrestler. You don't have to spend extra movement to move a creature Grappled by you if the creature is your size or smaller.",
+  "category": "general",
+  "prereq": {
+   "level": 4,
+   "anyAbilities": {
+    "str": 13,
+    "dex": 13
+   }
+  },
+  "grants": [
+   {
+    "type": "action",
+    "economy": "other",
+    "summary": "Once per turn, an Unarmed Strike hit in the Attack action can deal damage and grapple.",
+    "name": "Punch and Grab"
+   }
+  ],
+  "choice": {
+   "kind": "abilityBonus",
+   "pick": 1,
+   "amount": 1,
+   "from": [
+    "str",
+    "dex"
+   ]
+  }
+ },
+ {
+  "id": "dnd2024:archery",
+  "name": "Archery",
+  "desc": "You gain a +2 bonus to attack rolls you make with Ranged weapons.",
+  "category": "fighting-style",
+  "prereq": {
+   "feature": "Fighting Style"
+  }
+ },
+ {
+  "id": "dnd2024:defense",
+  "name": "Defense",
+  "desc": "While you're wearing Light, Medium, or Heavy armor, you gain a +1 bonus to Armor Class.",
+  "category": "fighting-style",
+  "prereq": {
+   "feature": "Fighting Style"
+  }
+ },
+ {
+  "id": "dnd2024:great-weapon-fighting",
+  "name": "Great Weapon Fighting",
+  "desc": "When you roll damage for an attack you make with a Melee weapon that you are holding with two hands, you can treat any 1 or 2 on a damage die as a 3. The weapon must have the Two-Handed or Versatile property to gain this benefit.",
+  "category": "fighting-style",
+  "prereq": {
+   "feature": "Fighting Style"
+  }
+ },
+ {
+  "id": "dnd2024:two-weapon-fighting",
+  "name": "Two-Weapon Fighting",
+  "desc": "When you make an extra attack as a result of using a weapon that has the Light property, you can add your ability modifier to the damage of that attack if you aren't already adding it to the damage.",
+  "category": "fighting-style",
+  "prereq": {
+   "feature": "Fighting Style"
+  }
+ },
+ {
+  "id": "dnd2024:boon-of-combat-prowess",
+  "name": "Boon of Combat Prowess",
+  "desc": "You gain the following benefits.\n\nAbility Score Increase. Increase one ability score of your choice by 1, to a maximum of 30.\n\nPeerless Aim. When you miss with an attack roll, you can hit instead. Once you use this benefit, you can't use it again until the start of your next turn.",
+  "category": "epic-boon",
+  "prereq": {
+   "level": 19
+  },
+  "grants": [
+   {
+    "type": "action",
+    "economy": "other",
+    "summary": "You miss with an attack roll: hit instead. Again from the start of your next turn."
+   }
+  ],
+  "choice": {
+   "kind": "abilityBonus",
+   "pick": 1,
+   "amount": 1,
+   "max": 30,
+   "from": [
+    "str",
+    "dex",
+    "con",
+    "int",
+    "wis",
+    "cha"
+   ]
+  }
+ },
+ {
+  "id": "dnd2024:boon-of-dimensional-travel",
+  "name": "Boon of Dimensional Travel",
+  "desc": "You gain the following benefits.\n\nAbility Score Increase. Increase one ability score of your choice by 1, to a maximum of 30.\n\nBlink Steps. Immediately after you take the Attack action or the Magic action, you can teleport up to 30 feet to an unoccupied space you can see.",
+  "category": "epic-boon",
+  "prereq": {
+   "level": 19
+  },
+  "grants": [
+   {
+    "type": "action",
+    "economy": "other",
+    "summary": "Right after the Attack or Magic action: teleport up to 30 ft."
+   }
+  ],
+  "choice": {
+   "kind": "abilityBonus",
+   "pick": 1,
+   "amount": 1,
+   "max": 30,
+   "from": [
+    "str",
+    "dex",
+    "con",
+    "int",
+    "wis",
+    "cha"
+   ]
+  }
+ },
+ {
+  "id": "dnd2024:boon-of-fate",
+  "name": "Boon of Fate",
+  "desc": "You gain the following benefits.\n\nAbility Score Increase. Increase one ability score of your choice by 1, to a maximum of 30.\n\nImprove Fate. When you or another creature within 60 feet of you succeeds on or fails a D20 Test, you can roll 2d4 and apply the total rolled as a bonus or penalty to the d20 roll. Once you use this benefit, you can't use it again until you roll Initiative or finish a Short or Long Rest.",
+  "category": "epic-boon",
+  "prereq": {
+   "level": 19
+  },
+  "grants": [
+   {
+    "type": "action",
+    "economy": "other",
+    "summary": "You or a creature within 60 ft succeeds or fails a D20 Test: add or subtract 2d4. Again after a rest or when you roll Initiative."
+   }
+  ],
+  "choice": {
+   "kind": "abilityBonus",
+   "pick": 1,
+   "amount": 1,
+   "max": 30,
+   "from": [
+    "str",
+    "dex",
+    "con",
+    "int",
+    "wis",
+    "cha"
+   ]
+  }
+ },
+ {
+  "id": "dnd2024:boon-of-irresistible-offense",
+  "name": "Boon of Irresistible Offense",
+  "desc": "You gain the following benefits.\n\nAbility Score Increase. Increase your Strength or Dexterity score by 1, to a maximum of 30.\n\nOvercome Defenses. The Bludgeoning, Piercing, and Slashing damage you deal always ignores Resistance.\n\nOverwhelming Strike. When you roll a 20 on the d20 for an attack roll, you can deal extra damage to the target equal to the ability score increased by this feat. The extra damage's type is the same as the attack's type.",
+  "category": "epic-boon",
+  "prereq": {
+   "level": 19
+  },
+  "grants": [
+   {
+    "type": "action",
+    "economy": "other",
+    "summary": "On a natural 20 to attack: extra damage equal to the ability score this boon raised."
+   }
+  ],
+  "choice": {
+   "kind": "abilityBonus",
+   "pick": 1,
+   "amount": 1,
+   "max": 30,
+   "from": [
+    "str",
+    "dex"
+   ]
+  }
+ },
+ {
+  "id": "dnd2024:boon-of-spell-recall",
+  "name": "Boon of Spell Recall",
+  "desc": "You gain the following benefits.\n\nAbility Score Increase. Increase your Intelligence, Wisdom, or Charisma score by 1, to a maximum of 30.\n\nFree Casting. Whenever you cast a spell with a level 1–4 spell slot, roll 1d4. If the number you roll is the same as the slot's level, the slot isn't expended.",
+  "category": "epic-boon",
+  "prereq": {
+   "level": 19,
+   "feature": "Spellcasting"
+  },
+  "grants": [
+   {
+    "type": "action",
+    "economy": "other",
+    "summary": "Casting with a level 1–4 slot: roll 1d4; on the slot's own level it isn't spent."
+   }
+  ],
+  "choice": {
+   "kind": "abilityBonus",
+   "pick": 1,
+   "amount": 1,
+   "max": 30,
+   "from": [
+    "int",
+    "wis",
+    "cha"
+   ]
+  }
+ },
+ {
+  "id": "dnd2024:boon-of-the-night-spirit",
+  "name": "Boon of the Night Spirit",
+  "desc": "You gain the following benefits.\n\nAbility Score Increase. Increase one ability score of your choice by 1, to a maximum of 30.\n\nMerge with Shadows. While within Dim Light or Darkness, you can give yourself the Invisible condition as a Bonus Action. The condition ends on you immediately after you take an action, a Bonus Action, or a Reaction.\n\nShadowy Form. While within Dim Light or Darkness, you have Resistance to all damage except Psychic and Radiant.",
+  "category": "epic-boon",
+  "prereq": {
+   "level": 19
+  },
+  "grants": [
+   {
+    "type": "action",
+    "economy": "bonus",
+    "summary": "In Dim Light or Darkness: you're Invisible until you take an action, Bonus Action or Reaction."
+   }
+  ],
+  "choice": {
+   "kind": "abilityBonus",
+   "pick": 1,
+   "amount": 1,
+   "max": 30,
+   "from": [
+    "str",
+    "dex",
+    "con",
+    "int",
+    "wis",
+    "cha"
+   ]
+  }
+ },
+ {
+  "id": "dnd2024:boon-of-truesight",
+  "name": "Boon of Truesight",
+  "desc": "You gain the following benefits.\n\nAbility Score Increase. Increase one ability score of your choice by 1, to a maximum of 30.\n\nTruesight. You have Truesight with a range of 60 feet.",
+  "category": "epic-boon",
+  "prereq": {
+   "level": 19
+  },
+  "choice": {
+   "kind": "abilityBonus",
+   "pick": 1,
+   "amount": 1,
+   "max": 30,
+   "from": [
+    "str",
+    "dex",
+    "con",
+    "int",
+    "wis",
+    "cha"
+   ]
+  }
+ }
+]

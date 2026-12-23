@@ -1,6 +1,6 @@
 {
   "extends": "@electron-toolkit/tsconfig/tsconfig.node.json",
-  "include": ["electron.vite.config.*", "electron/**/*", "shared/**/*", "src/data/**/*.json"],
+  "include": ["electron.vite.config.*", "electron/**/*", "shared/**/*", "src/data/**/*.json", "rulesets/**/*.ts", "rulesets/**/*.json"],
   "compilerOptions": {
     "composite": true,
     "types": ["electron-vite/node"],

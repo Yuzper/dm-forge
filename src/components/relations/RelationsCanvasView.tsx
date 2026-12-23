@@ -13,7 +13,7 @@ import ReactFlow, {
 import 'reactflow/dist/style.css'
 import {
   Network, Plus, ArrowLeft, Pencil, Check, X, ExternalLink, Filter, GitMerge, LayoutGrid,
-  Users, Layers, Unlink, Link2, Palette, Hand, MousePointer2, Frame as FrameIcon, Waypoints,
+  Users, Layers, Link2, Palette, Hand, MousePointer2, Frame as FrameIcon, Waypoints,
 } from 'lucide-react'
 import {
   type Rank, type ColorByConfig, TEMPLATE_CONFIG, type RelationWeb, type DBRelationNode, type DBRelationEdge,
@@ -21,8 +21,10 @@ import {
   findFreePosition, RANK_PALETTE,
   parseNodeStyle, serializeNodeStyle, nodeFootprint, DEFAULT_NODE_STYLE,
   isGhostId, ghostNodeToRF, ghostEdgeToRF, bridgeTetherEdge,
-  dbNodeToRF, dbEdgeToRF, NODE_TYPES, EDGE_TYPES,
+  dbNodeToRF, dbEdgeToRF, NODE_TYPES, EDGE_TYPES, nodeDisplayName,
 } from './relationsShared'
+import { MinorArticleFields } from './MinorArticleFields'
+import { forEachPane } from '../../store/paneRegistry'
 import { parseFrame, serializeFrame, FramePicker } from './relationsFrames'
 import { TrackFilterPanel, RankPanel, ColorByPanel, LinkedArticlePill, NodeStylePanel } from './relationsPanels'
 import { trackValues } from '../wiki/wikiConstants'
@@ -33,6 +35,13 @@ import {
 } from './relationsModals'
 import { useContextMenu, useMenuCtx } from '../../hooks/useContextMenu'
 import { buildArticleMenu, truncate } from '../../utils/contextMenus'
+
+// Nodes make and drop minor articles in the main process (every node has an
+// article), so the wiki's own lists need telling afterwards.
+function refreshArticleLists() {
+  void useStore.getState().loadAllArticles()
+  forEachPane(p => p.loadArticles())
+}
 
 // Where to drop a ghosted branch: keep the other web's own arrangement intact
 // and slide the whole thing to the right of the bridged node, far enough out
@@ -75,7 +84,7 @@ export default function RelationsCanvasView({ web, onBack, focusArticleId, onOpe
   // Jump to another web (a ghosted branch's home), optionally centred on an article.
   onOpenWeb?: (webId: number, focusArticleId: number | null) => void
 }) {
-  const { currentCampaign, navigateToArticleByTitle } = useStorePick('currentCampaign', 'navigateToArticleByTitle')
+  const { currentCampaign, navigateToArticleByTitle, updateArticle } = useStorePick('currentCampaign', 'navigateToArticleByTitle', 'updateArticle')
   const showMenu = useContextMenu()
   const menuCtx = useMenuCtx()
   // ReactFlow instance (captured on init) — used to pan/zoom to a deep-linked node.
@@ -286,6 +295,7 @@ export default function RelationsCanvasView({ web, onBack, focusArticleId, onOpe
   // Everything a node needs to render itself, in one bag.
   const renderCtx = useMemo<NodeRenderCtx>(() => ({
     onCreateArticle: (nodeId: number) => handleCreateArticleRef.current(nodeId),
+    webName: web.name,
     trackFilters,
     ranksById,
     colorBy: effectiveColorBy,
@@ -294,7 +304,7 @@ export default function RelationsCanvasView({ web, onBack, focusArticleId, onOpe
     openBridge,
     onToggleBridge: toggleBridge,
     onBridgeDepth: bumpBridgeDepth,
-  }), [trackFilters, ranksById, effectiveColorBy, nodeStyle, bridges, openBridge, toggleBridge, bumpBridgeDepth])
+  }), [web.name, trackFilters, ranksById, effectiveColorBy, nodeStyle, bridges, openBridge, toggleBridge, bumpBridgeDepth])
 
   // Callbacks fired from React Flow (node added, union spawned) build nodes
   // outside of render, so they read the context through a ref.
@@ -527,15 +537,18 @@ export default function RelationsCanvasView({ web, onBack, focusArticleId, onOpe
     loadWebDataRef.current()
     reloadBridges()
     syncDerivedRelations()
+    refreshArticleLists()
   }, [currentCampaign, dbNodes, syncDerivedRelations, reloadBridges])
 
-  // Link / unlink an existing article on a node.
+  // Point a node at another existing article. The minor article it had goes,
+  // unless something else still uses it (decided in the main process).
   const linkArticle = useCallback(async (nodeId: number, articleId: number) => {
     await (window as any).api.updateRelationNode(nodeId, { article_id: articleId })
     setLinkingArticleFor(null)
     loadWebDataRef.current()
     reloadBridges()
     syncDerivedRelations()
+    refreshArticleLists()
   }, [syncDerivedRelations, reloadBridges])
 
   // Per-node frame override. '' falls back to the web's default frame.
@@ -544,12 +557,13 @@ export default function RelationsCanvasView({ web, onBack, focusArticleId, onOpe
     setDbNodes(prev => prev.map(n => n.id === nodeId ? { ...n, frame: raw } : n))
   }, [])
 
-  const unlinkArticle = useCallback(async (nodeId: number) => {
-    await (window as any).api.updateRelationNode(nodeId, { article_id: null })
+  // Minor → full article: it joins the wiki list, and opens for writing.
+  const promoteArticle = useCallback(async (node: DBRelationNode) => {
+    if (!node.article_id) return
+    await updateArticle(node.article_id, { minor: 0 })
     loadWebDataRef.current()
-    reloadBridges()
-    syncDerivedRelations()
-  }, [syncDerivedRelations, reloadBridges])
+    navigateToArticleByTitle(node.article_title || node.label)
+  }, [updateArticle, navigateToArticleByTitle])
 
   // Ghosts move as one rigid body. React Flow only moves the node under the
   // cursor, so the shared offset is re-derived from that node's own base
@@ -697,6 +711,7 @@ export default function RelationsCanvasView({ web, onBack, focusArticleId, onOpe
     setSelectedNodeId(null)
     reloadBridges()
     syncDerivedRelations()
+    refreshArticleLists()
   }, [syncDerivedRelations, reloadBridges])
 
   // ── Node context menu ───────────────────────────────────────────────────────
@@ -717,7 +732,8 @@ export default function RelationsCanvasView({ web, onBack, focusArticleId, onOpe
         {
           inWebId: web.id,
           extra: [
-            !isTerritory && { label: 'Unlink article', click: () => void unlinkArticle(node.id) },
+            !!node.article_minor && { label: 'Make full article', click: () => void promoteArticle(node) },
+            !isTerritory && { label: 'Use another article…', click: () => setLinkingArticleFor(node) },
             removeItem,
           ],
         },
@@ -730,7 +746,7 @@ export default function RelationsCanvasView({ web, onBack, focusArticleId, onOpe
       { label: 'Link an existing article…', enabled: !isTerritory, click: () => setLinkingArticleFor(node) },
       ...(removeItem ? [{ type: 'separator' as const }, removeItem] : []),
     ])
-  }, [dbNodes, isTerritory, web.id, menuCtx, showMenu, onNodesDelete, unlinkArticle, requestCreateArticle])
+  }, [dbNodes, isTerritory, web.id, menuCtx, showMenu, onNodesDelete, promoteArticle, requestCreateArticle])
 
   const onEdgesDelete: OnEdgesDelete = useCallback(async (rawDeleted) => {
     const deletedEdges = rawDeleted.filter((e: RFEdge) => !isGhostId(e.id))
@@ -748,6 +764,7 @@ export default function RelationsCanvasView({ web, onBack, focusArticleId, onOpe
     setShowAddNode(false)
     reloadBridges()
     syncDerivedRelations()
+    refreshArticleLists()
   }
 
   // Spawn a bare union node — connect partners and children to it manually.
@@ -1026,7 +1043,7 @@ export default function RelationsCanvasView({ web, onBack, focusArticleId, onOpe
                 <>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginBottom: 4 }}>
                     <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                      {selectedNode.article_title || selectedNode.label}
+                      {nodeDisplayName(selectedNode, web.name)}
                     </span>
                   </div>
                   {selectedNode.article_id ? (
@@ -1036,9 +1053,10 @@ export default function RelationsCanvasView({ web, onBack, focusArticleId, onOpe
                         <ExternalLink size={11} /> Open article
                       </button>
                       {!isTerritory && (
-                        <button onClick={() => unlinkArticle(selectedNode.id)}
+                        <button onClick={() => setLinkingArticleFor(selectedNode)}
+                          title="Point this node at a different existing article"
                           style={{ display: 'flex', alignItems: 'center', gap: 4, background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', fontSize: 11, padding: 0 }}>
-                          <Unlink size={11} /> Unlink
+                          <Link2 size={11} /> Use another
                         </button>
                       )}
                     </div>
@@ -1071,6 +1089,11 @@ export default function RelationsCanvasView({ web, onBack, focusArticleId, onOpe
                         {ranks.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
                       </select>
                     </div>
+                  )}
+                  {!!selectedNode.article_minor && !isTerritory && (
+                    <MinorArticleFields node={selectedNode}
+                      onChanged={() => { loadWebDataRef.current(); syncDerivedRelations() }}
+                      onPromote={() => void promoteArticle(selectedNode)} />
                   )}
                   {/* Per-node frame — only meaningful once the web draws cards */}
                   {nodeStyle.layout === 'card' && (
@@ -1133,11 +1156,11 @@ export default function RelationsCanvasView({ web, onBack, focusArticleId, onOpe
                   )
                   return (
                     <div>
-                      {members.map((m, i) => <Row key={`m${i}`} name={m.node?.article_title || m.node?.label || '?'} role={m.role} />)}
+                      {members.map((m, i) => <Row key={`m${i}`} name={(m.node ? nodeDisplayName(m.node, web.name) : '?')} role={m.role} />)}
                       {uchildren.length > 0 && (
                         <div style={{ marginTop: 6 }}>
                           <div style={{ fontSize: 9, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 3 }}>Children</div>
-                          {uchildren.map((c, i) => <Row key={`c${i}`} name={c?.article_title || c?.label || '?'} />)}
+                          {uchildren.map((c, i) => <Row key={`c${i}`} name={(c ? nodeDisplayName(c, web.name) : '?')} />)}
                         </div>
                       )}
                       <button onClick={() => setEditingUnion(selectedNode)}
@@ -1155,11 +1178,11 @@ export default function RelationsCanvasView({ web, onBack, focusArticleId, onOpe
                     dbEdges.filter(e => e.edge_type === 'person_to_union' && e.to_node_id === ue.to_node_id && e.from_node_id !== nid).forEach(e => {
                       const p = dbNodes.find(n => n.id === e.from_node_id)
                       // Partner's own role in the union (from this person's perspective).
-                      if (p) partners.push({ name: p.article_title || p.label, role: (e.label_from || '').replace(/ of$/i, '').trim() || 'partner', vitality: p.vitality })
+                      if (p) partners.push({ name: nodeDisplayName(p, web.name), role: (e.label_from || '').replace(/ of$/i, '').trim() || 'partner', vitality: p.vitality })
                     })
                     dbEdges.filter(e => e.edge_type === 'union_to_child' && e.from_node_id === ue.to_node_id).forEach(e => {
                       const c = dbNodes.find(n => n.id === e.to_node_id)
-                      if (c) children.push({ name: c.article_title || c.label, role: childRole(genderOf(c.tracks)), vitality: c.vitality })
+                      if (c) children.push({ name: nodeDisplayName(c, web.name), role: childRole(genderOf(c.tracks)), vitality: c.vitality })
                     })
                   })
                   dbEdges.filter(e => e.edge_type === 'union_to_child' && e.to_node_id === nid).forEach(pe => {
@@ -1167,10 +1190,10 @@ export default function RelationsCanvasView({ web, onBack, focusArticleId, onOpe
                       const p = dbNodes.find(n => n.id === e.from_node_id)
                       // From the child's perspective: "mother"/"father" (Gender first,
                       // then the union role), not "wife of"/"husband of".
-                      if (p) parents.push({ name: p.article_title || p.label, role: parentRole(genderOf(p.tracks), e.label_from), vitality: p.vitality })
+                      if (p) parents.push({ name: nodeDisplayName(p, web.name), role: parentRole(genderOf(p.tracks), e.label_from), vitality: p.vitality })
                     })
                     dbEdges.filter(e => e.edge_type === 'union_to_child' && e.from_node_id === pe.from_node_id && e.to_node_id !== nid).forEach(e => {
-                      if (!sibIds.has(e.to_node_id)) { sibIds.add(e.to_node_id); const s = dbNodes.find(n => n.id === e.to_node_id); if (s) siblings.push({ name: s.article_title || s.label, role: siblingRole(genderOf(s.tracks)), vitality: s.vitality }) }
+                      if (!sibIds.has(e.to_node_id)) { sibIds.add(e.to_node_id); const s = dbNodes.find(n => n.id === e.to_node_id); if (s) siblings.push({ name: nodeDisplayName(s, web.name), role: siblingRole(genderOf(s.tracks)), vitality: s.vitality }) }
                     })
                   })
 
@@ -1205,7 +1228,7 @@ export default function RelationsCanvasView({ web, onBack, focusArticleId, onOpe
                             const directed = edge.label_from !== edge.label_to
                             return (
                               <div key={edge.id} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '2px 0', fontSize: 12 }}>
-                                <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: 'var(--text-secondary)' }}>{other?.article_title || other?.label || '?'}</span>
+                                <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: 'var(--text-secondary)' }}>{(other ? nodeDisplayName(other, web.name) : '?')}</span>
                                 <span style={{ fontSize: 10, color: 'var(--text-muted)', flexShrink: 0 }}>{isFrom ? edge.label_from : edge.label_to}{directed ? ' →' : ''}</span>
                                 <button onClick={() => setEditingEdge(edge)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', display: 'flex', padding: 1 }}>
                                   <Pencil size={10} />
@@ -1231,7 +1254,7 @@ export default function RelationsCanvasView({ web, onBack, focusArticleId, onOpe
                       <div style={{ fontSize: 9, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 3 }}>{label}</div>
                       {items.map(n => (
                         <div key={n.id} style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '2px 0', fontSize: 12 }}>
-                          <span style={{ flex: 1, color: 'var(--text-secondary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{n.article_title || n.label}</span>
+                          <span style={{ flex: 1, color: 'var(--text-secondary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{nodeDisplayName(n, web.name)}</span>
                         </div>
                       ))}
                     </div>
@@ -1253,7 +1276,7 @@ export default function RelationsCanvasView({ web, onBack, focusArticleId, onOpe
                             const directed = edge.label_from !== edge.label_to
                             return (
                               <div key={edge.id} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '2px 0', fontSize: 12 }}>
-                                <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: 'var(--text-secondary)' }}>{other?.article_title || other?.label || '?'}</span>
+                                <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: 'var(--text-secondary)' }}>{(other ? nodeDisplayName(other, web.name) : '?')}</span>
                                 <span style={{ fontSize: 10, color: 'var(--text-muted)', flexShrink: 0 }}>{isFrom ? edge.label_from : edge.label_to}{directed ? ' →' : ''}</span>
                                 <button onClick={() => setEditingEdge(edge)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', display: 'flex', padding: 1 }}>
                                   <Pencil size={10} />
@@ -1279,7 +1302,7 @@ export default function RelationsCanvasView({ web, onBack, focusArticleId, onOpe
                         <div key={edge.id}
                           style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '5px 8px', background: 'var(--bg-elevated)', borderRadius: 'var(--radius-sm)', fontSize: 12 }}>
                           <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: 'var(--text-secondary)' }}>
-                            {other?.article_title || other?.label || '?'}
+                            {(other ? nodeDisplayName(other, web.name) : '?')}
                           </span>
                           <span style={{ fontSize: 10, color: 'var(--text-muted)', flexShrink: 0 }}>
                             {isFrom ? edge.label_from : edge.label_to}{directed ? ' →' : ''}
@@ -1305,7 +1328,8 @@ export default function RelationsCanvasView({ web, onBack, focusArticleId, onOpe
         )}
       </div>
 
-      {showAddNode && <AddNodeModal webId={web.id} existingNodes={dbNodes} onClose={() => setShowAddNode(false)} onAdded={handleNodeAdded} typeFilter={addNodeTypeFilter} onTypeFilterChange={setAddNodeTypeFilter} />}
+      {showAddNode && <AddNodeModal webId={web.id} existingNodes={dbNodes} onClose={() => setShowAddNode(false)} onAdded={handleNodeAdded} typeFilter={addNodeTypeFilter} onTypeFilterChange={setAddNodeTypeFilter}
+        defaultArticleType={web.template === 'flow' ? 'event' : 'character'} />}
       {pendingConnection && (
         <EdgeLabelModal
           mode={pendingConnectionMode}

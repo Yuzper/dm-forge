@@ -10,8 +10,20 @@
 import type { Session, ArticleSummary } from '../types'
 import type { View } from './pane'
 
+/**
+ * The campaign pages that aren't sections of their own. 'settings', 'rules' and
+ * 'players' are the three tabs of the one Campaign settings page: each is its
+ * own subView so a tab, a pin or a link can land on a particular tab of it.
+ */
+export type CampaignSubView = 'hub' | 'sessions' | 'rulings' | 'settings' | 'rules' | 'players'
+
+/** The subViews that render as Campaign settings. */
+export function isCampaignSettings(subView: CampaignSubView | undefined): boolean {
+  return subView === 'settings' || subView === 'rules' || subView === 'players'
+}
+
 export type Location =
-  | { type: 'campaign'; subView?: 'hub' | 'sessions' | 'rules' | 'players' }
+  | { type: 'campaign'; subView?: CampaignSubView }
   | { type: 'session'; sessionId: number }
   | { type: 'article'; articleId: number }
   | { type: 'wiki' }
@@ -90,7 +102,9 @@ export function sessionLabel(s: Session): string {
 export function locationLabel(loc: Location, ctx: LocationCtx): string | null {
   switch (loc.type) {
     case 'campaign':
-      return loc.subView === 'rules' ? 'Game Rules' : loc.subView === 'players' ? 'Players' : ctx.campaignName ?? 'Campaign'
+      if (isCampaignSettings(loc.subView)) return 'Campaign settings'
+      if (loc.subView === 'rulings') return 'Rulings'
+      return ctx.campaignName ?? 'Campaign'
     case 'wiki':        return 'Wiki'
     case 'relations':
       return (loc.webId != null && ctx.locationNames?.relations[loc.webId]) || 'Webs'

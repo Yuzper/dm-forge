@@ -110,6 +110,8 @@ export interface DBRelationNode {
   vitality?: string | null
   tracks?: string | null
   portrait_image?: string | null
+  /** 1 when the node's article is a minor one (a stand-in made for the web). */
+  article_minor?: number | null
 }
 
 export interface DBRelationEdge {
@@ -230,6 +232,8 @@ export interface NodeData {
 // because five of these travel together through four call sites.
 export interface NodeRenderCtx {
   onCreateArticle: (nodeId: number) => void
+  /** The web being drawn: its name is dropped from minor articles' titles. */
+  webName?: string
   trackFilters: Record<string, string[]>
   ranksById?: Record<string, Rank>
   colorBy?: ColorByConfig
@@ -339,6 +343,16 @@ export function findFreePosition(existing: { pos_x: number; pos_y: number }[]): 
   return { x: baseX + Math.round(Math.random() * 10) * 20, y: baseY + Math.round(Math.random() * 10) * 20 }
 }
 
+/**
+ * A node's name inside a web: its article's title, minus the " (Web name)" the
+ * wiki appends to keep a minor article's title unique — redundant in that web.
+ */
+export function nodeDisplayName(node: Pick<DBRelationNode, 'article_title' | 'label'>, webName?: string): string {
+  const title = node.article_title || node.label
+  const suffix = webName ? ` (${webName})` : ''
+  return suffix && title.length > suffix.length && title.endsWith(suffix) ? title.slice(0, -suffix.length) : title
+}
+
 function buildNodeData(node: DBRelationNode, ctx: NodeRenderCtx, ghost: GhostInfo | null): NodeData {
   let parsedTracks: Record<string, string> = {}
   if (node.tracks) {
@@ -353,7 +367,7 @@ function buildNodeData(node: DBRelationNode, ctx: NodeRenderCtx, ghost: GhostInf
   const open = ctx.openBridge && ctx.openBridge.nodeId === node.id ? ctx.openBridge : null
   return {
     dbId: node.id,
-    label: node.article_title || node.label,
+    label: nodeDisplayName(node, ghost ? ghost.webName : ctx.webName),
     nodeType: node.node_type || 'person',
     vitality: node.vitality || null,
     linked: node.article_id !== null,

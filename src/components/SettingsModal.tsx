@@ -1,5 +1,5 @@
 // path: src/components/SettingsModal.tsx
-// Settings, in a dialog with a left rail: Appearance, Maps & Table, Keyboard, Data, Help.
+// Settings, in a dialog with a left rail: Appearance, Maps & Screen, Keyboard, Data, Help.
 //
 // This lived in two footer popovers until the appearance model grew a base, a
 // free accent, fonts, six section colours and a per-campaign scope — at which
@@ -9,21 +9,21 @@ import { Fragment, useEffect, useState } from 'react'
 import type React from 'react'
 import {
   Palette, Database, Lightbulb, Download, Upload, AlertCircle, Layers,
-  RotateCcw, Check, ScrollText, Sparkles, CaseUpper, NotebookPen, Map as MapIcon, Keyboard, Plus, X, Link2,
+  RotateCcw, Check, ScrollText, Sparkles, Map as MapIcon, Keyboard, Plus, X, Link2,
 } from 'lucide-react'
 import { useStore, useStorePick } from '../store/store'
 import type { Backdrop } from '../store/shared'
 import Modal from './Modal'
 import SwatchPicker from './SwatchPicker'
 import {
-  BASES, TEXT_THEMES, LOOKS, FONTS, textThemesFor, resolveTextTheme, LINK_KINDS,
-  contrastRatio, DEFAULT_APPEARANCE, DEFAULT_ACCENT, DEFAULT_FONTS, DROP_CAP_LINES, TEXT_SIZE, LINE_HEIGHT,
+  BASES, TEXT_THEMES, LOOKS, FONTS, FONT_GROUPS, cleanFonts, textThemesFor, resolveTextTheme, LINK_KINDS,
+  contrastRatio, DEFAULT_APPEARANCE, DEFAULT_ACCENT, DEFAULT_FONTS,
 } from '../constants/themes'
-import type { BaseKey, Look, LinkKind } from '../constants/themes'
-import { Group, LinkButton, Tile, TileLabel, ToggleRow, ActionRow, ROW, SettingsButton, SliderRow, Hint, SubLabel } from './settings/settingsShared'
+import { undecidedDropCapLines } from '../utils/dropCapOverrides'
+import type { BaseKey, Look, LinkKind, FontRole } from '../constants/themes'
+import { Group, LinkButton, Tile, TileLabel, ToggleRow, ActionRow, ROW, SettingsButton, Hint, SubLabel } from './settings/settingsShared'
 import MapsTableTab from './settings/MapsTableTab'
 import KeyboardTab from './settings/KeyboardTab'
-import { useThrottledCommit } from '../hooks/useThrottledCommit'
 import { customTemplates, saveTemplate, deleteTemplate, matchesTemplate, MAX_NAME, MAX_TEMPLATES } from '../utils/customTemplates'
 import type { CustomTemplate } from '../utils/customTemplates'
 import { useConfirmDelete } from '../hooks/useConfirmDelete'
@@ -31,9 +31,16 @@ import { keybindings, formatChord, BINDING_ORDER, BINDING_META } from '../utils/
 
 type Tab = 'appearance' | 'maps' | 'keyboard' | 'data' | 'help'
 
+/** The three type-face dropdowns, in the order they are shown. */
+const FONT_ROLES: { role: FontRole; label: string; hint: string }[] = [
+  { role: 'display', label: 'Headings',  hint: 'Titles' },
+  { role: 'body',    label: 'Body text', hint: 'Articles, notes' },
+  { role: 'ui',      label: 'Interface', hint: 'Buttons, menus' },
+]
+
 const TABS: { key: Tab; label: string; icon: React.ReactNode }[] = [
   { key: 'appearance', label: 'Appearance', icon: <Palette size={14} /> },
-  { key: 'maps',       label: 'Maps & Table', icon: <MapIcon size={14} /> },
+  { key: 'maps',       label: 'Maps & Screen', icon: <MapIcon size={14} /> },
   { key: 'keyboard',   label: 'Keyboard',   icon: <Keyboard size={14} /> },
   { key: 'data',       label: 'Data',       icon: <Database size={14} /> },
   { key: 'help',       label: 'Help',       icon: <Lightbulb size={14} /> },
@@ -121,7 +128,9 @@ function readLinkColours(): Partial<Record<LinkKind, string>> {
 }
 
 function AppearancePreview() {
-  const dropCap = useStore(s => s.appearance.dropCap)
+  // Drop caps are chosen per text in its editor now; the preview shows one the way
+  // a new article gets it.
+  const dropCapLines = useStore(s => undecidedDropCapLines(s.appearance, 'article'))
   return (
     <div style={{
       // Pinned to the top of the scrolling settings pane (cancelling its padding)
@@ -137,10 +146,10 @@ function AppearancePreview() {
         Preview
       </div>
       <div data-appearance-preview style={{ background: 'var(--bg-base)', border: '1px solid var(--border)', padding: '8px 10px', maxHeight: 168, overflow: 'hidden' }}>
-        <div data-dropcap={dropCap ? 'on' : 'off'}>
+        <div data-dropcap={dropCapLines > 0 ? 'on' : 'off'} style={{ '--dropcap-lines': dropCapLines || undefined } as React.CSSProperties}>
           {/* Padding and height are overridden: the parchment sheet is built for a
               full page, and this is a postage stamp of one. */}
-          <div className="ProseMirror" style={{ minHeight: 0, padding: '10px 18px', fontSize: 'calc(var(--prose-size, 16px) * 0.85)', lineHeight: 'calc(var(--prose-leading, 1.75) * 0.9)' }}>
+          <div className="ProseMirror" style={{ minHeight: 0, padding: '10px 18px', fontSize: 13.6, lineHeight: 1.575 }}>
             {/* One of each link kind up front, so link colours show without scrolling. */}
             <p>
               The road narrows where the old oak stands, tended by <span className="wiki-link">Mira Thornwood</span>.
@@ -219,12 +228,10 @@ function AppearanceTab() {
   const linksDefault = Object.keys(appearance.links).length === 0
   const [saving, setSaving] = useState(false)
   const [tplName, setTplName] = useState('')
-  const [sizeDraft, setSizeDraft, flushSize] = useThrottledCommit(appearance.textSize, v => setAppearance({ textSize: v }))
-  const [leadDraft, setLeadDraft, flushLead] = useThrottledCommit(appearance.lineHeight, v => setAppearance({ lineHeight: v }))
 
   const base = BASES[appearance.base]
   const textKey = resolveTextTheme(appearance)
-  const fonts = { ...DEFAULT_FONTS, ...appearance.fonts }
+  const fonts = cleanFonts(appearance.fonts)
   // 3:1 is the WCAG floor for UI elements and large text, which is what the
   // accent is used as — button labels, active rows, icons.
   const lowContrast = contrastRatio(appearance.accent, base.vars['--bg-surface']) < 3
@@ -423,31 +430,6 @@ function AppearanceTab() {
               onClick={() => setAppearance({ gloss: !appearance.gloss })}
               hint="The shine on buttons, cards and tabs, and the gold glow on hover. Off gives a flat, matte finish."
             />
-            <ToggleRow
-              icon={<CaseUpper size={13} />} label="Drop caps" value={appearance.dropCap}
-              on="On" off="Off"
-              onClick={() => setAppearance({ dropCap: !appearance.dropCap })}
-              hint="The first letter of an article's text is set large, a few lines tall. Any page can override this from the drop-cap button in its toolbar."
-            />
-            {appearance.dropCap && (
-              <>
-                <div style={{ padding: '2px 10px' }}>
-                  <SliderRow
-                    label="Size" title="Drop-cap height in lines of text"
-                    value={appearance.dropCapLines}
-                    min={DROP_CAP_LINES.min} max={DROP_CAP_LINES.max} step={DROP_CAP_LINES.step}
-                    display={`${appearance.dropCapLines} lines`}
-                    onChange={v => setAppearance({ dropCapLines: v })}
-                  />
-                </div>
-                <ToggleRow
-                  icon={<NotebookPen size={13} />} label="Drop caps in notes too" value={appearance.dropCapNotes}
-                  on="On" off="Articles only"
-                  onClick={() => setAppearance({ dropCapNotes: !appearance.dropCapNotes })}
-                  hint="Also DM notes, session notes, scenes, map pins and combat notes."
-                />
-              </>
-            )}
           </div>
         )}
         <div style={{ fontSize: 10.5, color: 'var(--text-muted)', marginTop: 7, lineHeight: 1.5 }}>
@@ -611,61 +593,38 @@ function AppearanceTab() {
       </Group>
 
       <Group title="Type faces">
-        {(['display', 'body', 'ui'] as const).map(role => (
-          <div key={role} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-            <span style={{
-              width: 58, flexShrink: 0, fontSize: 11, color: 'var(--text-muted)',
-              textTransform: 'capitalize',
-            }}>
-              {role === 'ui' ? 'Interface' : role}
-            </span>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
-              {FONTS[role].map(f => {
-                const active = fonts[role] === f.key
-                return (
-                  <button
-                    key={f.key}
-                    onClick={() => setAppearance({ fonts: { ...fonts, [role]: f.key } })}
-                    title={f.family ? 'Loaded from Google Fonts' : 'Installed on this machine — works offline'}
-                    style={{
-                      padding: '4px 9px', cursor: 'pointer',
-                      background: active ? 'var(--gold-glow)' : 'transparent',
-                      border: `1px solid ${active ? 'var(--border-gold)' : 'var(--border)'}`,
-                      borderRadius: 'var(--radius-sm)',
-                      color: active ? 'var(--gold)' : 'var(--text-secondary)',
-                      fontFamily: f.stack, fontSize: 12.5, transition: 'all var(--transition)',
-                    }}
-                    className={active ? '' : 'hover-gold-border'}
-                  >
-                    {f.label}
-                  </button>
-                )
-              })}
+        {FONT_ROLES.map(({ role, label, hint }) => {
+          const current = FONTS.find(f => f.key === fonts[role])
+          return (
+            <div key={role} style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
+              <div style={{ width: 92, flexShrink: 0 }}>
+                <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{label}</div>
+                <div style={{ fontSize: 10.5, color: 'var(--text-muted)', lineHeight: 1.3 }}>{hint}</div>
+              </div>
+              <select
+                className="input"
+                value={fonts[role]}
+                onChange={e => setAppearance({ fonts: { ...fonts, [role]: e.target.value } })}
+                // The closed dropdown shows the chosen face in itself.
+                style={{ flex: 1, maxWidth: 280, padding: '6px 32px 6px 10px', fontSize: 14, fontFamily: current?.stack }}
+              >
+                {FONT_GROUPS.map(g => (
+                  <optgroup key={g.key} label={g.label} style={{ fontFamily: 'var(--font-ui)' }}>
+                    {FONTS.filter(f => f.group === g.key).map(f => (
+                      <option key={f.key} value={f.key} style={{ fontFamily: 'var(--font-ui)' }}>
+                        {f.label}{f.key === DEFAULT_FONTS[role] ? ' (default)' : ''}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
             </div>
-          </div>
-        ))}
+          )
+        })}
         <div style={{ fontSize: 10.5, color: 'var(--text-muted)', marginTop: 6, lineHeight: 1.5 }}>
-          Web faces download once and are cached; System uses what's already on this
-          machine, which is the only choice that renders identically offline.
-        </div>
-      </Group>
-
-      <Group
-        title="Page text"
-        action={(appearance.textSize !== TEXT_SIZE.default || appearance.lineHeight !== LINE_HEIGHT.default)
-          ? <LinkButton onClick={() => setAppearance({ textSize: TEXT_SIZE.default, lineHeight: LINE_HEIGHT.default })}>Reset</LinkButton>
-          : undefined}
-      >
-        <SliderRow
-          label="Size" value={sizeDraft} min={TEXT_SIZE.min} max={TEXT_SIZE.max} step={TEXT_SIZE.step}
-          display={`${sizeDraft}%`} onChange={setSizeDraft} onCommit={flushSize}
-        />
-        <SliderRow
-          label="Line spacing" value={leadDraft} min={LINE_HEIGHT.min} max={LINE_HEIGHT.max} step={LINE_HEIGHT.step}
-          display={leadDraft.toFixed(2)} onChange={setLeadDraft} onCommit={flushLead}
-        />
-        <div style={{ fontSize: 10.5, color: 'var(--text-muted)', marginTop: 6, lineHeight: 1.5 }}>
-          The reading text in articles, notes and scenes. The preview above follows it.
+          Any face works in any role. Web faces download once and are cached; the two
+          &ldquo;on this machine&rdquo; faces need no download, so they are the only ones that look
+          the same offline.
         </div>
       </Group>
 
@@ -743,7 +702,9 @@ function DataTab() {
     if (result.imported?.length) parts.push(`${result.imported.length} imported`)
     if (result.replaced?.length) parts.push(`${result.replaced.length} replaced`)
     if (result.skipped?.length) parts.push(`${result.skipped.length} kept`)
-    settle({ kind: 'done', text: parts.join(', ') || 'Nothing imported' })
+    // What happened to the players: kept, brought along, or left out.
+    const text = [parts.join(', ') || 'Nothing imported', ...(result.notes ?? [])].join('\n')
+    settle({ kind: 'done', text })
   }
 
   const others = campaigns.filter(c => c.id !== currentCampaign?.id)
@@ -797,12 +758,12 @@ function DataTab() {
           background: status.kind === 'error' ? 'var(--danger-bg)' : 'var(--success-bg)',
           border: `1px solid ${status.kind === 'error' ? 'var(--danger-border)' : 'var(--success-border)'}`,
           color: status.kind === 'error' ? 'var(--danger)' : 'var(--text-secondary)',
-          wordBreak: 'break-all',
+          overflowWrap: 'anywhere',   // long backup paths wrap; sentences break between words
         }}>
           {status.kind === 'error' ? <AlertCircle size={13} style={{ flexShrink: 0, marginTop: 1 }} />
             : status.kind === 'done' ? <Check size={13} style={{ flexShrink: 0, marginTop: 1, color: 'var(--success)' }} />
             : null}
-          <span>{status.kind === 'working' ? status.label : status.text}</span>
+          <span style={{ whiteSpace: 'pre-line' }}>{status.kind === 'working' ? status.label : status.text}</span>
         </div>
       )}
     </div>

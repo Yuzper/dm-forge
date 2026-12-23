@@ -9,7 +9,9 @@
 //   3. web app  — the viewer build this DM Forge ships with
 //   4. bundles  — one projected bundle per player, built by the same code as
 //                 preview-as-player
-//   5. notes    — the players' own notes come back down (also on "Sync")
+//   5. notes    — the players' own notes and builds come back down (also on
+//                 "Sync"); a newly saved build is written onto the player's
+//                 character page (pcSheets.ts)
 // The server never decides visibility. It stores what this sends and hands each
 // player their own bundle and the images listed in it.
 import { app, ipcMain } from 'electron'
@@ -19,6 +21,7 @@ import crypto from 'crypto'
 import log from 'electron-log'
 import { db } from '../db'
 import { projectPlayers, viewerDistPath } from './publish'
+import { syncPcSheets, type SyncedSheet } from '../pcSheets'
 
 const BUNDLE_FORMAT = 3
 
@@ -187,7 +190,12 @@ async function pullNotes(campaignId: number, entry: PortalEntry) {
     }
   })(builds.builds ?? [])
 
-  return { notes: count, changed, builds: buildCount, buildsChanged }
+  // Every build saved since the last copy goes onto its player-character page.
+  // A failure here mustn't lose the pull that already landed.
+  let sheets: SyncedSheet[] = []
+  try { sheets = syncPcSheets(campaignId) } catch (err: any) { log.error(`Portal: copying builds to PC pages failed: ${err?.stack ?? err}`) }
+
+  return { notes: count, changed, builds: buildCount, buildsChanged, sheets }
 }
 
 const fail = (err: any) => {
@@ -362,7 +370,7 @@ export function registerPortalIPC() {
 
       // 6. While we're connected, bring the players' notes down too. A failure
       //    here doesn't undo a push that already landed.
-      let pulled = { notes: 0, changed: 0, builds: 0, buildsChanged: 0 }
+      let pulled: Awaited<ReturnType<typeof pullNotes>> = { notes: 0, changed: 0, builds: 0, buildsChanged: 0, sheets: [] }
       try { pulled = await pullNotes(campaignId, entry) } catch (err: any) {
         warnings.push(`Pushed, but fetching the players' notes and builds failed: ${err?.message ?? err}`)
       }

@@ -2,10 +2,11 @@
 // The collapsed sidebar: the same nav, reduced to icons. It shares
 // `useSidebarNav` with the expanded panel, so a section can never appear in one
 // and not the other.
-import { Scroll, Layers, Search, PanelLeftOpen } from 'lucide-react'
+import { Scroll, Layers, Search, PanelLeftOpen, Settings } from 'lucide-react'
 import { useStorePick } from '../../store/store'
 import { useContextMenu, useMenuCtx } from '../../hooks/useContextMenu'
 import { buildLocationMenu } from '../../utils/contextMenus'
+import { isCampaignSettings } from '../../store/location'
 import { RailIcon, useSidebarNav, RAIL_WIDTH } from './sidebarShared'
 import SidebarFooter from './SidebarFooter'
 
@@ -52,6 +53,13 @@ export default function SidebarRail({ inCampaign, onExpand }: {
             active={view === 'campaign' && campaignSubView === 'hub'}
             onClick={() => { setView('campaign'); setCampaignSubView('hub') }}
             onContextMenu={e => showMenu(e, buildLocationMenu({ type: 'campaign', subView: 'hub' }, menuCtx))}
+          />
+          {/* The expanded sidebar's gear on the campaign row. */}
+          <RailIcon
+            icon={<Settings size={16} />} title="Campaign settings"
+            active={view === 'campaign' && isCampaignSettings(campaignSubView)}
+            onClick={() => { setView('campaign'); setCampaignSubView('settings') }}
+            onContextMenu={e => showMenu(e, buildLocationMenu({ type: 'campaign', subView: 'settings' }, menuCtx))}
           />
           <div style={{ height: 1, width: 22, background: 'var(--border)', margin: '5px 0' }} />
           {nav.map(item => (

@@ -156,7 +156,7 @@ function publishModules(campaignId: number): PublishModules & { maps: boolean } 
 export interface ProjectedPlayer {
   player: any
   // `rules` is what the player app's builder needs: the ruleset, the party
-  // level, and the DM's private packs (which only ever travel inside a bundle).
+  // level, and the non-SRD books' content (which only ever travel inside a bundle).
   // `rulings`: the DM's previous rulings (Game Rules), the same for everyone.
   bundle: ReturnType<typeof buildPlayerBundle> & { rules: BundleRules | null; rulings: Ruling[] }
   // Basename → absolute file for every image THIS player's bundle references.

@@ -441,6 +441,7 @@ body {
 .sh-skill.sk-half { color: var(--text-secondary); }
 .sh-profs { font-family: var(--font-ui); font-size: 12.5px; color: var(--text-secondary); margin: 4px 0; }
 .sh-spells { font-size: 15px; margin: 6px 0 10px; }
+.sh-spell-rule { font-family: var(--font-ui); font-size: 12px; color: var(--text-muted); margin-top: 3px; line-height: 1.45; }
 .sh-k { font-family: var(--font-ui); font-size: 11px; color: var(--text-muted); margin-right: 6px; }
 .sh-feature { border-top: 1px solid var(--border); }
 .sh-feature:first-of-type { border-top: none; }
@@ -501,6 +502,160 @@ body {
 .bf-chosen > .bf-info { margin: 2px 0 4px; }
 /* How a count is worked out: "Intelligence modifier (+3) + wizard level (5) = 8". */
 .bf-formula { font-family: var(--font-ui); font-size: 12px; color: var(--text-secondary); margin: -2px 0 6px; line-height: 1.45; }
+/* A level's class spells as one card: slots for what the level adds, the
+   optional swap on its own row (replace this one -> with this one), the spells you have, and tiles to
+   tap. A size container, so it follows its own width (phone, sidebar open). */
+.ls { container-type: inline-size; margin: 12px 0; padding: 10px 12px 12px; border: 1px solid var(--border-light); border-radius: var(--radius-md); background: color-mix(in srgb, var(--bg-surface) 75%, transparent); }
+.ls-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-family: var(--font-ui); }
+.ls-title { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+.ls-state { margin-left: auto; font-size: 11.5px; padding: 1px 9px; border-radius: 99px; border: 1px solid var(--border-light); color: var(--text-muted); white-space: nowrap; }
+.ls-state.open { color: var(--gold); border-color: var(--gold-dim); }
+.ls-state.done { color: #9cc58a; border-color: rgba(156, 197, 138, 0.45); }
+.ls-state.bad { color: #e88; border-color: rgba(224, 85, 85, 0.55); }
+.ls-sub { font-size: 11.5px; color: var(--text-muted); }
+/* The badge and the fold button stay together on the right, even when they wrap. */
+.ls-head-end { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+/* Folds a finished card's tiles away, or opens them again. */
+.ls-fold { min-height: 26px; padding: 2px 11px; border: 1px solid var(--border-light); border-radius: 99px; background: none; color: var(--text-secondary); font-family: var(--font-ui); font-size: 11.5px; cursor: pointer; }
+.ls-fold:hover { color: var(--gold); border-color: var(--gold-dim); }
+/* An Ability Score Improvement: abilities or a feat. */
+.ls-modes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.ls-lv:disabled { opacity: 0.45; cursor: default; }
+.ls > .collapsible { margin-top: 8px; }
+.ls-parts { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 10px; }
+.ls-part { flex: 1 1 200px; min-width: 0; }
+/* The swap always gets a row of its own, under the new picks. */
+.ls-part-swap { flex: 1 1 100%; }
+.ls-part + .ls-part-swap { padding-top: 10px; border-top: 1px dashed var(--border); }
+.ls-k { font-family: var(--font-ui); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-secondary); margin-bottom: 5px; }
+.ls-n { margin-left: 6px; text-transform: none; letter-spacing: 0; color: var(--text-muted); }
+.ls-sum { margin-top: 4px; font-family: var(--font-ui); font-size: 12px; color: var(--text-muted); }
+.ls-sum b { color: var(--text-secondary); font-weight: 600; }
+.ls-slots { display: flex; flex-wrap: wrap; gap: 6px; }
+.ls-slot { flex: 1 1 150px; min-width: 0; display: flex; align-items: center; min-height: 44px; border: 1px dashed var(--border-light); border-radius: var(--radius-sm); color: var(--text-muted); }
+.ls-slot-main { flex: 1; min-width: 0; align-self: stretch; display: flex; flex-direction: column; justify-content: center; padding: 4px 6px 4px 10px; background: none; border: none; color: inherit; text-align: left; cursor: pointer; font-family: var(--font-ui); font-size: 12.5px; }
+div.ls-slot-main { cursor: default; }
+.ls-slot.on { border: 1px solid var(--gold); color: var(--gold); background: color-mix(in srgb, var(--gold) 9%, transparent); }
+.ls-slot.full { border-style: solid; border-color: var(--gold-dim); color: var(--text-primary); }
+/* A filled slot whose list is showing (the swap's two sides). */
+.ls-slot.full.on { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 9%, transparent); }
+.ls-slot-name { font-family: var(--font-body); font-size: 15.5px; line-height: 1.25; overflow-wrap: anywhere; }
+.ls-slot-l { font-family: var(--font-ui); font-size: 10.5px; color: var(--text-muted); }
+.ls-slot.out .ls-slot-name { text-decoration: line-through; color: var(--text-secondary); }
+.ls-slot.bad { border-color: rgba(224, 85, 85, 0.6); }
+.ls-slot.bad .ls-slot-name, .ls-slot.bad .ls-slot-l { color: #e88; }
+.ls-slot .bf-q { flex: none; margin-right: 2px; }
+.ls-slot-card { margin-top: 8px; }
+.ls-x { flex: none; width: 32px; height: 32px; margin-right: 4px; border: none; border-radius: var(--radius-sm); background: none; color: var(--text-muted); font-size: 18px; line-height: 1; cursor: pointer; }
+.ls-x:hover { color: var(--text-primary); background: var(--bg-hover); }
+.ls-swap { display: flex; align-items: flex-end; gap: 8px; }
+.ls-swap-side { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
+.ls-swap-side .ls-slot { flex: none; }
+.ls-swap-l { font-family: var(--font-ui); font-size: 10.5px; color: var(--text-muted); margin-bottom: 3px; }
+.ls-arrow { flex: none; color: var(--text-muted); font-family: var(--font-ui); line-height: 44px; }
+.ls-known { margin-top: 12px; }
+.ls-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.ls-chip { display: inline-flex; align-items: baseline; gap: 5px; padding: 3px 10px; border-radius: 99px; border: 1px solid var(--border-light); background: var(--bg-elevated); color: var(--text-primary); font-family: var(--font-body); font-size: 14.5px; line-height: 1.35; }
+button.ls-chip { cursor: pointer; }
+button.ls-chip:hover { border-color: var(--gold-dim); }
+.ls-chip.cantrip { color: var(--text-secondary); }
+.ls-chip.out { color: #e88; border-color: rgba(224, 85, 85, 0.55); text-decoration: line-through; }
+.ls-chip-l { font-family: var(--font-ui); font-size: 10.5px; color: var(--text-muted); text-decoration: none; }
+.ls-hint { font-family: var(--font-ui); font-size: 12px; color: var(--gold); min-height: 18px; margin-top: 6px; }
+.ls-hint:empty { min-height: 0; margin-top: 0; }
+.ls-pick { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+.ls-for { font-family: var(--font-ui); font-size: 12.5px; color: var(--text-primary); margin-bottom: 6px; }
+.ls-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ls-search { flex: 1 1 170px; min-width: 0; padding: 6px 10px; font-size: 13px; }
+.ls-lv { min-height: 30px; padding: 3px 11px; border: 1px solid var(--border-light); border-radius: 99px; background: none; color: var(--text-muted); font-family: var(--font-ui); font-size: 12px; cursor: pointer; }
+.ls-lv:hover { color: var(--text-primary); }
+.ls-lv.on { color: var(--gold); border-color: var(--gold-dim); background: color-mix(in srgb, var(--gold) 10%, transparent); }
+.ls-lock { font-family: var(--font-ui); font-size: 11.5px; color: var(--text-muted); white-space: nowrap; }
+.ls-grid-h { font-family: var(--font-ui); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gold-dim); margin: 10px 0 4px; }
+/* dense: a spell's card opens on the row under its tile, and the tiles after
+   it fill the rest of that row. */
+.ls-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); grid-auto-flow: dense; gap: 6px; }
+/* Short names (languages): narrower tiles, no info button to leave room for. */
+.ls-grid-short { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+.ls-tile.no-q .ls-tile-main { padding-right: 10px; }
+.ls-tools + div .ls-grid, .ls-tools + .ls-grid { margin-top: 8px; }
+.ls-tile { position: relative; min-width: 0; border: 1px solid var(--border-light); border-radius: var(--radius-sm); background: var(--bg-elevated); }
+.ls-tile:hover { border-color: var(--gold-dim); }
+.ls-tile-main { display: block; width: 100%; min-height: 48px; padding: 6px 32px 6px 10px; background: none; border: none; text-align: left; cursor: pointer; color: var(--text-primary); }
+.ls-tile-name { display: block; font-family: var(--font-body); font-size: 15.5px; line-height: 1.25; overflow-wrap: anywhere; }
+.ls-tile-facts { display: block; margin-top: 2px; font-family: var(--font-ui); font-size: 11px; line-height: 1.35; color: var(--text-muted); }
+.ls-tile .bf-q { position: absolute; top: 7px; right: 7px; }
+/* The start of an option's rules text (fighting styles, invocations), two lines at most. */
+.ls-tile-teaser { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 3px; font-family: var(--font-body); font-size: 12.5px; line-height: 1.35; color: var(--text-secondary); }
+.ls-tile.picked { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 13%, var(--bg-elevated)); }
+.ls-tile.picked .ls-tile-name, .ls-tile.picked .ls-tile-facts { color: var(--gold); }
+.ls-tile.known, .ls-tile.out, .ls-tile.other { background: none; border-style: dashed; }
+.ls-tile.known .ls-tile-name, .ls-tile.other .ls-tile-name, .ls-tile.blocked .ls-tile-name { color: var(--text-muted); }
+.ls-tile.out .ls-tile-name { color: #e88; text-decoration: line-through; }
+.ls-tile.blocked { background: none; }
+/* On the list through the subclass (a patron's expanded spells). */
+.ls-tile.added { border-color: var(--gold-dim); }
+.ls-tile.added .ls-tile-facts { color: var(--gold-dim); }
+/* Concentration and ritual: a letter in a small circle after a spell's name. */
+.ls-tags { display: inline-flex; gap: 3px; margin-left: 6px; vertical-align: 2px; white-space: nowrap; }
+.ls-tag { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; border: 1px solid currentColor; font-family: var(--font-ui); font-size: 9.5px; font-weight: 700; line-height: 1; text-decoration: none; }
+.ls-tag.c { color: #b9a3e3; }
+.ls-tag.r { color: #8ec5a8; }
+.ls-tile.known .ls-tag, .ls-tile.other .ls-tag, .ls-tile.blocked .ls-tag, .ls-tile.out .ls-tag { opacity: 0.55; }
+.ls-legend { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-family: var(--font-ui); font-size: 11px; color: var(--text-muted); white-space: nowrap; }
+.ls-legend .ls-tag.r { margin-left: 6px; }
+/* The tile whose card is open joins it like a tab: no bottom edge, and a
+   strip across the grid gap that runs into the card's top edge. */
+.ls-tile.info-open { border: 1px solid var(--gold-dim); border-bottom-color: transparent; border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
+.ls-tile.info-open:not(.picked) { background: var(--bg-elevated); }
+.ls-tile.info-open::after { content: ''; position: absolute; left: -1px; right: -1px; top: 100%; height: 8px; background: var(--bg-elevated); border: 1px solid var(--gold-dim); border-top: none; border-bottom: none; }
+.ls-card { grid-column: 1 / -1; padding: 10px 12px; border: 1px solid var(--gold-dim); background: var(--bg-elevated); border-radius: var(--radius-sm); }
+/* Languages and skills: a row of what you have, then a grid of tick boxes. */
+.ls-knows { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
+.ls-knows .ls-k { margin: 0 4px 0 0; }
+.ls-kn { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 7px; border-radius: 99px; border: 1px solid var(--gold-dim); background: var(--bg-elevated); color: var(--text-primary); font-family: var(--font-body); font-size: 14.5px; line-height: 1.35; cursor: pointer; }
+.ls-kn.locked { border-color: var(--border-light); color: var(--text-secondary); cursor: default; }
+.ls-kn.bad { border-color: rgba(224, 85, 85, 0.55); color: #e88; }
+.ls-kn.bad .ls-chip-l { color: #e88; }
+.ls-kn input, .ls-tick input { margin: 0; accent-color: var(--gold); }
+.ls-kn.locked input { accent-color: var(--gold-dim); }
+.ls-kn-left { font-family: var(--font-ui); font-size: 12px; color: var(--gold); }
+.ls-ticks { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 2px 12px; margin-top: 4px; }
+.ls-tick { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 32px; padding: 2px 6px; border-radius: var(--radius-sm); font-family: var(--font-body); font-size: 15px; color: var(--text-primary); cursor: pointer; }
+.ls-tick span { overflow-wrap: anywhere; }
+.ls-tick:hover { background: var(--bg-hover); }
+.ls-tick.off { color: var(--text-muted); cursor: default; }
+.ls-tick.off:hover { background: none; }
+/* Narrow (a phone): the swap stacks, the spell replaced over its replacement; tiles go two across. */
+@container (max-width: 440px) {
+  .ls-swap { flex-direction: column; align-items: stretch; gap: 4px; }
+  .ls-arrow { align-self: center; transform: rotate(90deg); line-height: 1; }
+  .ls-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ls-slots .ls-slot { flex-basis: calc(50% - 3px); }
+  /* "Constitution" in half a phone's width, beside the x. */
+  .ls-slots .ls-slot-main { padding: 4px 2px 4px 8px; }
+  .ls-slots .ls-slot-name { font-size: 14px; }
+  .ls-slots .ls-x { margin-right: 0; }
+  .ls-search { flex-basis: 100%; }
+  .ls-ticks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 8px; }
+  .ls-tick { gap: 6px; padding: 2px 4px; font-size: 14px; }
+}
+@media (pointer: coarse) {
+  .ls-x { width: 40px; height: 40px; }
+  .ls-tile .bf-q { width: 26px; height: 26px; font-size: 13px; top: 8px; right: 6px; }
+  .ls-tile-main { padding-right: 38px; min-height: 52px; }
+  .ls-lv { min-height: 36px; }
+  .ls-fold { min-height: 34px; padding: 4px 14px; }
+  .ls-slot .bf-q { width: 30px; height: 30px; font-size: 13px; }
+  .ls-tick { min-height: 42px; }
+  .ls-kn { min-height: 36px; }
+  .ls-tick input, .ls-kn input { width: 18px; height: 18px; }
+}
+/* The Spells section: what each class has now, and how it may change them */
+.bf-now { margin: 10px 0 4px; padding: 6px 10px; border-left: 2px solid var(--gold-dim); font-family: var(--font-ui); font-size: 12.5px; color: var(--text-secondary); line-height: 1.5; }
+.bf-now-head { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+.bf-now-k { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin-right: 6px; }
+.bf-now-rule { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
 .bf-formula b { color: var(--gold); }
 .bf-cast { color: var(--text-muted); font-size: 11.5px; }
 /* A spell a feature already gives you: ticked and locked, named after the feature. */
@@ -528,6 +683,8 @@ body {
 .bf-level-n { font-family: var(--font-display); font-size: 16px; color: var(--gold); min-width: 70px; }
 .bf-hp { display: flex; align-items: center; gap: 6px; font-family: var(--font-ui); font-size: 12px; color: var(--text-muted); }
 .bf-hp .field { width: 70px; padding: 6px 8px; text-align: center; }
+.bf-hp.need .field { border-color: var(--gold); }
+.bf-hp.need .bf-count { color: var(--gold); }
 .bf-remove { margin-left: auto; background: none; border: 1px solid var(--border-light); border-radius: var(--radius-sm); color: var(--text-muted); width: 28px; height: 28px; cursor: pointer; font-size: 16px; }
 .bf-remove:hover { color: #e05555; border-color: rgba(224, 85, 85, 0.5); }
 .bf-requests { width: 100%; min-height: 70px; resize: vertical; font-family: var(--font-ui); font-size: 13px; }
@@ -641,8 +798,28 @@ body {
 .bf-level-state.open { color: var(--gold); border-color: var(--gold-dim); }
 .bf-level-state.bad { color: #e88; border-color: rgba(224, 85, 85, 0.5); }
 /* A level that opens a new spell level says so, folded or not. */
-.bf-level-new { font-family: var(--font-ui); font-size: 11px; padding: 1px 8px; border-radius: 99px; border: 1px solid var(--gold-dim); color: var(--gold); background: rgba(200, 168, 75, 0.1); white-space: nowrap; }
-.tl-body .bf-level-new { margin-left: 6px; }
+/* In the sheet's level-by-level list they sit at the row's right end. */
+.tl-row .bf-level-slots { flex: none; margin-left: auto; align-self: center; }
+/* The slots a builder level added, in its header: the slot squares, smaller, with their "+1"/"new". */
+.bf-level-slots.slot-row { display: inline-flex; gap: 16px; margin-right: 10px; }
+/* The badge sits at the box's lower corner here, clear of the numeral above. */
+.bf-level-slots .slot-sq-new { top: auto; bottom: -7px; right: -13px; font-size: 9.5px; }
+.bf-level-slots .slot-sq-num { font-size: 11px; }
+.bf-level-slots .slot-sq-box { min-width: 30px; min-height: 30px; padding: 5px; grid-template-columns: repeat(2, 7px); grid-auto-rows: 7px; gap: 4px; }
+.bf-level-slots .slot-sq-box.one { grid-template-columns: 7px; }
+.bf-level-slots .slot-sq-box.wide { grid-template-columns: repeat(3, 7px); }
+.bf-level-slots .slot-sq-pip { width: 7px; height: 7px; }
+/* What a level gives outright: feature names that open their text. */
+.bf-gets { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 6px; margin: 8px 0; font-family: var(--font-ui); font-size: 12.5px; }
+.bf-gets-k { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gold); margin-right: 2px; }
+.bf-get { display: inline-flex; align-items: baseline; gap: 6px; padding: 3px 10px; border: 1px solid var(--border-light); border-radius: 99px; background: var(--bg-elevated); color: var(--text-primary); font: inherit; cursor: pointer; }
+.bf-get:hover { border-color: var(--gold-dim); }
+.bf-get.open { border-color: var(--gold); color: var(--gold); }
+.bf-get-src { font-size: 11px; color: var(--gold-dim); }
+.bf-gets-note { color: var(--text-muted); font-size: 12px; }
+.bf-gets-break { flex-basis: 100%; height: 0; }
+.bf-get-desc { flex-basis: 100%; padding: 8px 10px; border: 1px solid var(--gold-dim); border-radius: var(--radius-sm); background: var(--bg-elevated); font-family: var(--font-body); font-size: 13.5px; line-height: 1.5; color: var(--text-secondary); }
+@media (pointer: coarse) { .bf-get { min-height: 36px; padding: 6px 12px; } }
 .bf-level-note { margin: 8px 0 4px; padding: 6px 10px; border-left: 2px solid var(--gold); background: rgba(200, 168, 75, 0.07); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; font-family: var(--font-ui); font-size: 12.5px; color: var(--text-primary); }
 
 /* Spell slots and limited uses at the current level. */
@@ -653,21 +830,31 @@ body {
 .res-name { color: var(--text-primary); }
 .res-amount { display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; }
 .res-amount b { color: var(--text-primary); font-weight: 600; }
-.res-slot { white-space: nowrap; }
-.res-slot.changed b, .res-row.changed .res-amount > b { color: var(--gold); }
+.res-row.changed .res-amount > b { color: var(--gold); }
+.res-row.res-slots { align-items: center; }
+/* Spell slots: a small dark square per spell level, its number above and a lit dot per slot. */
+.slot-row { gap: 8px; align-items: flex-end; padding: 2px 0; }
+.slot-sq { display: inline-flex; flex-direction: column; align-items: center; gap: 3px; }
+.slot-sq-num { font-family: var(--font-body); font-size: 12.5px; line-height: 1; color: var(--gold); letter-spacing: 0.04em; }
+.slot-sq-box { position: relative; box-sizing: border-box; min-width: 38px; min-height: 38px; padding: 7px; display: grid; grid-template-columns: repeat(2, 8px); grid-auto-rows: 8px; gap: 6px; align-content: center; justify-content: center; background: color-mix(in srgb, #000 55%, var(--bg-surface)); border: 1px solid var(--border-light); border-radius: 6px; }
+.slot-sq-box.one { grid-template-columns: 8px; }
+.slot-sq-box.wide { grid-template-columns: repeat(3, 8px); }
+.slot-sq-pip { width: 8px; height: 8px; border-radius: 2px; background: #5fd6ef; box-shadow: 0 0 5px rgba(95, 214, 239, 0.75); }
+.slot-sq.pact .slot-sq-num { color: #c9b2f5; }
+.slot-sq.pact .slot-sq-pip { background: #b08cf0; box-shadow: 0 0 5px rgba(176, 140, 240, 0.75); }
+.slot-sq.changed .slot-sq-box { border-color: var(--gold-dim); }
+.slot-sq-new { position: absolute; top: -8px; right: -10px; padding: 1px 4px; border-radius: 99px; font-family: var(--font-ui); font-size: 10px; line-height: 1.2; color: var(--gold); background: var(--bg-elevated); border: 1px solid var(--gold-dim); }
 .res-was { color: var(--gold-dim); font-size: 11.5px; }
 .res-note { color: var(--text-muted); font-size: 11.5px; }
 .res-per { color: var(--text-muted); font-size: 11.5px; white-space: nowrap; text-align: right; }
+.res-why { padding: 4px 0 6px; border-top: 1px solid var(--border); font-family: var(--font-ui); font-size: 11.5px; line-height: 1.45; color: var(--text-secondary); }
+.res-why p { margin: 0; }
+.res-why p + p { margin-top: 3px; }
+.res-title + .res-why, .res-why:first-child { border-top: none; }
 @media (max-width: 760px) {
   .res-row { grid-template-columns: 1fr auto; }
   .res-amount { grid-column: 1 / -1; grid-row: 2; }
 }
-.bf-level-summary {
-  display: block; width: 100%; margin-top: 6px; background: none; border: none; padding: 0 0 0 4px; cursor: pointer; text-align: left;
-  font-family: var(--font-ui); font-size: 12px; color: var(--text-muted); line-height: 1.5;
-}
-.bf-level-summary:hover { color: var(--text-secondary); }
-
 /* Sheet: spells as tappable chips, ability boxes as buttons. */
 .sh-ab { font: inherit; color: inherit; cursor: pointer; }
 .sh-ab:hover { border-color: var(--gold-dim); }
@@ -714,6 +901,11 @@ body {
 .print-sheet h3 { font-family: 'Raleway', Arial, sans-serif; font-size: 8.5pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin: 0 0 3pt; color: #333; break-after: avoid; }
 .ps-head { padding-bottom: 5pt; border-bottom: 2.5pt solid #111; }
 .ps-sub { font-size: 10pt; color: #333; margin-top: 2pt; }
+
+/* How each spellcasting class may change its spells, one line per class */
+.ps-swap { margin-top: 5pt; padding: 3pt 6pt; border-left: 2.5pt solid #111; font-size: 9pt; line-height: 1.3; break-inside: avoid; }
+.ps-swap-k { font-family: 'Raleway', Arial, sans-serif; font-size: 7.5pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 1pt; }
+.ps-swap-line + .ps-swap-line { margin-top: 1.5pt; }
 
 /* The numbers that go on the d20 */
 .ps-numbers { display: flex; flex-wrap: wrap; gap: 6pt; margin-top: 8pt; }
@@ -772,3 +964,6 @@ body {
 .ps-table td { border-bottom: 0.5pt solid #ccc; padding: 2pt 4pt 2pt 0; vertical-align: top; }
 .ps-table tr { break-inside: avoid; }
 .ps-foot { margin-top: 10pt; font-size: 7.5pt; color: #888; }
+/* Proficiencies: a small footnote under the features */
+.ps-profs { margin-top: 8pt; padding-top: 4pt; border-top: 0.5pt solid #bbb; font-size: 8pt; line-height: 1.4; color: #333; break-inside: avoid; }
+.ps-profs-k { font-family: 'Raleway', Arial, sans-serif; font-size: 7pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin-right: 5pt; color: #111; }

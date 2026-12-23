@@ -45,6 +45,7 @@ export default function StatBlock({ json }: { json: string }) {
       <div className="sb-head">Character Sheet{levelLabel ? ` · ${levelLabel}` : ''}</div>
 
       <StatLine label="Armour Class" value={sb.ac ? String(sb.ac) + (sb.acNote ? ` (${sb.acNote})` : '') : undefined} />
+      <StatLine label="Initiative" value={sb.initiative ? String(sb.initiative) : undefined} />
       <StatLine label="Hit Points" value={sb.hp ? String(sb.hp) : undefined} />
       <StatLine label="Speed" value={sb.speed} />
 
@@ -60,6 +61,7 @@ export default function StatBlock({ json }: { json: string }) {
 
       <StatLine label="Saving Throws" value={sb.savingThrows} />
       <StatLine label="Skills" value={sb.skills} />
+      <StatLine label="Gear" value={sb.gear ? String(sb.gear) : undefined} />
       <StatLine label="Senses" value={sb.senses} />
       <StatLine label="Languages" value={sb.languages} />
       <StatLine label="Damage Vulnerabilities" value={sb.damageVulnerabilities} />

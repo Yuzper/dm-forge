@@ -90,6 +90,7 @@ contextBridge.exposeInMainWorld('api', {
                          ipcRenderer.invoke('articles:get-backlinks', title, campaignId),
   getArticlesHealth:   (campaignId: number) => ipcRenderer.invoke('articles:health', campaignId),
   getArticleLinkGraph: (campaignId: number) => ipcRenderer.invoke('articles:link-graph', campaignId),
+  getCreatureArticles: (campaignId: number) => ipcRenderer.invoke('articles:creatures', campaignId),
   globalSearch:        (campaignId: number, query: string, opts?: { skip?: ('notes' | 'pois')[] }) => ipcRenderer.invoke('search:global', campaignId, query, opts),
   findInPage:          (text: string, opts?: { forward?: boolean; findNext?: boolean }) => ipcRenderer.invoke('find:in-page', text, opts),
   stopFindInPage:      () => ipcRenderer.invoke('find:stop'),
@@ -274,23 +275,23 @@ contextBridge.exposeInMainWorld('api', {
   removeInventoryItem: (id: number) => ipcRenderer.invoke('inventory:remove', id),
   getPlayerNotesForArticle: (articleId: number) => ipcRenderer.invoke('players:notes-for-article', articleId),
   getPlayerBuildForArticle: (articleId: number) => ipcRenderer.invoke('players:build-for-article', articleId),
-  markBuildReviewed:   (playerId: number) => ipcRenderer.invoke('players:mark-build-reviewed', playerId),
   setSpellbookExtra:   (playerId: number, extra: number) => ipcRenderer.invoke('players:set-spellbook-extra', playerId, extra),
   addBuildComment:     (campaignId: number, playerId: number, text: string) =>
                          ipcRenderer.invoke('portal:add-comment', campaignId, playerId, text),
   deleteBuildComment:  (campaignId: number, playerId: number, commentId: number) =>
                          ipcRenderer.invoke('portal:delete-comment', campaignId, playerId, commentId),
 
-  // Rules: the DM's private rule packs (userData/rule-packs) and the party level
-  getRulePacks:        (campaignId?: number) => ipcRenderer.invoke('rules:get-packs', campaignId),
-  openRulePacksFolder: () => ipcRenderer.invoke('rules:open-packs-folder'),
-  newRulePack:         () => ipcRenderer.invoke('rules:new-pack'),
+  // Rules: the campaign's Game Rules, the books' content and the party level
+  getGameRules:        (campaignId?: number) => ipcRenderer.invoke('rules:get', campaignId),
   setPartyLevel:       (campaignId: number, level: number | null) => ipcRenderer.invoke('rules:set-party-level', campaignId, level),
   // Game Rules: books on (null = all), spells taken out, custom spells
   setRuleBooks:        (campaignId: number, ids: string[] | null) => ipcRenderer.invoke('rules:set-books', campaignId, ids),
   setSpellRemoved:     (campaignId: number, spellId: string, removed: boolean) => ipcRenderer.invoke('rules:set-spell-removed', campaignId, spellId, removed),
+  setSubclassRemoved:  (campaignId: number, subclassId: string, removed: boolean) => ipcRenderer.invoke('rules:set-subclass-removed', campaignId, subclassId, removed),
   saveCustomSpell:     (campaignId: number, spell: any) => ipcRenderer.invoke('rules:save-custom-spell', campaignId, spell),
   deleteCustomSpell:   (campaignId: number, spellId: string) => ipcRenderer.invoke('rules:delete-custom-spell', campaignId, spellId),
+  saveHomebrew:        (campaignId: number, kind: string, entry: any) => ipcRenderer.invoke('rules:save-homebrew', campaignId, kind, entry),
+  deleteHomebrew:      (campaignId: number, entryId: string) => ipcRenderer.invoke('rules:delete-homebrew', campaignId, entryId),
   getRulings:          (campaignId: number) => ipcRenderer.invoke('rules:get-rulings', campaignId),
   setRulings:          (campaignId: number, rulings: any[]) => ipcRenderer.invoke('rules:set-rulings', campaignId, rulings),
 

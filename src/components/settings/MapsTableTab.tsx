@@ -1,37 +1,26 @@
 // path: src/components/settings/MapsTableTab.tsx
-// Settings > Maps & Table: what new pins and regions start as, fog of war, how
-// the player screen looks, and how a map is put on it when you press Cast.
+// Settings > Maps & Screen (renamed from Maps & Table 2026-12-08): fog of war and how the player screen looks. It applies
+// to whatever is cast next (and to what is on the table now, since it travels
+// with the live calibration).
 //
-// Nothing here changes what is already on a map. Defaults only seed new pins and
-// regions; the table look applies to whatever is cast next (and to what is on the
-// table now, since it travels with the live calibration).
+// Not here on purpose: what new pins and regions look like (accent colour at a
+// fixed fill strength, see src/utils/mapDefaults.ts), which screen the table
+// opens on (always a second display when there is one) and whether the grid shows
+// on cast (it keeps whatever it was last set to, see src/utils/castDefaults.ts).
 import { useStore } from '../../store/store'
 import SwatchPicker from '../SwatchPicker'
 import {
-  Group, LinkButton, ToggleRow, SubLabel, Hint, SliderRow, ChoiceTiles,
+  Group, LinkButton, ToggleRow, SubLabel, Hint, SliderRow,
 } from './settingsShared'
 import { useThrottledCommit } from '../../hooks/useThrottledCommit'
-import { mapDefaults, MAP_DEFAULT_VALUES, REGION_OPACITY } from '../../utils/mapDefaults'
 import { castDefaults } from '../../utils/castDefaults'
-import type { GridOnCast, TableDisplay } from '../../utils/castDefaults'
 import { DEFAULT_CALIBRATION, FOG_OPACITY } from '../../vtt/protocol'
 import { ShieldCheck, Shield } from 'lucide-react'
-
-const GRID_ON_CAST: { key: GridOnCast; label: string; hint: string }[] = [
-  { key: 'remember', label: 'Remember', hint: 'Keep whatever it was last set to' },
-  { key: 'on', label: 'Always on', hint: 'Show the grid on every cast' },
-  { key: 'off', label: 'Always off', hint: 'Start every cast without it' },
-]
-const DISPLAYS: { key: TableDisplay; label: string; hint: string }[] = [
-  { key: 'secondary', label: 'Second screen', hint: 'Fullscreen on another display if there is one' },
-  { key: 'primary', label: 'Main screen', hint: 'A window on this screen' },
-]
 
 /** The little square at the end of a slider row that shows what the value looks like. */
 const sample: React.CSSProperties = { width: 46, height: 24, borderRadius: 3, flexShrink: 0, border: '1px solid var(--border)' }
 
 export default function MapsTableTab() {
-  const md = mapDefaults.use()
   const cd = castDefaults.use()
   const calibration = useStore(s => s.tableCalibration)
   const setTableCalibration = useStore(s => s.setTableCalibration)
@@ -39,53 +28,11 @@ export default function MapsTableTab() {
   const [fogDraft, setFogDraft, flushFog] = useThrottledCommit(
     calibration.fogOpacity, v => setTableCalibration({ fogOpacity: v }))
 
-  const mapsAtDefaults =
-    md.pinColor === MAP_DEFAULT_VALUES.pinColor && md.regionFill === MAP_DEFAULT_VALUES.regionFill &&
-    md.regionStroke === MAP_DEFAULT_VALUES.regionStroke && md.regionOpacity === MAP_DEFAULT_VALUES.regionOpacity
-
   // Fog on at cast is the shipped default (castDefaults reads a missing value as on).
   const fogAtDefaults = calibration.fogOpacity === DEFAULT_CALIBRATION.fogOpacity && cd.fogOnCast
 
   return (
     <div>
-      <Group
-        title="New pins"
-        action={md.pinColor !== MAP_DEFAULT_VALUES.pinColor
-          ? <LinkButton onClick={() => mapDefaults.set({ pinColor: MAP_DEFAULT_VALUES.pinColor })}>Reset</LinkButton> : undefined}
-      >
-        <SubLabel>Starting colour</SubLabel>
-        <SwatchPicker value={md.pinColor} onChange={hex => mapDefaults.set({ pinColor: hex })} size={22} gap={6} />
-        <Hint>Applies to pins you place from now on. You can still change any pin&rsquo;s colour afterwards.</Hint>
-      </Group>
-
-      <Group
-        title="New regions"
-        action={!mapsAtDefaults ? <LinkButton onClick={() => mapDefaults.reset()}>Reset all map defaults</LinkButton> : undefined}
-      >
-        <div style={{ display: 'flex', gap: 22, flexWrap: 'wrap', marginBottom: 10 }}>
-          <div>
-            <SubLabel>Fill</SubLabel>
-            <SwatchPicker value={md.regionFill} onChange={hex => mapDefaults.set({ regionFill: hex })} size={20} gap={5} />
-          </div>
-          <div>
-            <SubLabel>Outline</SubLabel>
-            <SwatchPicker value={md.regionStroke} onChange={hex => mapDefaults.set({ regionStroke: hex })} size={20} gap={5} />
-          </div>
-        </div>
-        <SliderRow
-          label="Fill strength"
-          value={md.regionOpacity} min={REGION_OPACITY.min} max={REGION_OPACITY.max} step={REGION_OPACITY.step}
-          display={`${Math.round(md.regionOpacity * 100)}%`}
-          onChange={v => mapDefaults.set({ regionOpacity: v })}
-          extra={
-            <div title="Sample" style={{
-              ...sample, border: `2px solid ${md.regionStroke}`,
-              background: `color-mix(in srgb, ${md.regionFill} ${Math.round(md.regionOpacity * 100)}%, var(--bg-base))`,
-            }} />
-          }
-        />
-      </Group>
-
       <Group
         title="Fog of war"
         action={!fogAtDefaults
@@ -100,7 +47,7 @@ export default function MapsTableTab() {
           label="Start with fog of war on"
           value={cd.fogOnCast} on="On" off="Off"
           onClick={() => castDefaults.set({ fogOnCast: !cd.fogOnCast })}
-          hint="Only affects maps that have walls. On, the table is black until you place the party; off, players see the whole map."
+          hint="Only affects maps that have walls. On, the players' screen is black until you place the party; off, they see the whole map."
         />
 
         <div style={{ marginTop: 14 }}>
@@ -121,7 +68,7 @@ export default function MapsTableTab() {
       </Group>
 
       <Group
-        title="Table screen"
+        title="Players' screen"
         action={calibration.mapBackdrop !== DEFAULT_CALIBRATION.mapBackdrop
           ? <LinkButton onClick={() => setTableCalibration({ mapBackdrop: DEFAULT_CALIBRATION.mapBackdrop })}>Reset</LinkButton>
           : undefined}
@@ -129,19 +76,6 @@ export default function MapsTableTab() {
         <SubLabel>Colour around the map</SubLabel>
         <SwatchPicker value={calibration.mapBackdrop} onChange={hex => setTableCalibration({ mapBackdrop: hex })} size={20} gap={5} />
         <Hint>Seen where a map does not fill the screen. Black is the least distracting.</Hint>
-      </Group>
-
-      <Group title="When casting">
-        <SubLabel>Grid</SubLabel>
-        <ChoiceTiles options={GRID_ON_CAST} value={cd.gridOnCast} onChange={v => castDefaults.set({ gridOnCast: v })} />
-        <Hint>Grid colour and strength are in the Table panel&rsquo;s Setup tab, next to the screen size.</Hint>
-
-        <SubLabel style={{ marginTop: 14 }}>Table opens on</SubLabel>
-        <ChoiceTiles options={DISPLAYS} value={cd.tableDisplay} onChange={v => castDefaults.set({ tableDisplay: v })} />
-        <Hint>
-          &ldquo;Show points &amp; regions to players&rdquo; is not here on purpose: it starts off on every
-          cast so a forgotten setting can never reveal something.
-        </Hint>
       </Group>
     </div>
   )

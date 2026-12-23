@@ -113,7 +113,7 @@ export function openTableWindow(displayId?: number | null): TableStatus {
     y: onSecondary ? bounds.y : bounds.y + 60,
     width: onSecondary ? bounds.width : Math.min(1280, bounds.width - 120),
     height: onSecondary ? bounds.height : Math.min(800, bounds.height - 120),
-    title: 'DM-Forge — Table',
+    title: "DM-Forge — Players' screen",
     backgroundColor: '#000000',
     autoHideMenuBar: true,
     show: false,

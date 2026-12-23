@@ -7,10 +7,10 @@ import { useStorePick } from '../store/store'
 import {
   Layers, Scroll, BookOpen, FileText, Network, Sparkles,
   ShoppingBag, Clock, Music2, X, Plus, ArrowLeft, ArrowRight, HelpCircle,
-  Columns2, PanelRightClose, Users, Library,
+  Columns2, PanelRightClose, Settings, Gavel,
 } from 'lucide-react'
 import type { Location } from '../store/location'
-import { locationLabel } from '../store/location'
+import { locationLabel, isCampaignSettings } from '../store/location'
 import { getPane, type PaneId } from '../store/paneRegistry'
 import { useContextMenu, useMenuCtx } from '../hooks/useContextMenu'
 import { buildTabMenu } from '../utils/contextMenus'
@@ -22,7 +22,9 @@ const DRAG_MIME = 'application/x-dmforge-tab'
 function locationIcon(loc: Location, size = 12) {
   switch (loc.type) {
     case 'campaign':
-      return loc.subView === 'players' ? <Users size={size} /> : loc.subView === 'rules' ? <Library size={size} /> : <Layers size={size} />
+      return isCampaignSettings(loc.subView) ? <Settings size={size} />
+        : loc.subView === 'rulings' ? <Gavel size={size} />
+        : <Layers size={size} />
     case 'session':     return <Scroll size={size} />
     case 'wiki':        return <BookOpen size={size} />
     case 'article':     return <FileText size={size} />

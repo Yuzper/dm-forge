@@ -1,29 +1,19 @@
 // path: src/utils/mapDefaults.ts
-// What a newly placed pin or drawn region starts as, so the DM is not re-colouring
-// every one by hand. Existing pins and regions are never touched: this only seeds
-// new ones.
-import { createPref, cleanHex, clampNum } from './prefs'
+// What a newly placed pin or drawn region starts as. Existing pins and regions are
+// never touched: this only seeds new ones.
+//
+// None of it is a setting any more (removed 2026-12-07): new pins, region fills
+// and region outlines all start in the DM's accent colour from Appearance, at a
+// fixed fill strength, and each can be changed after placing. Older builds kept
+// these in localStorage under `dmforge:map-defaults`; that key is now unused.
+import { cleanHex } from './prefs'
+import { sharedStore } from '../store/shared'
+import { DEFAULT_ACCENT } from '../constants/themes'
 
-export interface MapDefaults {
-  pinColor: string
-  regionFill: string
-  regionStroke: string
-  /** Fill opacity of a new region, 0–1. */
-  regionOpacity: number
+/** Fill opacity of a new region, 0–1. */
+export const NEW_REGION_OPACITY = 0.2
+
+/** The colour a new pin, region fill or region outline starts as: the accent colour. */
+export function newFeatureColor(accent: string = sharedStore.getState().appearance.accent): string {
+  return cleanHex(accent, DEFAULT_ACCENT)
 }
-
-export const MAP_DEFAULT_VALUES: MapDefaults = {
-  pinColor: '#c8a84b',
-  regionFill: '#c8a84b',
-  regionStroke: '#c8a84b',
-  regionOpacity: 0.2,
-}
-
-export const REGION_OPACITY = { min: 0.05, max: 0.8, step: 0.05 } as const
-
-export const mapDefaults = createPref<MapDefaults>('dmforge:map-defaults', raw => ({
-  pinColor: cleanHex(raw.pinColor, MAP_DEFAULT_VALUES.pinColor),
-  regionFill: cleanHex(raw.regionFill, MAP_DEFAULT_VALUES.regionFill),
-  regionStroke: cleanHex(raw.regionStroke, MAP_DEFAULT_VALUES.regionStroke),
-  regionOpacity: clampNum(raw.regionOpacity, REGION_OPACITY.min, REGION_OPACITY.max, MAP_DEFAULT_VALUES.regionOpacity),
-}))

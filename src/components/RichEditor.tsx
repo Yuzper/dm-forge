@@ -39,7 +39,7 @@ import { useEffect, useRef, useState, useMemo } from 'react'
 import { InfoHint } from './InfoHint'
 import { useModules } from '../modules/useModules'
 import { formatDate } from '../utils/dates'
-import { useDropCapOverride, type DropCapKind } from '../utils/dropCapOverrides'
+import { useLegacyDropCapOverride, undecidedDropCapLines, docDropCapLines, DROP_CAP_CHOICES, type DropCapKind } from '../utils/dropCapOverrides'
 import SwatchPicker from './SwatchPicker'
 import { useContextMenu, useMenuCtx } from '../hooks/useContextMenu'
 import { buildArticleMenu, truncate } from '../utils/contextMenus'
@@ -68,6 +68,15 @@ function isDmOnlyBlockActive(editor: any): boolean {
 
 
 // ── Custom Extensions ──────────────────────────────────────────────────────────
+
+// The text's drop cap, in lines (0 = none, null = never chosen), kept on the doc
+// node so it saves with the text. See utils/dropCapOverrides.ts.
+const DocDropCap = Extension.create({
+  name: 'docDropCap',
+  addGlobalAttributes() {
+    return [{ types: ['doc'], attributes: { dropCap: { default: null, rendered: false } } }]
+  },
+})
 
 const FontSize = Extension.create({
   name: 'fontSize',
@@ -151,6 +160,24 @@ function ToolbarButton({ onClick, active, title, children }: {
       onMouseLeave={e => { if (!active) { (e.currentTarget as HTMLElement).style.background = 'transparent'; (e.currentTarget as HTMLElement).style.color = 'var(--text-secondary)' } }}
     >
       {children}
+    </button>
+  )
+}
+
+/** The DM-only toggle: a labelled pill in the DM-only red (styles: .rte-dm-btn in index.css). */
+function DmOnlyButton({ active, onClick }: { active: boolean; onClick: () => void }) {
+  return (
+    <button
+      className="rte-dm-btn"
+      data-active={active ? 'true' : 'false'}
+      aria-pressed={active}
+      onClick={onClick}
+      title={active
+        ? 'DM only: this is hidden from players. Click to show it to them again.'
+        : 'DM only: hide the selection from players (never sent to the player portal; covers images too)'}
+    >
+      <EyeOff size={13} />
+      DM only
     </button>
   )
 }
@@ -700,9 +727,9 @@ interface RichEditorProps {
   // Title of the article being edited — excluded from autolink suggestions so a
   // page is never suggested as a link to itself.
   excludeTitle?: string
-  /** Stable page id for a per-page drop-cap override, e.g. `article:12`. Without it there is no override button. */
+  /** Stable page id, e.g. `article:12`: finds the page's old device-local drop-cap override. */
   dropCapId?: string
-  /** Wiki article bodies get drop caps by default; notes only when Settings says so. */
+  /** Where the text sits: decides the drop cap of a text that never chose one (see dropCapOverrides.ts). */
   dropCapKind?: DropCapKind
 }
 
@@ -718,13 +745,10 @@ export default function RichEditor({ content, onChange, placeholder, onWikiLinkC
   const { isOn } = useModules()
   const moduleOn = useRef(isOn)
   moduleOn.current = isOn
-  // Drop cap: Journal design only. Settings say where (articles, or notes too);
-  // this page's own override, if any, wins.
+  // Drop cap: the text's own choice (a doc attribute, read below once the editor
+  // exists); a text that never chose keeps the look it had before.
   const appearance = useStore(s => s.appearance)
-  const [dropCapOverride, setDropCapOverride] = useDropCapOverride(dropCapId)
-  const journal = appearance.design === 'journal'
-  const dropCapDefault = appearance.dropCap && (dropCapKind === 'article' || appearance.dropCapNotes)
-  const dropCapOn = journal && (dropCapOverride ? dropCapOverride === 'on' : dropCapDefault)
+  const [legacyDropCap, clearLegacyDropCap] = useLegacyDropCapOverride(dropCapId)
   const editorRef = useRef<HTMLDivElement>(null)
   const showMenu = useContextMenu()
   const menuCtx = useMenuCtx()
@@ -789,7 +813,8 @@ export default function RichEditor({ content, onChange, placeholder, onWikiLinkC
   const parsedContent = useMemo(() => {
     try {
       const parsed = content ? JSON.parse(content) : null
-      if (!parsed?.content?.length) return { type: 'doc', content: [{ type: 'paragraph' }] }
+      // An empty text keeps its doc attributes (its drop-cap choice).
+      if (!parsed?.content?.length) return { type: 'doc', ...(parsed?.attrs ? { attrs: parsed.attrs } : {}), content: [{ type: 'paragraph' }] }
       return parsed
     }
     catch { return { type: 'doc', content: [{ type: 'paragraph' }] } }
@@ -817,6 +842,7 @@ export default function RichEditor({ content, onChange, placeholder, onWikiLinkC
     WebLink,
     DmOnly,
     DmOnlyBlock,
+    DocDropCap,
   ], [placeholder, excludeTitle])
 
   const editorProps = useMemo((): EditorOptions['editorProps'] => ({
@@ -869,13 +895,16 @@ export default function RichEditor({ content, onChange, placeholder, onWikiLinkC
       table: ed.isActive('table'), image: ed.isActive('image'),
       imageFloat: ed.getAttributes('image').float ?? null, imageWidth: ed.getAttributes('image').width ?? null,
       color: ed.getAttributes('textStyle').color ?? null,
+      dropCap: ed.state.doc.attrs.dropCap ?? null,
     },
   })
 
-  // Sync readOnly changes
+  // Sync readOnly changes. No update event: switching between reading and editing
+  // changes nothing in the text, and TipTap's default (emitUpdate = true) made
+  // onChange fire, so pressing Edit saved an untouched page.
   useEffect(() => {
     if (!editor) return
-    editor.setEditable(!readOnly)
+    editor.setEditable(!readOnly, false)
   }, [editor, readOnly])
 
   // Track the computed font size of the current selection for the toolbar input
@@ -1259,6 +1288,14 @@ export default function RichEditor({ content, onChange, placeholder, onWikiLinkC
 
   const currentColor = editor.getAttributes('textStyle').color as string | undefined
 
+  // The text's own drop cap when it chose one, else the look it had before.
+  const chosenDropCap = docDropCapLines(editor.state.doc.attrs.dropCap)
+  const dropCapLines = chosenDropCap ?? undecidedDropCapLines(appearance, dropCapKind, legacyDropCap)
+  const setDropCap = (lines: number) => {
+    editor.chain().focus().command(({ tr }) => { tr.setDocAttribute('dropCap', lines); return true }).run()
+    clearLegacyDropCap()
+  }
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: expandable ? 'auto' : '100%' }}>
 
@@ -1319,11 +1356,6 @@ export default function RichEditor({ content, onChange, placeholder, onWikiLinkC
             <ToolbarButton onClick={() => editor.chain().focus().toggleUnderline().run()} active={editor.isActive('underline')} title="Underline"><UnderlineIcon size={13} /></ToolbarButton>
             <ToolbarButton onClick={() => editor.chain().focus().toggleStrike().run()} active={editor.isActive('strike')} title="Strikethrough"><Strikethrough size={13} /></ToolbarButton>
             <ToolbarButton onClick={() => editor.chain().focus().toggleHighlight().run()} active={editor.isActive('highlight')} title="Highlight"><Highlighter size={13} /></ToolbarButton>
-            {/* Only meaningful when there's a player portal to hide it from. The mark
-                itself stays registered either way (see the module notes). */}
-            {isOn('players') && (
-              <ToolbarButton onClick={() => editor.chain().focus().toggleDmOnly().run()} active={editor.isActive('dmOnly') || isDmOnlyBlockActive(editor)} title="DM-only — never sent to the player portal (covers images too)"><EyeOff size={13} /></ToolbarButton>
-            )}
 
             {/* Text colour */}
             <div style={{ position: 'relative', flexShrink: 0 }}>
@@ -1376,6 +1408,19 @@ export default function RichEditor({ content, onChange, placeholder, onWikiLinkC
             </ToolbarButton>
             <ToolbarDivider />
 
+            {/* DM-only: labelled and in the DM-only red, so it can't be mistaken for
+                styling. Only meaningful when there's a player portal to hide it from;
+                the mark itself stays registered either way (see the module notes). */}
+            {isOn('players') && (
+              <>
+                <DmOnlyButton
+                  active={editor.isActive('dmOnly') || isDmOnlyBlockActive(editor)}
+                  onClick={() => editor.chain().focus().toggleDmOnly().run()}
+                />
+                <ToolbarDivider />
+              </>
+            )}
+
             {/* Lists / blocks */}
             <ToolbarButton onClick={() => editor.chain().focus().toggleBulletList().run()} active={editor.isActive('bulletList')} title="Bullet list"><List size={14} /></ToolbarButton>
             <ToolbarButton onClick={() => editor.chain().focus().toggleOrderedList().run()} active={editor.isActive('orderedList')} title="Numbered list"><ListOrdered size={14} /></ToolbarButton>
@@ -1387,21 +1432,20 @@ export default function RichEditor({ content, onChange, placeholder, onWikiLinkC
             <ToolbarButton onClick={() => editor.chain().focus().setTextAlign('left').run()} active={editor.isActive({ textAlign: 'left' })} title="Align left"><AlignLeft size={13} /></ToolbarButton>
             <ToolbarButton onClick={() => editor.chain().focus().setTextAlign('center').run()} active={editor.isActive({ textAlign: 'center' })} title="Align center"><AlignCenter size={13} /></ToolbarButton>
             <ToolbarButton onClick={() => editor.chain().focus().setTextAlign('right').run()} active={editor.isActive({ textAlign: 'right' })} title="Align right"><AlignRight size={13} /></ToolbarButton>
-            {journal && dropCapId && (
-              <ToolbarButton
-                active={!!dropCapOverride}
-                title={`Drop cap: ${dropCapOverride === 'on' ? 'always on this page' : dropCapOverride === 'off' ? 'never on this page' : `follows Settings (${dropCapDefault ? 'on' : 'off'} here)`}`}
-                onClick={e => {
-                  showMenu(e, [
-                    { label: `Follow Settings (${dropCapDefault ? 'on' : 'off'} here)`, type: 'checkbox', checked: !dropCapOverride, click: () => setDropCapOverride(null) },
-                    { label: 'Always on this page', type: 'checkbox', checked: dropCapOverride === 'on', click: () => setDropCapOverride('on') },
-                    { label: 'Never on this page', type: 'checkbox', checked: dropCapOverride === 'off', click: () => setDropCapOverride('off') },
-                  ])
-                }}
-              >
-                <CaseUpper size={14} />
-              </ToolbarButton>
-            )}
+            <ToolbarButton
+              active={dropCapLines > 0}
+              title={dropCapLines > 0 ? `Drop cap: ${dropCapLines} lines tall` : 'Drop cap: set the first letter large'}
+              onClick={e => {
+                showMenu(e, [
+                  { label: 'No drop cap', type: 'checkbox', checked: dropCapLines === 0, click: () => setDropCap(0) },
+                  ...DROP_CAP_CHOICES.map(n => ({
+                    label: `${n} lines tall`, type: 'checkbox' as const, checked: dropCapLines === n, click: () => setDropCap(n),
+                  })),
+                ])
+              }}
+            >
+              <CaseUpper size={14} />
+            </ToolbarButton>
             <ToolbarDivider />
 
             {/* Table */}
@@ -1523,8 +1567,9 @@ export default function RichEditor({ content, onChange, placeholder, onWikiLinkC
       {/* ── Editor content ── */}
       <div
         ref={editorRef}
-        data-dropcap={dropCapOn ? 'on' : 'off'}
+        data-dropcap={dropCapLines > 0 ? 'on' : 'off'}
         style={{
+          ...(dropCapLines > 0 ? { '--dropcap-lines': dropCapLines } as React.CSSProperties : {}),
           flex: expandable ? undefined : 1,
           overflow: expandable ? 'visible' : 'auto',
           minHeight: expandable ? 240 : undefined,

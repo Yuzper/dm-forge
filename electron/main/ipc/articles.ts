@@ -5,6 +5,8 @@ import { extractInlineImagePaths, safeUnlink, safeUnlinkRelative, unlinkImageRef
 import { syncHierarchyForWeb, syncTerritoryWeb } from '../relationsSync'
 import { purgeGrantsFor } from './players'
 import { trackValues } from '../../../shared/tracks'
+import { ensureNodeArticles } from '../webArticles'
+import { withLinkedStatblock } from '../statblockLinks'
 
 export function registerArticleIPC() {
 
@@ -18,13 +20,13 @@ export function registerArticleIPC() {
       params.push(`%${filter.search}%`, `%${filter.search}%`)
     }
     query += ' ORDER BY title ASC'
-    return db.prepare(query).all(...params)
+    return (db.prepare(query).all(...params) as any[]).map(withLinkedStatblock)
   })
 
   ipcMain.handle('articles:get-list', (_e, filter?: any) => {
     let query = `
       SELECT id, campaign_id, title, article_type, tags, cover_image, tracks,
-             loot_table, loot_table_id, created_at, updated_at
+             loot_table, loot_table_id, minor, source, created_at, updated_at
       FROM articles WHERE 1=1
     `
     const params: any[] = []
@@ -75,14 +77,26 @@ export function registerArticleIPC() {
     return db.prepare(query).all(...params)
   })
 
+  // Every creature article with what the Bestiary view lists and previews:
+  // its tracks (type, size, habitat) and stat block variants.
+  ipcMain.handle('articles:creatures', (_e, campaignId: number) => {
+    return db.prepare(`
+      SELECT id, title, tracks, statblock, portrait_image, source, minor, updated_at
+      FROM articles WHERE campaign_id = ? AND article_type = 'creature'
+      ORDER BY title COLLATE NOCASE
+    `).all(campaignId)
+  })
+
+  // A character using a creature's stat block gets that block here, so every
+  // reader sees it (electron/main/statblockLinks.ts).
   ipcMain.handle('articles:get', (_e, id: number) => {
-    return db.prepare('SELECT * FROM articles WHERE id = ?').get(id) ?? null
+    return withLinkedStatblock(db.prepare('SELECT * FROM articles WHERE id = ?').get(id) ?? null)
   })
 
   ipcMain.handle('articles:get-by-title', (_e, title: string, campaignId: number) => {
-    return db.prepare(
+    return withLinkedStatblock(db.prepare(
       'SELECT * FROM articles WHERE title = ? COLLATE NOCASE AND campaign_id = ?'
-    ).get(title, campaignId) ?? null
+    ).get(title, campaignId) ?? null)
   })
 
   ipcMain.handle('articles:get-backlinks', (_e, title: string, campaignId: number) => {
@@ -91,9 +105,14 @@ export function registerArticleIPC() {
       FROM articles
       WHERE campaign_id = ?
         AND title != ?
-        AND (content LIKE ? OR tracks LIKE ?)
+        AND (content LIKE ? OR tracks LIKE ? OR tracks LIKE ?
+          -- characters using this creature's stat block
+          OR statblock_source_id = (SELECT id FROM articles WHERE title = ? COLLATE NOCASE AND campaign_id = ?))
       ORDER BY title ASC
-    `).all(campaignId, title, `%"title":"${title}"%`, `%"${title}"%`)
+    `).all(campaignId, title, `%"title":"${title}"%`, `%"${title}"%`,
+      // A multi-value track (Faction, Habitat, Allies…) is a JSON array kept as
+      // a string inside the tracks JSON, so its entries' quotes are escaped.
+      `%\\"${title}\\"%`, title, campaignId)
   })
 
   // Whole-campaign link graph:
@@ -109,7 +128,7 @@ export function registerArticleIPC() {
   // were mostly noise.
   ipcMain.handle('articles:link-graph', (_e, campaignId: number) => {
     const rows = db.prepare(`
-      SELECT id, title, article_type, tags, content, tracks, updated_at FROM articles WHERE campaign_id = ?
+      SELECT id, title, article_type, tags, content, tracks, minor, source, statblock_source_id FROM articles WHERE campaign_id = ?
     `).all(campaignId) as any[]
 
     // Relation-web membership travels with each node so the graph's tag search
@@ -149,6 +168,8 @@ export function registerArticleIPC() {
       try { walk(JSON.parse(raw)) } catch {}
       return links
     }
+    const titleById = new Map<number, string>()
+    for (const r of rows) titleById.set(r.id, r.title.toLowerCase())
 
     const edges: { from: number; to: number }[] = []
     const edgeSeen = new Set<string>()
@@ -180,6 +201,11 @@ export function registerArticleIPC() {
           }
         }
       } catch {}
+      // A character using a creature's stat block is linked to that creature.
+      if (r.statblock_source_id != null) {
+        const src = titleById.get(r.statblock_source_id)
+        if (src && src !== selfLower) targets.add(src)
+      }
 
       for (const t of targets) {
         const target = byTitle.get(t)
@@ -194,7 +220,7 @@ export function registerArticleIPC() {
       nodes: rows.map(r => ({
         id: r.id, title: r.title, article_type: r.article_type,
         tags: r.tags ?? '[]', webs: websById.get(r.id) ?? [],
-        updated_at: r.updated_at,
+        minor: !!r.minor, source: r.source ?? '',
       })),
       edges,
       ghosts: [...ghostMap.values()].map(g => ({ title: g.title, sources: [...g.sources] })),
@@ -205,7 +231,8 @@ export function registerArticleIPC() {
   // the wiki graph's "unlinked"), and broken [[links]].
   ipcMain.handle('articles:health', (_e, campaignId: number) => {
     const rows = db.prepare(`
-      SELECT id, title, article_type, content, tracks, statblock, item_block, substeps, rewards
+      SELECT id, title, article_type, content, tracks, statblock, item_block, substeps, rewards, minor, source,
+             statblock_source_id
       FROM articles WHERE campaign_id = ?
     `).all(campaignId) as any[]
 
@@ -262,6 +289,7 @@ export function registerArticleIPC() {
 
     const byTitle = new Map<string, any>()
     for (const r of rows) byTitle.set(r.title.toLowerCase(), r)
+    const byId = new Map<number, any>(rows.map(r => [r.id, r]))
 
     const incoming = new Map<number, number>()
     const outgoing = new Map<number, number>()
@@ -272,12 +300,22 @@ export function registerArticleIPC() {
       const { textLen, links } = extract(r.content)
 
       // Track values naming another article (quest giver, ruler, …) count as links.
+      // trackValues() unpacks the multi-value ones (Allies, Faction, Habitat…),
+      // as the link graph does, or an article named only there looked unlinked.
       try {
         const tracks = JSON.parse(r.tracks || '{}')
         for (const v of Object.values(tracks)) {
-          if (typeof v === 'string' && byTitle.has(v.toLowerCase())) links.set(v.toLowerCase(), v)
+          if (typeof v !== 'string') continue
+          for (const entry of trackValues(v)) {
+            if (byTitle.has(entry.toLowerCase())) links.set(entry.toLowerCase(), entry)
+          }
         }
       } catch {}
+      // So does the creature whose stat block a character uses.
+      if (r.statblock_source_id != null) {
+        const src = byId.get(r.statblock_source_id)
+        if (src) links.set(src.title.toLowerCase(), src.title)
+      }
       links.delete(r.title.toLowerCase()) // self-references don't count
 
       for (const [key, original] of links) {
@@ -293,19 +331,21 @@ export function registerArticleIPC() {
       }
 
       // Stub check: little prose and no real structured content for its type.
-      if (textLen < 100 && !hasStructuredContent(r)) {
+      // Minor articles are meant to be thin — they stand in for web nodes.
+      if (!r.minor && textLen < 100 && !hasStructuredContent(r)) {
         stubs.push({ id: r.id, title: r.title, article_type: r.article_type, textLen })
       }
     }
 
     // Orphans mirror the wiki graph's "unlinked" definition: an article with no
     // wiki-link or track-reference edge to/from another article. Deliberately does
-    // NOT count links from session/DM notes or relation-web membership, and (like
-    // the graph's default view) only excludes creatures, so the hub's "No
-    // connections" count matches the graph's "unlinked" count. Creatures are
-    // bestiary reference, rarely woven into the wiki, so they stay excluded.
+    // NOT count links from session/DM notes or relation-web membership. Left out,
+    // as the graph leaves them out by default, so the hub's "No connections"
+    // count matches the graph's "unlinked" count: creatures brought in from the
+    // SRD (reference until you link them; nothing to fix) and minor articles
+    // (they hang off a web, not the wiki's links). Creatures you wrote count.
     const orphans = rows
-      .filter(r => r.article_type !== 'creature')
+      .filter(r => r.source !== 'srd' && !r.minor)
       .filter(r => !outgoing.get(r.id) && !incoming.get(r.id))
       .map(r => ({ id: r.id, title: r.title, article_type: r.article_type }))
       .sort((a, b) => a.title.localeCompare(b.title))
@@ -318,8 +358,8 @@ export function registerArticleIPC() {
 
   ipcMain.handle('articles:create', (_e, data: any) => {
     const result = db.prepare(`
-      INSERT INTO articles (campaign_id, title, content, article_type, tags, tracks, statblock, loot_table, loot_table_id, portrait_image)
-      VALUES (@campaign_id, @title, @content, @article_type, @tags, @tracks, @statblock, @loot_table, @loot_table_id, @portrait_image)
+      INSERT INTO articles (campaign_id, title, content, article_type, tags, tracks, statblock, loot_table, loot_table_id, portrait_image, source)
+      VALUES (@campaign_id, @title, @content, @article_type, @tags, @tracks, @statblock, @loot_table, @loot_table_id, @portrait_image, @source)
     `).run({
       content: '{"type":"doc","content":[]}',
       article_type: 'location',
@@ -329,6 +369,7 @@ export function registerArticleIPC() {
       loot_table: '{"name":"Loot","items":[]}',
       loot_table_id: null,
       portrait_image: null,
+      source: '',
       ...data,
     })
     return db.prepare('SELECT * FROM articles WHERE id = ?').get(result.lastInsertRowid)
@@ -363,60 +404,20 @@ export function registerArticleIPC() {
       }
     }
 
-    return db.prepare('SELECT * FROM articles WHERE id = ?').get(id)
+    return withLinkedStatblock(db.prepare('SELECT * FROM articles WHERE id = ?').get(id))
   })
 
   ipcMain.handle('articles:delete', (_e, id: number) => {
-    const userDataPath = app.getPath('userData')
-    const article = db.prepare(
-      'SELECT content, cover_image, portrait_image, campaign_id, article_type FROM articles WHERE id = ?'
-    ).get(id) as { content: string; cover_image: string | null; portrait_image: string | null; campaign_id: number; article_type: string } | undefined
-
-    // Hierarchy webs that reference this article — refresh their linked article's
-    // Leader track after deletion (family relations are computed live, so they
-    // need no resync). Captured before the delete cascades article_id to NULL.
-    const affectedWebs = db.prepare(`
-      SELECT DISTINCT n.web_id
-      FROM relation_nodes n
-      JOIN relation_webs w ON w.id = n.web_id
-      WHERE n.article_id = ? AND w.template = 'org_hierarchy'
-    `).all(id) as { web_id: number }[]
-
-    // Article-owned maps (location maps) cascade with the article — capture
-    // their files and POI contents before the delete.
-    const maps = db.prepare('SELECT DISTINCT image_path FROM maps WHERE article_id = ?')
-      .all(id) as { image_path: string }[]
-    const pois = db.prepare(`
-      SELECT p.id, p.content FROM pois p JOIN maps m ON m.id = p.map_id WHERE m.article_id = ?
-    `).all(id) as { id: number; content: string }[]
-
-    db.prepare('DELETE FROM articles WHERE id = ?').run(id)
-
-    // Player-visibility grants are polymorphic, so nothing cascades them. Clear
-    // this article's and those of the POIs that went with it, or the rows
-    // outlive the thing they described.
-    purgeGrantsFor('article', id)
-    for (const p of pois) purgeGrantsFor('poi', p.id)
-
-    for (const { web_id } of affectedWebs) syncHierarchyForWeb(web_id)
-
-    // A deleted location leaves an orphaned territory node (article_id → NULL) —
-    // resync to prune it and any containment edges that referenced it.
-    if (article && article.article_type === 'location') {
-      try { syncTerritoryWeb(article.campaign_id) } catch (e) { console.error('syncTerritoryWeb failed:', e) }
+    // A web node outlives its article: it keeps its place (and its edges) under
+    // a fresh minor article carrying the same name, since every node has one.
+    const nodes = db.prepare('SELECT id, web_id FROM relation_nodes WHERE article_id = ?').all(id) as { id: number; web_id: number }[]
+    if (nodes.length) {
+      db.prepare(`UPDATE relation_nodes SET label = (SELECT title FROM articles WHERE id = ?) WHERE article_id = ?`).run(id, id)
     }
-
-    if (article) {
-      extractInlineImagePaths(article.content, userDataPath).forEach(safeUnlink)
-      unlinkImageRef(article.cover_image, userDataPath)
-      if (!article.portrait_image?.includes('creature_')) unlinkImageRef(article.portrait_image, userDataPath)
-    }
-    for (const p of pois) extractInlineImagePaths(p.content, userDataPath).forEach(safeUnlink)
-    // Map images can be shared with other maps (picker reuse) — ref-count first.
-    const mapRefs = db.prepare('SELECT COUNT(*) AS c FROM maps WHERE image_path = ?')
-    for (const m of maps) {
-      if ((mapRefs.get(m.image_path) as { c: number }).c === 0) safeUnlinkRelative(m.image_path, userDataPath)
-    }
+    deleteArticle(id)
+    for (const n of nodes) ensureNodeArticles({ nodeId: n.id })
+    // A hierarchy's leader may be the stand-in now (no-op for other webs).
+    for (const webId of new Set(nodes.map(n => n.web_id))) syncHierarchyForWeb(webId)
   })
 
   // Geographic containment for a location (wiki core: it reads only the
@@ -460,4 +461,60 @@ export function registerArticleIPC() {
 
     return { ancestors, children }
   })
+}
+
+// Deletes an article and everything that hangs off it alone: its images, its
+// own maps and their pins' images, player grants. Webs re-derive what they
+// computed from it. Shared with the webs, which drop spent minor articles.
+export function deleteArticle(id: number) {
+  const userDataPath = app.getPath('userData')
+  const article = db.prepare(
+    'SELECT content, cover_image, portrait_image, campaign_id, article_type FROM articles WHERE id = ?'
+  ).get(id) as { content: string; cover_image: string | null; portrait_image: string | null; campaign_id: number; article_type: string } | undefined
+
+  // Hierarchy webs that reference this article — refresh their linked article's
+  // Leader track after deletion (family relations are computed live, so they
+  // need no resync). Captured before the delete cascades article_id to NULL.
+  const affectedWebs = db.prepare(`
+    SELECT DISTINCT n.web_id
+    FROM relation_nodes n
+    JOIN relation_webs w ON w.id = n.web_id
+    WHERE n.article_id = ? AND w.template = 'org_hierarchy'
+  `).all(id) as { web_id: number }[]
+
+  // Article-owned maps (location maps) cascade with the article — capture
+  // their files and POI contents before the delete.
+  const maps = db.prepare('SELECT DISTINCT image_path FROM maps WHERE article_id = ?')
+    .all(id) as { image_path: string }[]
+  const pois = db.prepare(`
+    SELECT p.id, p.content FROM pois p JOIN maps m ON m.id = p.map_id WHERE m.article_id = ?
+  `).all(id) as { id: number; content: string }[]
+
+  db.prepare('DELETE FROM articles WHERE id = ?').run(id)
+
+  // Player-visibility grants are polymorphic, so nothing cascades them. Clear
+  // this article's and those of the POIs that went with it, or the rows
+  // outlive the thing they described.
+  purgeGrantsFor('article', id)
+  for (const p of pois) purgeGrantsFor('poi', p.id)
+
+  for (const { web_id } of affectedWebs) syncHierarchyForWeb(web_id)
+
+  // A deleted location leaves an orphaned territory node (article_id → NULL) —
+  // resync to prune it and any containment edges that referenced it.
+  if (article && article.article_type === 'location') {
+    try { syncTerritoryWeb(article.campaign_id) } catch (e) { console.error('syncTerritoryWeb failed:', e) }
+  }
+
+  if (article) {
+    extractInlineImagePaths(article.content, userDataPath).forEach(safeUnlink)
+    unlinkImageRef(article.cover_image, userDataPath)
+    if (!article.portrait_image?.includes('creature_')) unlinkImageRef(article.portrait_image, userDataPath)
+  }
+  for (const p of pois) extractInlineImagePaths(p.content, userDataPath).forEach(safeUnlink)
+  // Map images can be shared with other maps (picker reuse) — ref-count first.
+  const mapRefs = db.prepare('SELECT COUNT(*) AS c FROM maps WHERE image_path = ?')
+  for (const m of maps) {
+    if ((mapRefs.get(m.image_path) as { c: number }).c === 0) safeUnlinkRelative(m.image_path, userDataPath)
+  }
 }

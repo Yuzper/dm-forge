@@ -9,7 +9,7 @@ import MapPOIMarker, { poiColor } from './map/MapPOIMarker'
 import MapShapeLayer from './map/MapShapeLayer'
 import MeasureOverlay from './map/MeasureOverlay'
 import MapAnimation, { useMapAnimationUrl } from './map/MapAnimation'
-import { mapDefaults } from '../utils/mapDefaults'
+import { NEW_REGION_OPACITY, newFeatureColor } from '../utils/mapDefaults'
 import MapContentsPanel, { type VisitsSection, type WallsSection } from './map/MapContentsPanel'
 import CastMapButton from './map/CastMapButton'
 import MapWallLayer, { type SnapHint } from './map/MapWallLayer'
@@ -185,7 +185,7 @@ export default function MapCanvas({ readMode }: { readMode?: boolean }) {
   const [imageUrl, setImageUrl] = useState<string | null>(null)
   const [imageLoaded, setImageLoaded] = useState(false)
   const animationUrl = useMapAnimationUrl(currentMap)
-  const regionDefaults = mapDefaults.use()
+  const featureColor = newFeatureColor(useStore(s => s.appearance.accent))
 
   // Pan, zoom, image fitting and viewport persistence all live in the shared
   // hook — this surface has no tab strip, so no top inset.
@@ -268,9 +268,9 @@ export default function MapCanvas({ readMode }: { readMode?: boolean }) {
     scale,
     tool,
     enabled: editMode,
-    defaultFill: regionDefaults.regionFill,
-    defaultStroke: regionDefaults.regionStroke,
-    defaultOpacity: regionDefaults.regionOpacity,
+    defaultFill: featureColor,
+    defaultStroke: featureColor,
+    defaultOpacity: NEW_REGION_OPACITY,
     onCreated: shape => setEditingShape(shape),
     onToolFinished: backToSelect,
   })

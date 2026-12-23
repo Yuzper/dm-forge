@@ -1,7 +1,7 @@
 // path: src/components/StatBlockView.tsx
 import type { StatBlock } from '../types'
 import { abilityMod } from '../types'
-import { useSpells } from '../hooks/useSpells'
+import { useIs2024, useSpells } from '../hooks/useSpells'
 import type { SpellList } from '../data/spells'
 import { useState, useRef } from 'react'
 import { SpellCard } from './SpellCard'
@@ -17,8 +17,9 @@ const ABILITY_LABELS: Record<string, string> = {
   str: 'STR', dex: 'DEX', con: 'CON', int: 'INT', wis: 'WIS', cha: 'CHA',
 }
 
-function levelLabel(level: number): string {
+function levelLabel(level: number, e24: boolean): string {
   if (level === 0) return 'Cantrips'
+  if (e24) return `Level ${level}`
   if (level === 1) return '1st Level'
   if (level === 2) return '2nd Level'
   if (level === 3) return '3rd Level'
@@ -89,6 +90,7 @@ function EntrySection({ title, entries }: { title: string; entries: { name: stri
 export default function StatBlockView({ statblock: sb, name, articleType: _articleType }: Props) {
   // The campaign's rules version decides which spell list names resolve against.
   const spells = useSpells()
+  const e24 = useIs2024()
   return (
     <div style={{
       background: 'var(--bg-surface)',
@@ -121,6 +123,12 @@ export default function StatBlockView({ statblock: sb, name, articleType: _artic
               {sb.ac}{sb.acNote ? ` (${sb.acNote})` : ''}
             </span>
           </div>
+          {sb.initiative && (
+            <div style={{ fontSize: 13, fontFamily: 'var(--font-body)', lineHeight: 1.7 }}>
+              <strong style={{ color: 'var(--text-primary)' }}>Initiative </strong>
+              <span style={{ color: 'var(--text-secondary)' }}>{sb.initiative}</span>
+            </div>
+          )}
         </div>
         <div style={{ fontSize: 13, fontFamily: 'var(--font-body)', lineHeight: 1.7 }}>
           <strong style={{ color: 'var(--text-primary)' }}>Hit Points </strong>
@@ -156,6 +164,7 @@ export default function StatBlockView({ statblock: sb, name, articleType: _artic
         {/* Detail rows */}
         <StatRow label="Saving Throws" value={sb.savingThrows} />
         <StatRow label="Skills" value={sb.skills} />
+        <StatRow label="Gear" value={sb.gear ?? ''} />
         <StatRow label="Senses" value={sb.senses} />
         <StatRow label="Languages" value={sb.languages} />
         <StatRow label="Damage Vulnerabilities" value={sb.damageVulnerabilities ?? ''} />
@@ -191,7 +200,7 @@ export default function StatBlockView({ statblock: sb, name, articleType: _artic
               {Array.from(byLevel.entries()).map(([level, names]) => (
                 <div key={level} style={{ marginBottom: 6 }}>
                   <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 4 }}>
-                    {levelLabel(level)}
+                    {levelLabel(level, e24)}
                   </div>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
                     {names.map(n => <SpellPill key={n} name={n} spells={spells} />)}

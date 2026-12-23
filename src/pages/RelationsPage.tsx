@@ -1,6 +1,7 @@
 // path: src/pages/RelationsPage.tsx
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { useStore, useStorePick } from '../store/store'
+import { forEachPane } from '../store/paneRegistry'
 import { ArrowDownUp, Network, Plus } from 'lucide-react'
 import {
   type RelationWeb, TEMPLATE_CONFIG, WEB_TAG_STYLE,
@@ -38,6 +39,9 @@ function RelationsHubView({ onOpenWeb }: { onOpenWeb: (web: RelationWeb) => void
   const deleteWeb = async (web: RelationWeb) => {
     await (window as any).api.deleteRelationWeb(web.id)
     setWebs(prev => prev.filter(w => w.id !== web.id))
+    // Its unused minor articles went with it.
+    void useStore.getState().loadAllArticles()
+    forEachPane(p => p.loadArticles())
   }
 
   const publishLocationNames = useStore(s => s.publishLocationNames)

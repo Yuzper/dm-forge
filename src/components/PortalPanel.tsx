@@ -1,5 +1,5 @@
 // path: src/components/PortalPanel.tsx
-// The Portal half of the Players page's Publish card: where DM Forge pushes to
+// The Portal half of the Players tab's Publish card: where DM Forge pushes to
 // the player portal server, and what each player's account looks like there.
 //
 // Accounts are created from the usernames and passwords in the rows above. After
@@ -8,6 +8,7 @@
 import { useEffect, useState } from 'react'
 import { Loader2, RefreshCw, KeyRound, CloudUpload, CloudDownload, Eye, Server, X } from 'lucide-react'
 import type { Player, PortalStatus, PortalPushResult, PortalPullResult } from '../types'
+import { pullPortal, pushPortal } from '../utils/portalSync'
 
 const MUTED = 'var(--text-muted)'
 const DANGER = 'var(--danger, #c0432f)'
@@ -25,9 +26,12 @@ function ago(iso: string | null | undefined): string {
   return days === 1 ? 'yesterday' : `${days} days ago`
 }
 
-function notesLine(changed: number, builds = 0): string {
+// `sheets`: character pages whose stat block was just rewritten from a build.
+function notesLine(changed: number, builds = 0, sheets = 0): string {
   const parts = [changed ? `${changed} with new notes` : '', builds ? `${builds} with changed builds` : ''].filter(Boolean)
-  return parts.length ? `${parts.join(', ')} — see their character pages.` : ''
+  const head = parts.length ? `${parts.join(', ')} — see their character pages.` : ''
+  const tail = sheets ? `${sheets} character stat block${sheets === 1 ? '' : 's'} updated from the build${sheets === 1 ? '' : 's'}.` : ''
+  return [head, tail].filter(Boolean).join(' ')
 }
 
 function kb(bytes: number): string {
@@ -38,7 +42,7 @@ export default function PortalPanel({ campaignId, players, onPreview, autoPull }
   campaignId: number
   players: Player[]
   onPreview: () => void
-  // The sync the Players page runs when it opens (PlayersPage).
+  // The sync the Players tab runs when it opens (PlayersPage).
   autoPull?: { pulling: boolean; result: PortalPullResult | null }
 }) {
   const [url, setUrl] = useState('')
@@ -94,7 +98,7 @@ export default function PortalPanel({ campaignId, players, onPreview, autoPull }
   const pull = async () => {
     setPulling(true); setPullResult(null); setPushResult(null)
     try {
-      setPullResult(await window.api.pullFromPortal(campaignId))
+      setPullResult(await pullPortal(campaignId))
     } finally {
       setPulling(false)
     }
@@ -103,7 +107,7 @@ export default function PortalPanel({ campaignId, players, onPreview, autoPull }
   const push = async () => {
     setPushing(true); setPushResult(null); setPullResult(null)
     try {
-      const r = await window.api.pushToPortal(campaignId)
+      const r = await pushPortal(campaignId)
       setPushResult(r)
       if (r.status) setStatus(r.status)
       if (r.success) setStatusError('')
@@ -228,14 +232,14 @@ export default function PortalPanel({ campaignId, players, onPreview, autoPull }
                 Pushed to {pushResult.stats.players} player{pushResult.stats.players === 1 ? '' : 's'}: {pushResult.stats.articles} page{pushResult.stats.articles === 1 ? '' : 's'}, {pushResult.stats.images} image{pushResult.stats.images === 1 ? '' : 's'}
                 {pushResult.stats.imagesUploaded > 0 && ` (${pushResult.stats.imagesUploaded} uploaded, ${kb(pushResult.stats.uploadedBytes)})`}.
                 {' '}Players see it the next time they open the portal.
-                {((pushResult.notes?.changed ?? 0) + (pushResult.notes?.buildsChanged ?? 0)) > 0 && ` ${notesLine(pushResult.notes!.changed, pushResult.notes!.buildsChanged)}`}
+                {((pushResult.notes?.changed ?? 0) + (pushResult.notes?.buildsChanged ?? 0) + (pushResult.notes?.sheets?.length ?? 0)) > 0 && ` ${notesLine(pushResult.notes!.changed, pushResult.notes!.buildsChanged, pushResult.notes!.sheets?.length)}`}
               </span>
             : pushResult?.error
               ? <span style={{ color: DANGER }}>{pushResult.error}</span>
               : pullResult?.success
                 ? <span style={{ color: 'var(--gold)' }}>
                     {(pullResult.notes || pullResult.builds)
-                      ? `Fetched ${pullResult.notes ?? 0} player note${pullResult.notes === 1 ? '' : 's'} and ${pullResult.builds ?? 0} build${pullResult.builds === 1 ? '' : 's'}. ${notesLine(pullResult.changed ?? 0, pullResult.buildsChanged ?? 0) || 'Nothing new.'}`
+                      ? `Fetched ${pullResult.notes ?? 0} player note${pullResult.notes === 1 ? '' : 's'} and ${pullResult.builds ?? 0} build${pullResult.builds === 1 ? '' : 's'}. ${notesLine(pullResult.changed ?? 0, pullResult.buildsChanged ?? 0, pullResult.sheets?.length) || 'Nothing new.'}`
                       : 'No player has written notes or saved a build yet.'}
                   </span>
                 : pullResult?.error
@@ -245,7 +249,7 @@ export default function PortalPanel({ campaignId, players, onPreview, autoPull }
                     : autoPull?.result?.success
                       ? <span style={{ color: 'var(--gold)' }}>
                           {(autoPull.result.notes || autoPull.result.builds)
-                            ? `Synced when you opened this page: ${autoPull.result.builds ?? 0} build${autoPull.result.builds === 1 ? '' : 's'}, ${autoPull.result.notes ?? 0} note${autoPull.result.notes === 1 ? '' : 's'}. ${notesLine(autoPull.result.changed ?? 0, autoPull.result.buildsChanged ?? 0) || 'Nothing new.'}`
+                            ? `Synced when you opened this page: ${autoPull.result.builds ?? 0} build${autoPull.result.builds === 1 ? '' : 's'}, ${autoPull.result.notes ?? 0} note${autoPull.result.notes === 1 ? '' : 's'}. ${notesLine(autoPull.result.changed ?? 0, autoPull.result.buildsChanged ?? 0, autoPull.result.sheets?.length) || 'Nothing new.'}`
                             : 'Synced when you opened this page: no player has saved a build or notes yet.'}
                         </span>
                       : autoPull?.result?.error
@@ -258,7 +262,7 @@ export default function PortalPanel({ campaignId, players, onPreview, autoPull }
             <Eye size={13} /> Preview as player
           </button>
           <button className="btn btn-sm btn-ghost" onClick={pull} disabled={pulling || pushing || !configured}
-            title="Fetch the players' notes and character builds (shown on their character pages)">
+            title="Fetch the players' notes and character builds now (DM Forge also does this about once a minute). New builds go onto their character pages' stat blocks.">
             {pulling ? <Loader2 size={13} className="spin" /> : <CloudDownload size={13} />} Sync
           </button>
           <button className="btn btn-sm" onClick={push} disabled={pushing || !configured || players.length === 0}

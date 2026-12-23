@@ -9,6 +9,8 @@ import { syncCreatureImages, loadDefaultLootTables, mergeNewDefaultTables, seedS
 
 // Live binding — assigned once by initDatabase() at startup, imported everywhere.
 export let db!: InstanceType<typeof Database>
+/** True on the launch that added articles.source, so index.ts marks the SRD articles once. */
+export let sourceColumnAdded = false
 
 export function initDatabase() {
   const userDataPath = app.getPath('userData')
@@ -418,14 +420,16 @@ export function initDatabase() {
       pulled_at  TEXT    NOT NULL DEFAULT (datetime('now'))
     );
   `)
-  // Stage 4: the DM's comments on a build (a copy of what's on the server) and
-  // the build as it was when the DM last marked it reviewed, so DM Forge can
-  // show "changes since you last looked".
+  // Stage 4: the DM's comments on a build (a copy of what's on the server).
+  // Then: which version of the build was last written onto which PC page
+  // (pcSheets.ts), so each save is copied once. Databases from before still
+  // carry reviewed_build / reviewed_version from the old "Mark reviewed" step;
+  // nothing reads them.
   {
     const cols = db.pragma('table_info(player_builds)') as { name: string }[]
     if (!cols.some(c => c.name === 'comments')) db.exec(`ALTER TABLE player_builds ADD COLUMN comments TEXT NOT NULL DEFAULT '[]'`)
-    if (!cols.some(c => c.name === 'reviewed_build')) db.exec(`ALTER TABLE player_builds ADD COLUMN reviewed_build TEXT`)
-    if (!cols.some(c => c.name === 'reviewed_version')) db.exec(`ALTER TABLE player_builds ADD COLUMN reviewed_version INTEGER`)
+    if (!cols.some(c => c.name === 'synced_version')) db.exec(`ALTER TABLE player_builds ADD COLUMN synced_version INTEGER`)
+    if (!cols.some(c => c.name === 'synced_article_id')) db.exec(`ALTER TABLE player_builds ADD COLUMN synced_article_id INTEGER`)
   }
 
   // ── Migrations for existing databases ────────────────────────────────────────
@@ -464,6 +468,21 @@ export function initDatabase() {
   // { src, x, y, w, h } as fractions of the image; '' = the default framing.
   // See src/utils/previewCrop.ts.
   addColumn('articles', 'preview_crop', `TEXT NOT NULL DEFAULT ''`)
+  // A minor article stands for someone or something in a web that doesn't need
+  // a page yet (electron/main/webArticles.ts). It's searchable and on the
+  // timeline, but the wiki list hides it and the health checks skip it.
+  addColumn('articles', 'minor', `INTEGER NOT NULL DEFAULT 0`)
+  // Where an article came from: '' = written in this campaign, 'srd' = an SRD
+  // creature the app brought in (from the Bestiary). The first launch
+  // with the column marks the ones already there (electron/main/srdArticles.ts).
+  sourceColumnAdded = addColumn('articles', 'source', `TEXT NOT NULL DEFAULT ''`)
+  // A character can use a creature's stat block instead of its own: the
+  // creature article and the variant (its id; '' = the first, or a legacy
+  // single block). Read live by electron/main/statblockLinks.ts; the
+  // character's own statblock column keeps the last copy, which is what's
+  // left if the link is dropped or the creature deleted.
+  addColumn('articles', 'statblock_source_id', `INTEGER REFERENCES articles(id) ON DELETE SET NULL`)
+  addColumn('articles', 'statblock_variant', `TEXT NOT NULL DEFAULT ''`)
 
   // Very old databases have maps.session_id NOT NULL, from before maps could
   // belong to an article. The rebuild that relaxes it recreates the table with
@@ -584,6 +603,8 @@ export function initDatabase() {
   // their edition's core book (campaigns:create).
   addColumn('campaigns', 'rule_books', `TEXT`)
   addColumn('campaigns', 'removed_spells', `TEXT`)
+  // Single subclasses the DM took out, the same way (JSON array of ids).
+  addColumn('campaigns', 'removed_subclasses', `TEXT`)
   // Game Rules > Previous rulings: the DM's calls at the table, a JSON array of
   // { id, text, at } (ipc/rules.ts). On the campaign row, so backups and
   // campaign exports carry it like any other column. NULL = none yet.
@@ -597,6 +618,19 @@ export function initDatabase() {
       spell       TEXT    NOT NULL,
       updated_at  TEXT    NOT NULL DEFAULT (datetime('now')),
       PRIMARY KEY (campaign_id, spell_id)
+    )
+  `)
+  // The DM's other Home Brew for a campaign: classes, subclasses, species,
+  // backgrounds and feats (shared/rules/homebrew.ts, the rules format as JSON,
+  // ids "custom:<slug>"). Join the campaign's rules with its custom spells.
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS homebrew_entries (
+      campaign_id INTEGER NOT NULL REFERENCES campaigns(id) ON DELETE CASCADE,
+      entry_id    TEXT    NOT NULL,
+      kind        TEXT    NOT NULL,
+      data        TEXT    NOT NULL,
+      updated_at  TEXT    NOT NULL DEFAULT (datetime('now')),
+      PRIMARY KEY (campaign_id, entry_id)
     )
   `)
   // Calendar definition (JSON: unitName, spans[], campaign start date). NULL

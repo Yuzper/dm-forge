@@ -1,7 +1,7 @@
 // path: src/components/rules/RulingsCard.tsx
 // Previous rulings: the calls the DM has made at the table (how a spell works,
-// what counts as cover, a house rule), kept as a bullet list at the top of
-// Game Rules so the next ruling can match the last. Saved per campaign
+// what counts as cover, a house rule), kept as a bullet list on the Rulings
+// page (RulingsPage) so the next ruling can match the last. Saved per campaign
 // (campaigns.rulings, electron/main/ipc/rules.ts) on every change, and sent to
 // every player with the next portal push (viewer/src/Rulings.tsx).
 import { useEffect, useRef, useState } from 'react'

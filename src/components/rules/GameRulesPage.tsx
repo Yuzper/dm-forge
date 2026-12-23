@@ -1,24 +1,27 @@
 // path: src/components/rules/GameRulesPage.tsx
-// Game Rules: what this campaign plays by. On top, the DM's previous rulings
-// (RulingsCard). Its D&D version picks the spell list
+// Game Rules: what this campaign plays by, as a tab of Campaign settings
+// (CampaignSettingsPage owns the header). The DM's previous rulings live on
+// their own page (RulingsPage). Its D&D version picks the spell list
 // (src/data/spells/dnd2014.json or dnd2024.json); here the DM switches books on
-// and off, takes single spells out, adds custom spells, and checks the private
-// rule packs. Spell links, stat blocks, the players' builder and the player site
-// all use the result (shared/rules/campaignSpells.ts).
+// and off, takes single subclasses and spells out, and adds Home Brew. Spell links, stat
+// blocks, the players' builder and the player site all use the result
+// (shared/rules/campaignSpells.ts).
 import { useEffect, useMemo, useState } from 'react'
-import { Library, Plus, Search, FolderOpen, RefreshCw, AlertTriangle, Check, Pencil, Trash2, X, Lock } from 'lucide-react'
-import SectionHeader from '../SectionHeader'
+import { Plus, Search, AlertTriangle, Pencil, Trash2, X, Lock } from 'lucide-react'
 import Card from '../SectionCard'
 import Modal from '../Modal'
-import RulingsCard from './RulingsCard'
+import { InfoHint } from '../InfoHint'
 import { highlightSpellText } from '../SpellCard'
 import { useStore } from '../../store/store'
 import { useGameRules } from '../../store/gameRules'
 import { useSpells } from '../../hooks/useSpells'
 import { rulesFromInfo } from './useRules'
+import { loadRuleset } from '../../../rulesets'
 import { countsText } from './rulesShared'
 import { SPELL_DATASETS, type CampaignSpell } from '../../data/spells'
-import { CORE_BOOKS, CUSTOM_BOOK, campaignPacks, spellEdition, switchableBooks } from '../../../shared/rules/campaignSpells'
+import { CORE_BOOKS, CUSTOM_BOOK, campaignPacks, homebrewCounts, spellEdition, switchableBooks, type SpellEdition } from '../../../shared/rules/campaignSpells'
+import HomebrewCard from './homebrew/HomebrewCard'
+import SubclassesCard from './SubclassesCard'
 import { sourceIds, type Rules } from '../../../shared/rules/engine'
 import type { PackDef, SpellDef } from '../../../shared/rules/types'
 
@@ -27,25 +30,47 @@ const DANGER = 'var(--danger, #c0432f)'
 const SCHOOLS = ['Abjuration', 'Conjuration', 'Divination', 'Enchantment', 'Evocation', 'Illusion', 'Necromancy', 'Transmutation']
 const CASTERS = ['bard', 'cleric', 'druid', 'paladin', 'ranger', 'sorcerer', 'warlock', 'wizard']
 const ordinal = (n: number) => (n === 1 ? '1st' : n === 2 ? '2nd' : n === 3 ? '3rd' : `${n}th`)
-const levelText = (n: number) => (n === 0 ? 'Cantrip' : `${ordinal(n)} level`)
+const levelText = (n: number, edition: SpellEdition) => (n === 0 ? 'Cantrip' : edition === '2024' ? `Level ${n}` : `${ordinal(n)} level`)
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 const local = (id: string) => id.slice(id.indexOf(':') + 1)
+// Its other names, less one its own name already shows ("Booming Blade (SCAG)").
+const otherNames = (s: SpellDef) => (s.aliases ?? []).filter(a => !s.name.startsWith(a))
+
+// Books whose name doesn't say what switching them on does: an (i) on their row.
+const BOOK_INFO: Record<string, string> = {
+  'TCE-OPT': [
+    'Extra features for the classes players already have. The book leaves them up to the DM.',
+    '',
+    '• Most are small extras, gained automatically at set levels: new uses for Channel Divinity, ki or Wild Shape, an extra skill, or swapping an earlier pick.',
+    '• A few replace an older feature, mostly for rangers. The builder asks the player to take the new one or keep the old.',
+    '',
+    'Every class except the Artificer gets something. Tasha’s invocations, fighting styles and spells come with the main book instead.',
+  ].join('\n'),
+}
 
 type StatusFilter = 'on' | 'removed' | 'book-off' | 'all'
-
-// The Rule packs steps: inherit the card's small UI text (index.css sets every
-// li to 16px body serif) and keep file names from towering over it.
-const PACK_STEP: React.CSSProperties = { fontFamily: 'inherit', fontSize: 'inherit', lineHeight: 'inherit', color: 'inherit', marginBottom: 3 }
-const PACK_CODE: React.CSSProperties = { fontSize: 11, color: 'var(--text-secondary)' }
 
 // Counts per book across everything the campaign's packs hold.
 function bookContents(packs: PackDef[]): Map<string, { counts: Record<string, number>; ids: string[] }> {
   const out = new Map<string, { counts: Record<string, number>; ids: string[] }>()
-  const kinds: [keyof PackDef, string][] = [['classes', 'classes'], ['subclasses', 'subclasses'], ['species', 'species'], ['backgrounds', 'backgrounds'], ['feats', 'feats'], ['spells', 'spells']]
+  const kinds: [keyof PackDef, string][] = [['classes', 'classes'], ['subclasses', 'subclasses'], ['species', 'species'], ['backgrounds', 'backgrounds'], ['feats', 'feats'], ['spells', 'spells'], ['options', 'options'], ['optionalFeatures', 'optionalFeatures']]
+  type Entry = { id: string; source?: string | string[] }
+  // `options` is feature id -> list (a book's invocations); the rest are lists.
+  const entries = (p: PackDef, key: keyof PackDef): Entry[] =>
+    key === 'options' ? Object.values(p.options ?? {}).flatMap(l => (Array.isArray(l) ? l : [])) : (p[key] as Entry[] | undefined) ?? []
+  for (const p of packs) {
+    // Spells a book adds to class lists count one per spell.
+    for (const e of Array.isArray(p.classSpells) ? p.classSpells : []) for (const b of sourceIds(e?.source)) {
+      const c = out.get(b) ?? { counts: {}, ids: [] }
+      c.counts.classSpells = (c.counts.classSpells ?? 0) + (Array.isArray(e.spells) ? e.spells.length : 0)
+      out.set(b, c)
+    }
+  }
   for (const p of packs) for (const [key, kind] of kinds) {
-    for (const x of (p[key] as { id: string; source?: string | string[] }[] | undefined) ?? []) {
+    for (const x of entries(p, key)) {
       for (const b of sourceIds(x.source)) {
         const e = out.get(b) ?? { counts: {}, ids: [] }
+        if (e.ids.includes(x.id)) continue // one option on several lists counts once
         e.counts[kind] = (e.counts[kind] ?? 0) + 1
         e.ids.push(x.id)
         out.set(b, e)
@@ -55,7 +80,7 @@ function bookContents(packs: PackDef[]): Map<string, { counts: Record<string, nu
   return out
 }
 
-export default function GameRulesPage({ onBack }: { onBack: () => void }) {
+export default function GameRulesPage() {
   const campaign = useStore(s => s.currentCampaign)
   const info = useGameRules(s => (s.campaignId === campaign?.id ? s.info : null))
   const error = useGameRules(s => s.error)
@@ -69,17 +94,26 @@ export default function GameRulesPage({ onBack }: { onBack: () => void }) {
   const [status, setStatus] = useState<StatusFilter>('on')
   const [selected, setSelected] = useState<string | null>(null)
   const [editing, setEditing] = useState<Partial<SpellDef> | null>(null)
-  // What "New pack" just did, shown under the steps.
-  const [packNote, setPackNote] = useState<{ text: string; error?: boolean } | null>(null)
 
   useEffect(() => { if (campaign) load(campaign.id, true) }, [campaign?.id, load])
-  useEffect(() => { import('../../../rulesets/dnd2014').then(m => setBase(m.default)) }, [])
+  const ruleset = info?.ruleset
+  useEffect(() => {
+    let gone = false
+    loadRuleset(ruleset).then(b => { if (!gone) setBase(b) })
+    return () => { gone = true }
+  }, [ruleset])
 
   const edition = spellEdition(campaign?.system)
   const packs = useMemo(() => (info ? campaignPacks(SPELL_DATASETS[edition], info.state, info.packs) : []), [info, edition])
   const rules: Rules | null = useMemo(() => (base && info ? rulesFromInfo(base, info) : null), [base, info])
   const contents = useMemo(() => bookContents(packs), [packs])
   const books = useMemo(() => switchableBooks(packs), [packs])
+  // The SRD's spells come in a pack; its classes and the rest are the ruleset.
+  const srdCounts = useMemo(() => {
+    const out: Record<string, number> = { ...contents.get('SRD')?.counts }
+    if (base) for (const k of ['classes', 'subclasses', 'species', 'backgrounds', 'feats'] as const) if (base[k].length) out[k] = (out[k] ?? 0) + base[k].length
+    return out
+  }, [contents, base])
 
   if (!campaign) return null
   const state = info?.state
@@ -108,62 +142,66 @@ export default function GameRulesPage({ onBack }: { onBack: () => void }) {
     (!q || e.def.name.toLowerCase().includes(q) || (e.def.aliases ?? []).some(a => a.toLowerCase().includes(q))))
   const sel = selected ? spells.entries.find(e => e.def.id === selected) ?? null : null
 
-  const problems = [...(info?.files.filter(f => f.error).map(f => `${f.file}: ${f.error}`) ?? []), ...(rules?.packProblems ?? [])]
-
-  const newPack = async () => {
-    try {
-      const made = await window.api.newRulePack()
-      await load(campaign.id, true)
-      setPackNote({ text: `Created ${made.file}, selected in the folder that just opened. Open it in your editor, add your entries, save, then click Reload.` })
-    } catch {
-      setPackNote({ text: 'Couldn’t create a starter pack in the packs folder.', error: true })
-    }
-  }
+  // Home Brew problems show on its own card; anything wrong in the books' content on theirs.
+  const isHomebrewProblem = (p: string) => p.startsWith('Home Brew: ')
+  const bookProblems = (rules?.packProblems ?? []).filter(p => !isHomebrewProblem(p))
+  const homebrewProblems = (rules?.packProblems ?? []).filter(isHomebrewProblem).map(p => p.slice('Home Brew: '.length))
+  const brewCounts = homebrewCounts(state)
 
   return (
-    <div style={{ height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-      <div style={{ padding: '20px 32px 14px', borderBottom: '1px solid var(--border)', flexShrink: 0 }}>
-        <SectionHeader
-          icon={Library}
-          title="Game Rules"
-          onBack={onBack}
-          meta={<>{campaign.system || 'D&D 5e 2014'} · {counts.on} spells in play</>}
-          actions={<button className="btn btn-primary" onClick={() => setEditing({ level: 1, school: 'Evocation', classes: [] })}><Plus size={15} /> Home Brew spell</button>}
-        />
-        <div style={{ fontSize: 12, color: MUTED, marginTop: 8, maxWidth: 820, lineHeight: 1.5 }}>
-          What this campaign plays by. Spell links, stat blocks, the players' character builder and the player site all use these rules.
-          {edition === '2024' && ' The character builder only runs 2014 rules so far; this list is for spell links and stat blocks.'}
-        </div>
-        {error && <div style={{ fontSize: 12, color: DANGER, marginTop: 6 }}><AlertTriangle size={12} style={{ verticalAlign: -2 }} /> {error}</div>}
-      </div>
-
+    <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
       <div style={{ flex: 1, minHeight: 0, display: 'flex' }}>
         <div style={{ flex: 1, minWidth: 0, overflow: 'auto', padding: '20px 32px' }}>
           <div style={{ maxWidth: 980, margin: '0 auto' }}>
 
-            {/* ── Previous rulings (DM-only) ── */}
-            <RulingsCard campaignId={campaign.id} />
+            <div style={{ fontSize: 12, color: MUTED, marginBottom: 14, lineHeight: 1.5 }}>
+              What this campaign plays by: {campaign.system || 'D&D 5e 2014'}, {counts.on} spells in play. Spell links, stat blocks, the players' character builder and the player site all use these rules.
+              {error && <div style={{ color: DANGER, marginTop: 6 }}><AlertTriangle size={12} style={{ verticalAlign: -2 }} /> {error}</div>}
+            </div>
 
             {/* ── Books ── */}
             <Card title="Books" right={<span style={{ fontSize: 11, color: MUTED }}>{books.filter(b => isOn(b.id)).length} of {books.length} on</span>}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                 <BookRow name={SPELL_DATASETS[edition].sources?.SRD ?? 'SRD'} locked note="always on"
-                  counts={contents.get('SRD')?.counts} on onToggle={() => {}} />
+                  counts={srdCounts} on onToggle={() => {}} />
                 {books.map(b => (
-                  <BookRow key={b.id} name={b.name} counts={contents.get(b.id)?.counts} on={isOn(b.id)}
+                  <BookRow key={b.id} name={b.name} counts={contents.get(b.id)?.counts} on={isOn(b.id)} info={BOOK_INFO[b.id]}
                     note={core.has(b.id) ? 'core' : undefined}
                     onToggle={on => toggleBook(b.id, on)} />
                 ))}
-                {custom > 0 && <BookRow name={CUSTOM_BOOK.name} locked note="always on" counts={{ spells: custom }} on onToggle={() => {}} />}
+                {Object.keys(brewCounts).length > 0 && <BookRow name={CUSTOM_BOOK.name} locked note="always on" counts={brewCounts} on onToggle={() => {}} />}
               </div>
+              {info?.bookError && (
+                <div style={{ marginTop: 8, fontSize: 12, color: DANGER, lineHeight: 1.5, overflowWrap: 'anywhere' }}>
+                  <AlertTriangle size={12} style={{ verticalAlign: -2 }} /> These books’ subclasses, species, backgrounds and feats couldn’t be read, so they’re missing here and for your players. {info.bookError}
+                </div>
+              )}
+              {bookProblems.length > 0 && (
+                <ul style={{ margin: '8px 0 0', paddingLeft: 18, fontSize: 11, color: DANGER, maxHeight: 140, overflowY: 'auto' }}>
+                  {bookProblems.slice(0, 40).map((p, i) => <li key={i}><AlertTriangle size={10} style={{ verticalAlign: -1 }} /> {p}</li>)}
+                  {bookProblems.length > 40 && <li>…and {bookProblems.length - 40} more</li>}
+                </ul>
+              )}
             </Card>
 
+            {/* ── Home Brew classes, subclasses, species, backgrounds, feats ── */}
+            {info && rules && (
+              <HomebrewCard rules={rules} homebrew={state?.homebrew} builds={info.builds} problems={homebrewProblems} />
+            )}
+
+            {info && rules && (
+              <SubclassesCard rules={rules} removed={state?.removedSubclasses ?? []} builds={info.builds} />
+            )}
+
             {/* ── Spells ── */}
-            <Card title="Spells" right={
+            <Card title="Spells" right={<>
               <span style={{ fontSize: 11, color: MUTED }}>
                 {counts.on} in play · {counts['book-off']} in books that are off · {counts.removed} taken out{custom ? ` · ${custom} home brew` : ''}
               </span>
-            }>
+              <button className="btn btn-sm btn-ghost" onClick={() => setEditing({ level: 1, school: 'Evocation', classes: [] })}>
+                <Plus size={12} /> Home Brew spell
+              </button>
+            </>}>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginBottom: 10 }}>
                 <div style={{ position: 'relative', flex: '1 1 200px', minWidth: 180 }}>
                   <Search size={13} style={{ position: 'absolute', left: 9, top: 8, color: MUTED }} />
@@ -172,7 +210,7 @@ export default function GameRulesPage({ onBack }: { onBack: () => void }) {
                 </div>
                 <select className="input" value={String(level)} onChange={e => setLevel(e.target.value === 'all' ? 'all' : Number(e.target.value))} style={{ height: 30, fontSize: 12, width: 'auto' }}>
                   <option value="all">Any level</option>
-                  {Array.from({ length: 10 }, (_, i) => <option key={i} value={i}>{levelText(i)}</option>)}
+                  {Array.from({ length: 10 }, (_, i) => <option key={i} value={i}>{levelText(i, edition)}</option>)}
                 </select>
                 <select className="input" value={cls} onChange={e => setCls(e.target.value)} style={{ height: 30, fontSize: 12, width: 'auto' }}>
                   <option value="all">Any class</option>
@@ -210,61 +248,13 @@ export default function GameRulesPage({ onBack }: { onBack: () => void }) {
               </div>
             </Card>
 
-            {/* ── Rule packs ── */}
-            {edition === '2014' && info && (
-              <Card title="Rule packs" right={<>
-                <button className="btn btn-sm btn-ghost" onClick={newPack} title="Create a starter pack file to fill in"><Plus size={12} /> New pack</button>
-                <button className="btn btn-sm btn-ghost" onClick={() => window.api.openRulePacksFolder()} title={info.dir}><FolderOpen size={12} /> Folder</button>
-                <button className="btn btn-sm btn-ghost" onClick={() => load(campaign.id, true)} title="Read the packs folder again"><RefreshCw size={11} /> Reload</button>
-              </>}>
-                <div style={{ fontSize: 12, color: MUTED, lineHeight: 1.55 }}>
-                  <div style={{ color: 'var(--text-secondary)' }}>
-                    Character options that aren’t in the SRD: subclasses, species, backgrounds, feats and spells from other books, or your own.
-                    Each pack is one <code style={PACK_CODE}>.json</code> file in your DM Forge data folder, and every 2014 campaign can use it.
-                  </div>
-                  <div style={{ marginTop: 4 }}>
-                    Players see a pack’s options only in their own character builder, behind their login. They’re never on the public player site.
-                  </div>
-                  <div style={{ marginTop: 10, fontSize: 10.5, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' }}>How to add a pack</div>
-                  <ol style={{ margin: '4px 0 0', paddingLeft: 18, color: 'var(--text-secondary)' }}>
-                    <li style={PACK_STEP}>
-                      Click <strong style={{ color: 'var(--text-primary)' }}>New pack</strong>: a starter file appears, selected, in the folder that opens.
-                      Got a pack from someone else? Click <strong style={{ color: 'var(--text-primary)' }}>Folder</strong> and put its <code style={PACK_CODE}>.json</code> file there instead.
-                    </li>
-                    <li style={PACK_STEP}>
-                      Open the file in an editor such as VS Code and add your entries. It has a commented-out example to start from, and
-                      because it links <code style={PACK_CODE}>pack.schema.json</code> the editor suggests every field as you type.
-                    </li>
-                    <li style={PACK_STEP}>Save it and click <strong style={{ color: 'var(--text-primary)' }}>Reload</strong>. The pack shows up below, with anything wrong in it.</li>
-                    <li style={PACK_STEP}>If the pack names books, tick them under <strong style={{ color: 'var(--text-primary)' }}>Books</strong> above: a campaign starts with only the Player’s Handbook on.</li>
-                  </ol>
-                  {packNote && (
-                    <div style={{ marginTop: 8, color: packNote.error ? DANGER : 'var(--gold)' }}>
-                      {!packNote.error && <Check size={11} style={{ verticalAlign: -1, marginRight: 4 }} />}{packNote.text}
-                    </div>
-                  )}
-                  <div style={{ marginTop: 10, paddingTop: 8, borderTop: '1px solid var(--border)' }}>
-                    {info.files.length === 0
-                      ? 'No packs yet.'
-                      : <>Loaded: {info.files.filter(f => !f.error).map(f => <strong key={f.file} style={{ color: 'var(--text-secondary)', fontWeight: 500 }}>{f.name || f.id} </strong>)}
-                        {problems.length === 0 && <span style={{ color: 'var(--gold)' }}><Check size={11} style={{ verticalAlign: -1 }} /> no problems</span>}</>}
-                  </div>
-                </div>
-                {problems.length > 0 && (
-                  <ul style={{ margin: '6px 0 0', paddingLeft: 18, fontSize: 11, color: DANGER, maxHeight: 140, overflowY: 'auto' }}>
-                    {problems.slice(0, 40).map((p, i) => <li key={i}><AlertTriangle size={10} style={{ verticalAlign: -1 }} /> {p}</li>)}
-                    {problems.length > 40 && <li>…and {problems.length - 40} more</li>}
-                  </ul>
-                )}
-              </Card>
-            )}
           </div>
         </div>
 
         {/* ── The selected spell ── */}
         {sel && (
           <aside style={{ width: 360, flexShrink: 0, borderLeft: '1px solid var(--border)', overflow: 'auto', background: 'var(--bg-surface)' }}>
-            <SpellDetail e={sel} className={className} bookTitle={sourceIds(sel.def.source).map(bookTitle).join(' and ')}
+            <SpellDetail e={sel} edition={edition} className={className} bookTitle={sourceIds(sel.def.source).map(bookTitle).join(' and ')}
               onClose={() => setSelected(null)}
               onToggle={() => setRemoved(sel.def.id, sel.status === 'on')}
               onEdit={sel.def.id.startsWith('custom:') ? () => setEditing(sel.def) : undefined}
@@ -274,7 +264,11 @@ export default function GameRulesPage({ onBack }: { onBack: () => void }) {
       </div>
 
       {editing && (
-        <CustomSpellModal spell={editing} classIds={edition === '2024' ? CASTERS.map(c => `dnd2024:${c}`) : CASTERS.map(c => `dnd2014:${c}`)}
+        <CustomSpellModal spell={editing} edition={edition} classIds={[
+          ...CASTERS.map(c => `${edition === '2024' ? 'dnd2024' : 'dnd2014'}:${c}`),
+          // Casting classes from other books (the Artificer) and Home Brew.
+          ...[...(rules?.classes.values() ?? [])].filter(c => c.spellcasting && !c.id.startsWith('dnd20')).map(c => c.id),
+        ]}
           className={className} onClose={() => setEditing(null)} onSaved={id => { setEditing(null); setSelected(id); setStatus('all') }} />
       )}
     </div>
@@ -283,8 +277,8 @@ export default function GameRulesPage({ onBack }: { onBack: () => void }) {
 
 const GRID = '34px minmax(150px, 1.6fr) 74px 104px minmax(120px, 1.4fr) 72px'
 
-function BookRow({ name, counts, on, locked, note, onToggle }: {
-  name: string; counts?: Record<string, number>; on: boolean; locked?: boolean; note?: string; onToggle: (on: boolean) => void
+function BookRow({ name, counts, on, locked, note, info, onToggle }: {
+  name: string; counts?: Record<string, number>; on: boolean; locked?: boolean; note?: string; info?: string; onToggle: (on: boolean) => void
 }) {
   return (
     <label style={{ display: 'flex', alignItems: 'baseline', gap: 8, padding: '3px 0', fontSize: 12.5, cursor: locked ? 'default' : 'pointer', flexWrap: 'wrap' }}>
@@ -292,6 +286,8 @@ function BookRow({ name, counts, on, locked, note, onToggle }: {
         ? <Lock size={12} style={{ color: MUTED, alignSelf: 'center', margin: '0 1px' }} />
         : <input type="checkbox" checked={on} onChange={e => onToggle(e.target.checked)} style={{ alignSelf: 'center' }} />}
       <span style={{ color: on ? 'var(--text-primary)' : MUTED, fontWeight: 500 }}>{name}</span>
+      {/* Inside the row's label, so a click on it would tick the box. */}
+      {info && <span onClick={e => e.preventDefault()} style={{ display: 'inline-flex', alignSelf: 'center' }}><InfoHint text={info} /></span>}
       {note && <span style={{ fontSize: 10, padding: '0 6px', borderRadius: 99, border: '1px solid var(--border)', color: MUTED }}>{note}</span>}
       {counts && <span style={{ fontSize: 11.5, color: MUTED }}>{countsText(counts)}</span>}
     </label>
@@ -315,7 +311,7 @@ function SpellRow({ e, active, className, bookLabel, bookTitle, onSelect, onTogg
       <span style={{ color: off ? MUTED : 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', textDecoration: e.status === 'removed' ? 'line-through' : undefined }}>
         {e.def.name}
         {e.def.id.startsWith('custom:') && <span style={{ marginLeft: 6, fontSize: 10, color: 'var(--gold)' }}>home brew</span>}
-        {e.def.aliases?.length ? <span style={{ marginLeft: 6, fontSize: 11, color: MUTED }}>{e.def.aliases.join(', ')}</span> : null}
+        {otherNames(e.def).length > 0 && <span style={{ marginLeft: 6, fontSize: 11, color: MUTED }}>{otherNames(e.def).join(', ')}</span>}
       </span>
       <span style={{ color: MUTED }}>{e.def.level === 0 ? 'Cantrip' : e.def.level}</span>
       <span style={{ color: MUTED }}>{e.def.school}</span>
@@ -325,8 +321,8 @@ function SpellRow({ e, active, className, bookLabel, bookTitle, onSelect, onTogg
   )
 }
 
-function SpellDetail({ e, className, bookTitle, onClose, onToggle, onEdit, onDelete }: {
-  e: CampaignSpell; className: (id: string) => string; bookTitle: string
+function SpellDetail({ e, edition, className, bookTitle, onClose, onToggle, onEdit, onDelete }: {
+  e: CampaignSpell; edition: SpellEdition; className: (id: string) => string; bookTitle: string
   onClose: () => void; onToggle: () => void; onEdit?: () => void; onDelete?: () => void
 }) {
   const s = e.def
@@ -337,7 +333,7 @@ function SpellDetail({ e, className, bookTitle, onClose, onToggle, onEdit, onDel
         <div style={{ flex: 1 }}>
           <div style={{ fontFamily: 'var(--font-display)', fontSize: 17, color: 'var(--gold)', letterSpacing: '0.04em' }}>{s.name}</div>
           <div style={{ fontSize: 12, color: MUTED, fontStyle: 'italic' }}>
-            {s.level === 0 ? `${s.school} cantrip` : `${ordinal(s.level)}-level ${s.school.toLowerCase()}`}{s.ritual ? ' (ritual)' : ''}
+            {s.level === 0 ? `${s.school} cantrip` : edition === '2024' ? `Level ${s.level} ${s.school}` : `${ordinal(s.level)}-level ${s.school.toLowerCase()}`}{s.ritual ? ' (ritual)' : ''}
           </div>
         </div>
         <button className="btn btn-sm btn-ghost" onClick={onClose} title="Close" style={{ padding: '2px 6px' }}><X size={13} /></button>
@@ -363,20 +359,20 @@ function SpellDetail({ e, className, bookTitle, onClose, onToggle, onEdit, onDel
       <div style={{ fontSize: 13, lineHeight: 1.55, color: 'var(--text-secondary)', whiteSpace: 'pre-wrap' }}>{highlightSpellText(s.desc || 'No text yet.')}</div>
       {s.higherLevels && (
         <div style={{ fontSize: 12.5, lineHeight: 1.5, color: 'var(--text-secondary)', marginTop: 8 }}>
-          <strong>At higher levels. </strong>{highlightSpellText(s.higherLevels)}
+          <strong>{edition !== '2024' ? 'At higher levels.' : s.level === 0 ? 'Cantrip upgrade.' : 'Using a higher-level spell slot.'} </strong>{highlightSpellText(s.higherLevels)}
         </div>
       )}
       <div style={{ fontSize: 11.5, color: MUTED, marginTop: 12, lineHeight: 1.6 }}>
         <div><strong>Classes:</strong> {s.classes.map(className).join(', ') || 'none listed'}</div>
         <div><strong>Book:</strong> {bookTitle}</div>
-        {s.aliases?.length ? <div><strong>Also called:</strong> {s.aliases.join(', ')}</div> : null}
+        {otherNames(s).length > 0 && <div><strong>Also called:</strong> {otherNames(s).join(', ')}</div>}
       </div>
     </div>
   )
 }
 
-function CustomSpellModal({ spell, classIds, className, onClose, onSaved }: {
-  spell: Partial<SpellDef>; classIds: string[]; className: (id: string) => string
+function CustomSpellModal({ spell, edition, classIds, className, onClose, onSaved }: {
+  spell: Partial<SpellDef>; edition: SpellEdition; classIds: string[]; className: (id: string) => string
   onClose: () => void; onSaved: (id: string) => void
 }) {
   const saveCustom = useGameRules(s => s.saveCustom)
@@ -408,7 +404,7 @@ function CustomSpellModal({ spell, classIds, className, onClose, onSaved }: {
           <div className="input-group" style={{ width: 120 }}>
             <label className="input-label">Level</label>
             <select className="input" value={s.level ?? 1} onChange={e => set('level', Number(e.target.value))}>
-              {Array.from({ length: 10 }, (_, i) => <option key={i} value={i}>{levelText(i)}</option>)}
+              {Array.from({ length: 10 }, (_, i) => <option key={i} value={i}>{levelText(i, edition)}</option>)}
             </select>
           </div>
           <div className="input-group" style={{ width: 150 }}>
@@ -419,7 +415,7 @@ function CustomSpellModal({ spell, classIds, className, onClose, onSaved }: {
           </div>
         </div>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-          {field('Casting time', 'castingTime', '1 action')}
+          {field('Casting time', 'castingTime', edition === '2024' ? 'Action' : '1 action')}
           {field('Range', 'range', '60 feet')}
         </div>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
@@ -445,7 +441,7 @@ function CustomSpellModal({ spell, classIds, className, onClose, onSaved }: {
             placeholder="What the spell does. Dice (2d6), saving throws and distances are coloured automatically." />
         </div>
         <div className="input-group">
-          <label className="input-label">At higher levels (optional)</label>
+          <label className="input-label">{edition === '2024' ? 'Using a higher-level spell slot, or cantrip upgrade (optional)' : 'At higher levels (optional)'}</label>
           <textarea className="input" value={s.higherLevels ?? ''} onChange={e => set('higherLevels', e.target.value)} style={{ minHeight: 50, resize: 'vertical' }} />
         </div>
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>

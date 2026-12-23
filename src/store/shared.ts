@@ -9,7 +9,6 @@
 import { createStore } from 'zustand/vanilla'
 import type { Campaign, Session, Arc, ArticleSummary, GameMap, MapShape, MapShapeLayer, MapWall, POI, VTTTableStatus,
   Player, VisibilityGrant, VisibilityEntityType, Grantee, CreatePlayerInput, SoundBoard } from '../types'
-import { getTrackTags } from '../../shared/tracks'
 import type { CastPOI, CastShape, CastViewport, MapGrid, TableCalibration } from '../vtt/protocol'
 import { DEFAULT_CALIBRATION } from '../vtt/protocol'
 import { sendCast } from '../vtt/castChannel'
@@ -17,8 +16,6 @@ import { calibrationMessage, parseMapGrid, projectFog, projectPOI, projectShapes
 import { loadGridPrefs, saveGridPrefs } from '../vtt/calibration'
 import { parseStoredGrid, serializeStoredGrid, type GridSource, type StoredMapGrid } from '../utils/mapGrid'
 import { castDefaults } from '../utils/castDefaults'
-import { STARTER_MONSTERS as MONSTERS_2014 } from '../data/starter_monsters_2014'
-import { STARTER_MONSTERS as MONSTERS_2024 } from '../data/starter_monsters_2024'
 import {
   applyAppearance, loadAppearance, saveAppearance, DEFAULT_APPEARANCE,
   clearCampaignAppearance,
@@ -107,12 +104,6 @@ function measureImage(url: string): Promise<{ w: number; h: number }> {
   })
 }
 
-function getStarterMonsters(system: string) {
-  if (system === 'D&D 5e 2014') return MONSTERS_2014
-  if (system === 'D&D 5e 2024') return MONSTERS_2024
-  return []
-}
-
 export interface StatBlockOverlayEntry {
   id: string                    // dedup key: `${articleId}:${nameOverride ?? ''}`
   articleId: number
@@ -126,7 +117,7 @@ export interface SharedSlice {
   currentCampaign: Campaign | null
   loadCampaigns: () => Promise<void>
   selectCampaign: (c: Campaign) => void
-  createCampaign: (data: { name: string; description: string; system: string; modules?: string | null }, seedMonsters?: boolean) => Promise<void>
+  createCampaign: (data: { name: string; description: string; system: string; modules?: string | null }) => Promise<void>
   updateCampaign: (id: number, data: Partial<Campaign>) => Promise<void>
   deleteCampaign: (id: number) => Promise<void>
 
@@ -403,56 +394,8 @@ export const sharedStore = createStore<SharedSlice>()((set, get) => ({
     get().loadLocationNames(campaign.id)
   },
 
-  createCampaign: async (data, seedMonsters = true) => {
-    const campaign = await window.api.createCampaign({ ...data, cover_image: null })
-    if (seedMonsters) {
-      const starters = getStarterMonsters(data.system)
-      if (starters.length > 0) {
-        // Seed the default loot tables and build a name → id map
-        const lootTables = await window.api.resetDefaultTables(campaign.id)
-        const lootTableByName = Object.fromEntries(lootTables.map(t => [t.name, t.id]))
-
-        // Build a map of bundled creature portrait images keyed by lowercased-hyphenated title
-        const creatureImages = await window.api.listCreatureImages()
-
-        await Promise.all(
-          starters.map(m => {
-            const imageKey = m.title.toLowerCase().replace(/\s+/g, '-')
-            const portrait_image = creatureImages[imageKey] ?? null
-
-            // Build a merged, deduplicated tags array:
-            //  • explicit tags from the data (comma-separated string)
-            //  • tags derived from every plain-text track value
-            // getTrackTags comes from shared/tracks.ts — the same derivation the
-            // wiki UI and the player-site exporter use, so seeded creatures can't
-            // start out tagged differently from ones the DM writes by hand.
-            const explicitTags = m.tags
-              ? m.tags.split(',').map(t => t.trim().toLowerCase()).filter(Boolean)
-              : []
-            const tags = JSON.stringify(Array.from(new Set([...explicitTags, ...getTrackTags(m.tracks)])))
-
-            return window.api.createArticle({
-              campaign_id: campaign.id,
-              title: m.title,
-              article_type: 'creature',
-              tags,
-              tracks: JSON.stringify(m.tracks),
-              // Store variants array as statblock JSON for creature articles
-              statblock: JSON.stringify(m.variants.map((v, i) => ({
-                id: `variant_${Date.now()}_${i}`,
-                name: v.name,
-                cr: v.cr,
-                statblock: v.statblock,
-                loot_table_id: lootTableByName[v.loot_table_name] ?? null,
-                loot_table: JSON.stringify({ name: v.name, items: v.loot_items ?? [] }),
-              }))),
-              content: m.content,
-              portrait_image,
-            })
-          })
-        )
-      }
-    }
+  createCampaign: async (data) => {
+    await window.api.createCampaign({ ...data, cover_image: null })
     await get().loadCampaigns()
   },
 
@@ -735,7 +678,7 @@ export const sharedStore = createStore<SharedSlice>()((set, get) => ({
     })
     // Calibration first: a table window opening for the first time should not
     // paint one scene at the default scale and then jump.
-    if (cd.gridOnCast !== 'remember') get().setTableCalibration({ showGrid: cd.gridOnCast === 'on' })
+    // The grid keeps whatever it was last set to: it travels with the calibration.
     sendCast(calibrationMessage(get().tableCalibration))
     sendCast(viewportMessage({ panX: 0, panY: 0 }))
     sendCast(sceneMessage({
@@ -748,14 +691,9 @@ export const sharedStore = createStore<SharedSlice>()((set, get) => ({
     // silently ignored. Placement and the single-screen fallback are the main
     // process's call — see electron/main/vtt.ts.
     if (!get().tableStatus.open) {
-      // Left to the main process (a second display if there is one) unless the DM
-      // asked in Settings for the main screen.
-      let displayId: number | null = null
-      if (cd.tableDisplay === 'primary') {
-        const ds = await window.api.vttListDisplays()
-        displayId = ds.find(d => d.primary)?.id ?? null
-      }
-      const status = await window.api.vttOpen(displayId)
+      // No display given: the main process picks a second display if there is
+      // one, else a window on the only screen.
+      const status = await window.api.vttOpen(null)
       set({ tableStatus: status })
     }
   },

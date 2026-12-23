@@ -86,12 +86,13 @@ export interface Bundle {
   maps?: PMap[]
   inventory?: PInventoryItem[]
   // What the character builder needs (absent when the campaign has no rules
-  // data): the ruleset id, the party level, and the DM's private rule packs.
+  // data): the ruleset id, the party level, and the books' content.
   // `packs` start with the campaign's spell list (its edition's spells and custom
   // spells); `sourcesOff`: books the DM switched off; `removedSpells`: spells the
-  // DM took out of this campaign (Game Rules in DM Forge); `spellbookExtra`:
+  // DM took out of this campaign (Game Rules in DM Forge), `removedSubclasses`:
+  // the same for single subclasses; `spellbookExtra`:
   // spellbook places the DM allows this player for copied spells (wizards).
-  rules?: { ruleset: string | null; partyLevel: number | null; packs: any[]; sourcesOff?: string[]; removedSpells?: string[]; spellbookExtra?: number } | null
+  rules?: { ruleset: string | null; partyLevel: number | null; packs: any[]; sourcesOff?: string[]; removedSpells?: string[]; removedSubclasses?: string[]; spellbookExtra?: number } | null
   // The DM's previous rulings (Game Rules in DM Forge), in the order they were
   // made. Absent in bundles pushed before rulings existed.
   rulings?: PRuling[]

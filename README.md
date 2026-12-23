@@ -1,7 +1,7 @@
 # DM Forge 🎲
 
 A desktop companion app for Dungeon Masters. Every campaign gets a wiki and a
-session log, and you switch on the rest per campaign: maps, a table screen,
+session log, and you switch on the rest per campaign: maps, a players' screen,
 rules and combat, random tables, DM notes, webs, a timeline, clocks, a
 soundboard and a player portal.
 
@@ -38,8 +38,8 @@ turning it back on brings everything back.
 | Module | What it adds |
 |---|---|
 | **Maps** | Session and location maps, pins, regions and drawing layers, visit layers, a battle grid, travel measuring and the map-first hub |
-| **Table screen** (needs Maps) | Cast a map to a second screen for the players, with walls, fog of war and a grid; VTT map import |
-| **Rules & Combat** | Game Rules (books, spells taken out, home brew spells, rule packs, previous rulings), 5e stat blocks, creature variants, item blocks, `@@` spell links and cards, the SRD bestiary, the combat tracker and encounter balance, starter monsters |
+| **Players' screen** (needs Maps) | Show a map on a second screen for the players, with walls, fog of war and a grid; VTT map import |
+| **Rules & Combat** | Game Rules (books, spells taken out, home brew classes, subclasses, species, backgrounds, feats and spells, previous rulings), 5e stat blocks, creature variants, item blocks, `@@` spell links and cards, the SRD bestiary (2014 or 2024, by the campaign's system), the combat tracker and encounter balance |
 | **Random Tables** | Loot and random tables, loot on characters, creatures and pins, loot rolling |
 | **DM Notes** | A private notebook with folders, and a notes page for every session |
 | **Webs** | Family trees, hierarchies, flows and networks, linked back to articles |
@@ -171,7 +171,7 @@ dm-forge/
 │   ├── constants/              # POI & article types, themes, sections, hints
 │   ├── hooks/                  # Map viewport/shapes/measure, tabs, menus
 │   ├── utils/                  # Geometry, travel, encounter budget, timeline
-│   ├── data/                   # Spells 2014/2024, starter monsters, loot, sounds
+│   ├── data/                   # Spells and monsters 2014/2024, loot, sounds
 │   └── index.css               # Theme tokens + global styles
 ├── viewer/                     # Player web app the portal serves (no Electron)
 │   ├── src/App.tsx  MapView.tsx  GraphView.tsx  StatBlock.tsx

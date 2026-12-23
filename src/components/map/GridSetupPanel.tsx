@@ -6,7 +6,7 @@
 // Same chrome as the travel panel, since the two tools take turns in the same
 // corner of the map.
 import { useEffect, useState } from 'react'
-import { Grid3x3, X, Lock, Move, SquareDashed, Trash2, Tv } from 'lucide-react'
+import { Grid3x3, X, Lock, Move, SquareDashed, Trash2, Eye } from 'lucide-react'
 import type { MapGridState } from '../../hooks/useMapGrid'
 import { gridCount, MIN_GRID_SQUARE } from '../../utils/mapGrid'
 
@@ -130,7 +130,7 @@ export default function GridSetupPanel({ g, natural, onClose }: {
             {fmt(count.cols)} × {fmt(count.rows)} squares · {fmt(grid.square)} px each
             {g.onTable && (
               <div style={{ display: 'flex', alignItems: 'center', gap: 5, color: ACCENT, marginTop: 3 }}>
-                <Tv size={11} /> On the table now — changes show there live
+                <Eye size={11} /> Players see this map — changes show there live
               </div>
             )}
           </div>

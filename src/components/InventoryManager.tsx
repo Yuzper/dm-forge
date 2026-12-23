@@ -1,5 +1,5 @@
 // path: src/components/InventoryManager.tsx
-// The "Given items" card of the Players page: every special item the DM has
+// The "Given items" card of the Players tab (Campaign settings): every special item the DM has
 // handed out, with quantity, attunement and a note the player sees. Items are
 // item/artifact articles; mundane gear stays on the paper sheet.
 import { useEffect, useState } from 'react'

@@ -2,7 +2,7 @@
 import { useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback, memo } from 'react'
 import { useStore, useStorePick } from '../store/store'
 import {
-  BookOpen, Plus, Tag, X, Calendar, Network, AlertTriangle, ArrowDownUp, History, PawPrint,
+  BookOpen, Plus, Tag, X, Calendar, Network, AlertTriangle, ArrowDownUp, History, PawPrint, Feather, Library,
 } from 'lucide-react'
 import type { ArticleSummary, ArticleType, WikiHealth } from '../types'
 import { ARTICLE_TYPES, parseTags } from '../components/wiki/wikiConstants'
@@ -17,7 +17,7 @@ import { useExcludedTypes, TypeVisibilityMenu } from '../components/wiki/TypeVis
 import { useLocalPref } from '../hooks/useLocalPref'
 import { InfoHint } from '../components/InfoHint'
 import Modal from '../components/Modal'
-import BestiaryModal from '../components/BestiaryModal'
+import BestiaryView from '../components/wiki/BestiaryView'
 import { bestiaryFor } from '../data/monsters'
 import { useModules } from '../modules/useModules'
 import { useArticleContextMenu, useMenuCtx } from '../hooks/useContextMenu'
@@ -33,7 +33,7 @@ export const HEALTH_INFO = [
   '',
   '• Empty or short — under 100 characters of text and no structured content (statblock, quest steps, item details, etc.).',
   '',
-  "• No connections — no [[links]] or track references to or from another article. Creatures are excluded, since bestiary entries usually aren't linked in a wiki.",
+  "• No connections — no [[links]] or track references to or from another article. Creatures brought in from the SRD and minor articles are left out: they're reference until something links them.",
   '',
   "• Broken links — [[links]] pointing to an article that doesn't exist yet.",
 ].join('\n')
@@ -87,7 +87,7 @@ const ATTENTION_GROUPS: { value: AttentionGroup | 'all'; label: string }[] = [
 
 function CreateArticleModal({ onClose, initialType, initialTitle, onPickFromBestiary }: {
   onClose: () => void; initialType?: ArticleType; initialTitle?: string
-  /** Swap this dialog for the bestiary picker, searching for the typed title. */
+  /** Swap this dialog for the Bestiary view, searching for the typed title. */
   onPickFromBestiary?: (title: string) => void
 }) {
   const { createArticle, currentCampaign } = useStorePick('createArticle', 'currentCampaign')
@@ -202,7 +202,7 @@ type ArticleCardProps = {
 function sameCard(a: ArticleCardProps, b: ArticleCardProps): boolean {
   const x = a.article, y = b.article
   return x.id === y.id && x.title === y.title && x.article_type === y.article_type
-    && x.tags === y.tags && x.cover_image === y.cover_image && x.updated_at === y.updated_at
+    && x.tags === y.tags && x.cover_image === y.cover_image && x.updated_at === y.updated_at && x.minor === y.minor && x.source === y.source
     && a.onOpen === b.onOpen && a.reason === b.reason && a.colorBar === b.colorBar && a.showTags === b.showTags
 }
 
@@ -231,6 +231,18 @@ const ArticleCard = memo(function ArticleCard({ article, onOpen, reason, colorBa
           <div style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '2px 8px', borderRadius: 99, border: `1px solid ${typeInfo.color}55`, background: `${typeInfo.color}12`, fontSize: 10, color: typeInfo.color, fontWeight: 600 }}>
             <Icon size={9} /> {typeInfo.label}
           </div>
+          {!!article.minor && (
+            <div title="A minor article: it stands in for someone in a web"
+              style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 99, border: '1px solid var(--border-light)', fontSize: 10, color: 'var(--text-muted)' }}>
+              <Feather size={9} /> Minor
+            </div>
+          )}
+          {article.source === 'srd' && (
+            <div title="Brought in from the SRD (System Reference Document 5.1)"
+              style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 99, border: '1px solid var(--border-light)', fontSize: 10, color: 'var(--text-muted)' }}>
+              <Library size={9} /> SRD
+            </div>
+          )}
           {reason && (
             <div style={{ marginLeft: 'auto', padding: '2px 8px', borderRadius: 99, border: '1px solid var(--danger-border)', background: 'var(--danger-bg)', fontSize: 10, color: 'var(--danger)' }}>
               {reason}
@@ -263,7 +275,11 @@ const ArticleCard = memo(function ArticleCard({ article, onOpen, reason, colorBa
 /** Cards rendered per batch in the wiki grid. */
 const CARD_PAGE = 50
 
-function ArticleListView({ onOpen: onOpenProp, onSwitchToGraph }: { onOpen: (a: ArticleSummary) => void; onSwitchToGraph: () => void }) {
+function ArticleListView({ onOpen: onOpenProp, onSwitchToGraph, onOpenBestiary }: {
+  onOpen: (a: ArticleSummary) => void; onSwitchToGraph: () => void
+  /** Switch to the Bestiary view, its search set to this. */
+  onOpenBestiary: (search: string) => void
+}) {
   // The parent passes a fresh closure each render; cards need a stable one to
   // stay memoised, so route calls through a ref to whatever is current.
   const onOpenRef = useRef(onOpenProp)
@@ -283,11 +299,8 @@ function ArticleListView({ onOpen: onOpenProp, onSwitchToGraph }: { onOpen: (a: 
     'wikiAttentionRequested', 'setWikiAttentionRequested',
   )
   const [showCreate, setShowCreate] = useState(false)
-  // The bestiary picker's starting search while it's open (null = closed).
-  const [bestiarySearch, setBestiarySearch] = useState<string | null>(null)
-  // Creatures with stat blocks: part of Rules & Combat.
+  // The Bestiary view: every creature with its stat blocks, part of Rules & Combat.
   const rulesOn = useModules().isOn('rules')
-  const bestiary = rulesOn ? bestiaryFor(currentCampaign?.system) : null
   // Hide whole article types from the list (shared control; nothing hidden by default).
   const { excluded, toggle: toggleExcluded, clear: clearExcluded } = useExcludedTypes('wiki-list-excluded-types', () => new Set())
 
@@ -296,6 +309,21 @@ function ArticleListView({ onOpen: onOpenProp, onSwitchToGraph }: { onOpen: (a: 
   const [showTypeCounts, setShowTypeCounts] = useLocalPref('wiki-list-type-counts', true)
   const [showCardBar, setShowCardBar] = useLocalPref('wiki-list-card-bar', true)
   const [sort, setSort] = useLocalPref<'az' | 'recent'>('wiki-list-sort', 'az')
+  // Minor articles (stand-ins for web nodes) stay out of the grid unless asked
+  // for — or unless a search or tag is looking for something specific.
+  const [showMinor, setShowMinor] = useLocalPref('wiki-list-show-minor', false)
+  const hideMinor = !showMinor && !wikiSearch.trim() && !wikiTagFilter
+  // SRD articles (the creatures the app brought in) show unless the DM wants
+  // only what they wrote; a search or tag still finds them, as with Minor.
+  const [showSrd, setShowSrd] = useLocalPref('wiki-list-show-srd', true)
+  const hideSrd = !showSrd && !wikiSearch.trim() && !wikiTagFilter
+  const isHidden = useCallback((a: ArticleSummary) =>
+    excluded.has(a.article_type) || (hideMinor && !!a.minor) || (hideSrd && a.source === 'srd'),
+    [excluded, hideMinor, hideSrd])
+  const minorCount = useMemo(() => allArticles.filter(a => a.minor && !excluded.has(a.article_type)).length,
+    [allArticles, excluded])
+  const srdCount = useMemo(() => allArticles.filter(a => a.source === 'srd' && !excluded.has(a.article_type)).length,
+    [allArticles, excluded])
 
   // Maintenance mode: the grid becomes the list of articles that need work.
   const [health, setHealth] = useState<WikiHealth | null>(null)
@@ -315,18 +343,18 @@ function ArticleListView({ onOpen: onOpenProp, onSwitchToGraph }: { onOpen: (a: 
   }, [excluded, wikiFilter])
 
   const visibleArticles = useMemo(() => {
-    const kept = articles.filter(a => !excluded.has(a.article_type))
+    const kept = articles.filter(a => !isHidden(a))
     if (sort === 'recent') {
       return [...kept].sort((a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime())
     }
     return kept
-  }, [articles, excluded, sort])
+  }, [articles, isHidden, sort])
 
   // Render the grid in pages of CARD_PAGE: the first batch on open, the next
   // whenever the bottom comes into view. A different list (filter, search,
   // tag, sort, hidden types, campaign) starts again at one page; a refetch of
   // the same list keeps what is already shown.
-  const listKey = [currentCampaign?.id, wikiFilter, wikiSearch, wikiTagFilter, sort, [...excluded].sort().join(',')].join('|')
+  const listKey = [currentCampaign?.id, wikiFilter, wikiSearch, wikiTagFilter, sort, [...excluded].sort().join(','), hideMinor, hideSrd].join('|')
   const [cardLimit, setCardLimit] = useState(CARD_PAGE)
   const [limitKey, setLimitKey] = useState(listKey)
   if (limitKey !== listKey) { setLimitKey(listKey); setCardLimit(CARD_PAGE) }
@@ -354,20 +382,20 @@ function ArticleListView({ onOpen: onOpenProp, onSwitchToGraph }: { onOpen: (a: 
   const typeCounts = useMemo(() => {
     const counts: Record<string, number> = { all: 0 }
     for (const a of allArticles) {
-      if (excluded.has(a.article_type)) continue
+      if (isHidden(a)) continue
       counts[a.article_type] = (counts[a.article_type] ?? 0) + 1
       counts.all++
     }
     return counts
-  }, [allArticles, excluded])
+  }, [allArticles, isHidden])
 
   // The four most recently touched articles, for picking up where you left off.
   const resumeItems = useMemo(() =>
     [...allArticles]
-      .filter(a => !excluded.has(a.article_type))
+      .filter(a => !isHidden(a))
       .sort((a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime())
       .slice(0, 4),
-    [allArticles, excluded])
+    [allArticles, isHidden])
 
   const attentionEntries = useMemo(() => health ? buildAttentionEntries(health) : [], [health])
   const shownEntries = useMemo(
@@ -406,15 +434,14 @@ function ArticleListView({ onOpen: onOpenProp, onSwitchToGraph }: { onOpen: (a: 
               {attention
                 ? `${shownEntries.length} need${shownEntries.length !== 1 ? '' : 's'} attention`
                 : `${visibleArticles.length} article${visibleArticles.length !== 1 ? 's' : ''}`}
-              {!attention && excluded.size > 0 && articles.length > visibleArticles.length ? ` · ${articles.length - visibleArticles.length} hidden` : ''}
+              {!attention && articles.length > visibleArticles.length ? ` · ${articles.length - visibleArticles.length} hidden` : ''}
             </>}
             actions={<>
               <ViewSwitchButton icon={Network} label="Graph view" onClick={onSwitchToGraph}
                 title="See every article and its [[links]] as a network" />
-              {bestiary && (
-                <button className="btn" onClick={() => setBestiarySearch('')} title={`Add creatures from the ${bestiary.label}`}>
-                  <PawPrint size={14} /> Bestiary
-                </button>
+              {rulesOn && (
+                <ViewSwitchButton icon={PawPrint} label="Bestiary" onClick={() => onOpenBestiary('')}
+                  title="Every creature in the wiki with its stat blocks, and the SRD ones you can add" />
               )}
               <button className="btn btn-primary" onClick={() => setShowCreate(true)}><Plus size={15} /> New Article</button>
             </>}
@@ -440,6 +467,22 @@ function ArticleListView({ onOpen: onOpenProp, onSwitchToGraph }: { onOpen: (a: 
                 <Tag size={10} /> {wikiShowTags ? 'Hide tags' : 'Show tags'}
               </button>
             )}
+            below={<>
+              {/* Order means nothing in the attention list, which sorts by problem. */}
+              {!attention && (
+                <button
+                  onClick={() => setSort(sort === 'az' ? 'recent' : 'az')}
+                  title="Switch between alphabetical and most-recently-updated order"
+                  style={toolbarPillStyle(sort === 'recent')}>
+                  <ArrowDownUp size={11} /> {sort === 'recent' ? 'Recently updated' : 'A – Z'}
+                </button>
+              )}
+              <TypeVisibilityMenu excluded={excluded} onToggle={toggleExcluded} onClear={clearExcluded} align="left"
+                display={[
+                  { key: 'counts', label: 'Count on each type', on: showTypeCounts, onToggle: () => setShowTypeCounts(!showTypeCounts) },
+                  { key: 'cardbar', label: 'Colour bar on cards', on: showCardBar, onToggle: () => setShowCardBar(!showCardBar) },
+                ]} />
+            </>}
           />
           <ToolbarDivider />
           {attention ? (
@@ -462,6 +505,28 @@ function ArticleListView({ onOpen: onOpenProp, onSwitchToGraph }: { onOpen: (a: 
               counts={showTypeCounts ? typeCounts : undefined} />
           )}
           <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 6 }}>
+            {!attention && srdCount > 0 && (
+              <button
+                onClick={() => setShowSrd(!showSrd)}
+                title={showSrd
+                  ? 'Hide the articles brought in from the SRD — see only what you wrote. Searching still finds them.'
+                  : 'Show the articles brought in from the SRD'}
+                style={toolbarPillStyle(showSrd)}>
+                <Library size={11} /> SRD
+                <span style={pillCountStyle()}>{srdCount}</span>
+              </button>
+            )}
+            {!attention && minorCount > 0 && (
+              <button
+                onClick={() => setShowMinor(!showMinor)}
+                title={showMinor
+                  ? 'Hide minor articles — the stand-ins for people and things in webs'
+                  : 'Show minor articles — the stand-ins for people and things in webs. Searching always finds them.'}
+                style={toolbarPillStyle(showMinor)}>
+                <Feather size={11} /> Minor
+                <span style={pillCountStyle()}>{minorCount}</span>
+              </button>
+            )}
             {attentionEntries.length > 0 && (
               <button
                 onClick={() => { setAttention(a => !a); setAttnGroup('all') }}
@@ -471,21 +536,7 @@ function ArticleListView({ onOpen: onOpenProp, onSwitchToGraph }: { onOpen: (a: 
                 <span style={pillCountStyle('var(--danger)')}>{attentionEntries.length}</span>
               </button>
             )}
-            {attention
-              ? <InfoHint text={HEALTH_INFO} />
-              : (
-                <button
-                  onClick={() => setSort(sort === 'az' ? 'recent' : 'az')}
-                  title="Switch between alphabetical and most-recently-updated order"
-                  style={toolbarPillStyle(sort === 'recent')}>
-                  <ArrowDownUp size={11} /> {sort === 'recent' ? 'Recently updated' : 'A – Z'}
-                </button>
-              )}
-            <TypeVisibilityMenu excluded={excluded} onToggle={toggleExcluded} onClear={clearExcluded}
-              display={[
-                { key: 'counts', label: 'Count on each type', on: showTypeCounts, onToggle: () => setShowTypeCounts(!showTypeCounts) },
-                { key: 'cardbar', label: 'Colour bar on cards', on: showCardBar, onToggle: () => setShowCardBar(!showCardBar) },
-              ]} />
+            {attention && <InfoHint text={HEALTH_INFO} />}
           </div>
         </div>
 
@@ -524,11 +575,12 @@ function ArticleListView({ onOpen: onOpenProp, onSwitchToGraph }: { onOpen: (a: 
             <BookOpen size={40} strokeWidth={1} color="var(--border-light)" />
             <div style={{ textAlign: 'center' }}>
               <div style={{ fontSize: 16, fontFamily: 'var(--font-display)', color: 'var(--text-secondary)', marginBottom: 4 }}>
-                {articles.length > 0 && excluded.size > 0 ? 'All matching articles are hidden'
+                {articles.length > 0 ? 'All matching articles are hidden'
                   : wikiSearch ? 'No articles match your search' : 'No articles yet'}
               </div>
               <div style={{ fontSize: 13 }}>
                 {articles.length > 0 && excluded.size > 0 ? 'Adjust “Hide types” to show them again'
+                  : articles.length > 0 ? `Turn on ${[hideMinor && articles.some(a => a.minor) && '“Minor”', hideSrd && articles.some(a => a.source === 'srd') && '“SRD”'].filter(Boolean).join(' or ')} to show them`
                   : wikiSearch ? 'Try a different search term or filter' : 'Create your first article to start building your wiki'}
               </div>
             </div>
@@ -573,11 +625,8 @@ function ArticleListView({ onOpen: onOpenProp, onSwitchToGraph }: { onOpen: (a: 
         <CreateArticleModal
           onClose={() => setShowCreate(false)}
           initialType={wikiFilter !== 'all' ? wikiFilter : undefined}
-          onPickFromBestiary={t => { setShowCreate(false); setBestiarySearch(t) }}
+          onPickFromBestiary={t => { setShowCreate(false); onOpenBestiary(t) }}
         />
-      )}
-      {bestiarySearch !== null && (
-        <BestiaryModal initialSearch={bestiarySearch} onClose={() => setBestiarySearch(null)} />
       )}
     </div>
   )
@@ -585,21 +634,34 @@ function ArticleListView({ onOpen: onOpenProp, onSwitchToGraph }: { onOpen: (a: 
 
 // ─── Wiki Page ─────────────────────────────────────────────────────────────────
 
+type WikiMode = 'list' | 'graph' | 'bestiary'
+
 export default function WikiPage() {
   const { currentArticle, currentCampaign, selectArticle, openArticle, setView, wikiGraphFocusId, setWikiGraphFocusId } = useStorePick(
     'currentArticle', 'currentCampaign', 'selectArticle', 'openArticle', 'setView', 'wikiGraphFocusId',
     'setWikiGraphFocusId',
   )
-  const [mode, setMode] = useState<'list' | 'graph'>(() =>
-    localStorage.getItem('wiki-view-mode') === 'graph' ? 'graph' : 'list'
-  )
+  const [mode, setMode] = useState<WikiMode>(() => {
+    const saved = localStorage.getItem('wiki-view-mode')
+    return saved === 'graph' || saved === 'bestiary' ? saved : 'list'
+  })
+  // The Bestiary belongs to Rules & Combat: with that off, a saved bestiary
+  // mode shows the list instead.
+  const rulesOn = useModules().isOn('rules')
   // Title to pre-fill when a broken-link (ghost) node is clicked in the graph.
   const [ghostCreateTitle, setGhostCreateTitle] = useState<string | null>(null)
-  // …or the bestiary picker, when the DM would rather add the creature from it.
-  const [ghostBestiarySearch, setGhostBestiarySearch] = useState<string | null>(null)
-  const switchMode = (m: 'list' | 'graph') => {
+  const switchMode = (m: WikiMode) => {
     localStorage.setItem('wiki-view-mode', m)
     setMode(m)
+  }
+  // The Bestiary's search on arrival, and a key that starts it afresh with it
+  // (the New Article dialog's "pick from the SRD" hands over what was typed).
+  const [bestiaryEntry, setBestiaryEntry] = useState({ search: '', key: 0 })
+  // The Bestiary's New Creature button: the New Article dialog, set to Creature.
+  const [createCreature, setCreateCreature] = useState(false)
+  const openBestiary = (search: string) => {
+    setBestiaryEntry(e => ({ search, key: e.key + 1 }))
+    switchMode('bestiary')
   }
 
   // Global search hand-off (Ctrl+Enter): jump to the graph focused on an
@@ -630,7 +692,7 @@ export default function WikiPage() {
       <ArticleEditor
         key={currentArticle.id}
         article={currentArticle}
-        backLabel={mode === 'graph' ? 'Back to Graph' : 'Back to Wiki'}
+        backLabel={mode === 'graph' ? 'Back to Graph' : mode === 'bestiary' && rulesOn ? 'Back to Bestiary' : 'Back to Wiki'}
         // Navigate, don't just clear currentArticle: the tab's location must
         // move to the list too, or it keeps its title and switching away and
         // back restores the old article.
@@ -649,14 +711,24 @@ export default function WikiPage() {
         />
         {ghostCreateTitle !== null && (
           <CreateArticleModal initialTitle={ghostCreateTitle} onClose={() => setGhostCreateTitle(null)}
-            onPickFromBestiary={t => { setGhostCreateTitle(null); setGhostBestiarySearch(t) }} />
-        )}
-        {ghostBestiarySearch !== null && (
-          <BestiaryModal initialSearch={ghostBestiarySearch} onClose={() => setGhostBestiarySearch(null)} />
+            onPickFromBestiary={t => { setGhostCreateTitle(null); openBestiary(t) }} />
         )}
       </>
     )
   }
 
-  return <ArticleListView onOpen={(a) => openArticle(a.id)} onSwitchToGraph={() => switchMode('graph')} />
+  if (mode === 'bestiary' && rulesOn) {
+    return (
+      <>
+        <BestiaryView key={bestiaryEntry.key} initialSearch={bestiaryEntry.search}
+          onSwitchToList={() => switchMode('list')} onNewCreature={() => setCreateCreature(true)} />
+        {createCreature && (
+          <CreateArticleModal initialType="creature" onClose={() => setCreateCreature(false)}
+            onPickFromBestiary={t => { setCreateCreature(false); openBestiary(t) }} />
+        )}
+      </>
+    )
+  }
+
+  return <ArticleListView onOpen={(a) => openArticle(a.id)} onSwitchToGraph={() => switchMode('graph')} onOpenBestiary={openBestiary} />
 }

@@ -1,7 +1,11 @@
 // path: src/components/map/CastMapButton.tsx
-// "Cast" — puts this map on the table screen. Sits beside the Contents toggle
-// on every map surface: the campaign world map, session maps and wiki/article
-// maps (the last two share MapCanvas).
+// "Show players" — puts this map on the players' screen (internally: casting to
+// the table). Sits beside the Contents toggle on every map surface: the campaign
+// world map, session maps and wiki/article maps (the last two share MapCanvas).
+//
+// Visual language (2026-12-08, "players' screen"): plain words, no metaphor.
+// Idle it is a quiet control like its neighbours; while the players see this map
+// it is filled with the accent and says so, so the state reads at a glance.
 //
 // Clicking is a toggle, so the same button takes the map off the table again.
 // Casting opens the table window if it is closed — "cast" means show it, and a
@@ -11,7 +15,7 @@
 // The two hosts have different chrome (MapCanvas floats dark controls over the
 // art; the hub map has its own strip), so the look is a variant rather than
 // two copies of the component.
-import { Tv } from 'lucide-react'
+import { Eye, ScreenShare } from 'lucide-react'
 import { useStore } from '../../store/store'
 import type { GameMap, MapShape, MapShapeLayer, MapWall, POI } from '../../types'
 
@@ -52,21 +56,30 @@ export default function CastMapButton({ map, pois = [], ghostIds, shapes, shapeL
     transition: 'all var(--transition)',
   }
 
+  // Showing: filled with the accent, its label in the colour that reads on it.
+  const live: React.CSSProperties = {
+    background: 'var(--gold)', border: '1px solid var(--gold)',
+    color: 'var(--text-inverse)', fontWeight: 600,
+  }
   const skin: React.CSSProperties = variant === 'canvas'
     ? {
         padding: '4px 8px',
-        background: on ? 'rgba(200,115,58,0.2)' : 'rgba(21,18,14,0.85)',
-        border: `1px solid ${on ? 'rgba(200,115,58,0.4)' : 'var(--border-light)'}`,
-        // Light, not the theme's text colour: this sits on a dark overlay in every
-        // base, and a light base's text colour is dark.
-        color: on ? '#c8733a' : 'rgba(255,255,255,0.75)',
         backdropFilter: 'blur(8px)',
+        ...(on ? live : {
+          background: 'rgba(21,18,14,0.85)',
+          border: '1px solid var(--border-light)',
+          // Light, not the theme's text colour: this sits on a dark overlay in
+          // every base, and a light base's text colour is dark.
+          color: 'rgba(255,255,255,0.8)',
+        }),
       }
     : {
         padding: '3px 8px',
-        background: on ? 'rgba(200,115,58,0.2)' : 'rgba(255,255,255,0.06)',
-        border: `1px solid ${on ? 'rgba(200,115,58,0.4)' : 'rgba(255,255,255,0.12)'}`,
-        color: on ? '#c8733a' : 'rgba(255,255,255,0.55)',
+        ...(on ? live : {
+          background: 'rgba(255,255,255,0.06)',
+          border: '1px solid rgba(255,255,255,0.12)',
+          color: 'rgba(255,255,255,0.6)',
+        }),
       }
 
   return (
@@ -79,13 +92,13 @@ export default function CastMapButton({ map, pois = [], ghostIds, shapes, shapeL
       }}
       disabled={!castable}
       title={
-        !castable ? 'This scene has no map image to cast'
-          : on ? 'On the table — click to blank the table screen'
-          : 'Show this map on the table screen'
+        !castable ? 'This scene has no map image to show'
+          : on ? "Your players see this map. Click to hide it from them."
+          : "Show this map on the players' screen"
       }
       style={{ ...base, ...skin }}
     >
-      <Tv size={12} /> {on ? 'On table' : 'Cast'}
+      {on ? <Eye size={12} /> : <ScreenShare size={12} />} {on ? 'Players see this' : 'Show players'}
     </button>
   )
 }

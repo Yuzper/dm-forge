@@ -2,14 +2,22 @@
 // a feat's text, what a subclass gives, a species' traits. One place, so every
 // picker explains its options the same way.
 import { createContext, useContext, useState, type ReactNode } from 'react'
-import { featPrereqText, sourceIds, type Rules, type Sheet } from '../../../shared/rules/engine'
+import { featPrereqText, sourceIds, subclassSpellNote, featureSpellNames, nameOf, type Rules, type Sheet, type PendingChoice } from '../../../shared/rules/engine'
 import { Highlighted } from '../Highlighted'
-import { ABILITIES, ABILITY_NAMES, type Choice, type FeatDef, type Source, type SpellDef } from '../../../shared/rules/types'
+import { ABILITIES, ABILITY_NAMES, type Choice, type FeatDef, type Source, type SpellDef, type SubclassSpell } from '../../../shared/rules/types'
 
 export const RulesContext = createContext<Rules | null>(null)
 export const useRules = () => useContext(RulesContext)
 
 const ordinal = (n: number) => (n === 1 ? '1st' : n === 2 ? '2nd' : n === 3 ? '3rd' : `${n}th`)
+
+// How the campaign's edition writes a spell level: "3rd", "3rd level" and
+// "3rd-level spells" in 2014, "level 3" throughout in 2024.
+export interface LevelWords { e24: boolean; short: (n: number) => string; head: (n: number) => string; adj: (n: number) => string; tab: (n: number) => string }
+const WORDS_2014: LevelWords = { e24: false, short: ordinal, head: n => `${ordinal(n)} level`, adj: n => `${ordinal(n)}-level`, tab: ordinal }
+const WORDS_2024: LevelWords = { e24: true, short: n => `level ${n}`, head: n => `Level ${n}`, adj: n => `level ${n}`, tab: n => `Lv ${n}` }
+export const levelWords = (rules: Rules | null) => (rules?.ruleset.edition === '2024' ? WORDS_2024 : WORDS_2014)
+export const useWords = () => levelWords(useRules())
 const sign = (n: number) => (n >= 0 ? `+${n}` : String(n))
 const local = (id: string) => id.slice(id.indexOf(':') + 1)
 
@@ -28,7 +36,8 @@ export function RulesText({ text, missing, highlight }: { text: string | undefin
   })}</>
 }
 
-export function spellLine(s: SpellDef): string {
+export function spellLine(s: SpellDef, w: LevelWords = WORDS_2014): string {
+  if (w.e24) return (s.level === 0 ? `${s.school} Cantrip`.trim() : `Level ${s.level} ${s.school}`.trim()) + (s.ritual ? ' (ritual)' : '')
   const school = s.school ? s.school.toLowerCase() : ''
   const head = s.level === 0 ? `${school ? school[0].toUpperCase() + school.slice(1) : ''} cantrip`.trim() : `${ordinal(s.level)}-level ${school}`.trim()
   return head + (s.ritual ? ' (ritual)' : '')
@@ -36,10 +45,11 @@ export function spellLine(s: SpellDef): string {
 
 export function SpellCard({ spell }: { spell: SpellDef }) {
   const rules = useRules()
+  const w = levelWords(rules)
   const classes = spell.classes.map(c => rules?.classes.get(c)?.name ?? local(c)).join(', ')
   return (
     <div className="spell-card">
-      <div className="sc-line">{spellLine(spell)}</div>
+      <div className="sc-line">{spellLine(spell, w)}</div>
       <div className="sc-facts">
         <span><b>Casting time</b> {spell.castingTime}</span>
         <span><b>Range</b> {spell.range}</span>
@@ -47,7 +57,7 @@ export function SpellCard({ spell }: { spell: SpellDef }) {
         <span><b>Duration</b> {spell.concentration && !/concentration/i.test(spell.duration) ? `Concentration, ${spell.duration}` : spell.duration}</span>
       </div>
       <div className="sc-desc"><RulesText text={spell.desc} highlight /></div>
-      {spell.higherLevels && <div className="sc-desc"><p><b>At higher levels.</b> <Highlighted text={spell.higherLevels} /></p></div>}
+      {spell.higherLevels && <div className="sc-desc"><p><b>{!w.e24 ? 'At higher levels.' : spell.level === 0 ? 'Cantrip upgrade.' : 'Using a higher-level spell slot.'}</b> <Highlighted text={spell.higherLevels} /></p></div>}
       {classes && <div className="sc-classes">{classes}</div>}
     </div>
   )
@@ -58,19 +68,42 @@ function SubclassInfo({ id }: { id: string }) {
   const rules = useRules()
   const sub = rules?.subclasses.get(id)
   const [open, setOpen] = useState<string | null>(null)
-  if (!sub) return null
-  const rows = Object.entries(sub.levels).sort((a, b) => Number(a[0]) - Number(b[0]))
-    .flatMap(([lvl, ids]) => ids.map(fid => ({ lvl, f: sub.features[fid] })).filter(x => x.f && !x.f.hidden))
+  if (!sub || !rules) return null
+  // Its features, and its spells (the Fiend's, a domain's) a line per level.
+  const rows: { key: string; lvl: number; name: string; body: () => ReactNode }[] = Object.entries(sub.levels)
+    .flatMap(([lvl, ids]) => ids.map(fid => sub.features[fid]).filter(f => f && !f.hidden)
+      .map(f => {
+        const spells = featureSpellNames(f, rules)
+        return { key: f.id, lvl: Number(lvl), name: spells.length ? `${f.name} (${spells.join(', ')})` : f.name, body: () => <RulesText text={f.desc} /> }
+      }))
+  const cls = rules.classes.get(sub.class)
+  const byLevel = new Map<number, SubclassSpell[]>()
+  for (const s of sub.spells ?? []) if (rules.spells.has(s.spell)) (byLevel.get(s.classLevel) ?? byLevel.set(s.classLevel, []).get(s.classLevel)!).push(s)
+  const names = (list: SubclassSpell[]) => list.map(s => rules.spells.get(s.spell)!.name).join(', ')
+  for (const [lvl, list] of byLevel) {
+    const plain = list.filter(s => !s.requires)
+    const byPick = [...new Set(list.filter(s => s.requires).map(s => s.requires!))].map(r => [r, list.filter(s => s.requires === r)] as const)
+    rows.push({
+      key: `spells-${lvl}`, lvl,
+      name: plain.length ? `${plain.every(s => s.mode === 'expanded') ? 'Added to your spell list' : 'Spells'}: ${names(plain)}` : 'Spells, by your pick',
+      body: () => <>
+        <p>{[...new Set(list.map(s => s.mode))].map(m => subclassSpellNote(m, sub.name, cls?.name ?? '', cls?.subclassTitle, rules.ruleset.edition === '2024')).join(' ')}</p>
+        {byPick.map(([r, l]) => <p key={r}><b>{nameOf(rules, r)}:</b> {names(l)}</p>)}
+      </>,
+    })
+  }
+  rows.sort((a, b) => a.lvl - b.lvl)
   return (
     <div className="opt-info">
       <BookLine source={sub.source} />
+      {sub.desc && <RulesText text={sub.desc} />}
       {rows.length === 0 && <p className="sh-missing">No features listed yet. Ask your DM.</p>}
-      {rows.map(({ lvl, f }) => (
-        <div key={f.id} className="oi-row">
-          <button className="oi-name" onClick={() => setOpen(open === f.id ? null : f.id)}>
-            <span className="oi-lvl">Level {lvl}</span> {f.name}
+      {rows.map(r => (
+        <div key={r.key} className="oi-row">
+          <button className="oi-name" onClick={() => setOpen(open === r.key ? null : r.key)}>
+            <span className="oi-lvl">Level {r.lvl}</span> {r.name}
           </button>
-          {open === f.id && <div className="oi-desc"><RulesText text={f.desc} /></div>}
+          {open === r.key && <div className="oi-desc">{r.body()}</div>}
         </div>
       ))}
     </div>
@@ -87,10 +120,11 @@ export function OptionInfo({ id, desc }: { id: string; desc?: string }) {
     if (!ft || !rules) return null
     const req = featPrereqText(ft, rules)
     const gives = featGives(ft, rules)
+    const kind = ft.category ? { origin: 'Origin feat', general: 'General feat', 'fighting-style': 'Fighting Style feat', 'epic-boon': 'Epic Boon feat' }[ft.category] : ''
     const asks = [...(ft.choice ? [choiceLabel(ft.choice, ft.name)] : []), ...(ft.choices ?? []).map(c => c.name)]
     return (
       <div className="opt-info">
-        {req && <div className="sc-line">Prerequisite: {req}</div>}
+        {(req || kind) && <div className="sc-line">{kind && req ? `${kind} (prerequisite: ${req})` : kind || `Prerequisite: ${req}`}</div>}
         <BookLine source={ft.source} />
         {ft.summary && <p className="oi-summary">{ft.summary}</p>}
         {gives.length > 0 && <div className="oi-facts"><b>Gives</b> {gives.join(' · ')}</div>}
@@ -119,6 +153,8 @@ function featGives(ft: FeatDef, rules: Rules): string[] {
     if (g.type === 'ability') return [`${sign(g.amount)} ${ABILITY_NAMES[g.ability]}`]
     if (g.type === 'proficiency') return [rules.ruleset.proficiencyNames[g.value] ?? local(g.value).replace(/-/g, ' ')]
     if (g.type === 'hpPerLevel') return [`+${g.value} hit points per level`]
+    if (g.type === 'hp') return [`+${g.value} hit points`]
+    if (g.type === 'speed') return [`+${g.value} feet of speed`]
     if (g.type === 'spell') return [rules.spells.get(g.spell)?.name ?? local(g.spell)]
     return []
   })
@@ -126,12 +162,24 @@ function featGives(ft: FeatDef, rules: Rules): string[] {
 
 // A choice as a short phrase: "+1 Strength or Dexterity", "3 languages", "2 options".
 function choiceLabel(c: Choice, fallback: string): string {
+  if (c.kind === 'abilityBonus' && !(c.from?.length && c.from.length < 6)) return `${sign(c.amount ?? 1)} to an ability`
   if (c.kind === 'abilityBonus') return `${sign(c.amount ?? 1)} ${(c.from?.length ? c.from : ABILITIES).map(a => ABILITY_NAMES[a as keyof typeof ABILITY_NAMES] ?? a).join(' or ')}`
   if (c.kind === 'proficiency' && !c.from?.length) return `${c.pick} language${c.pick === 1 ? '' : 's'}`
   if (c.kind === 'proficiency') return `${c.pick} proficienc${c.pick === 1 ? 'y' : 'ies'}`
   if (c.kind === 'spell') return `${c.pick} spell${c.pick === 1 ? '' : 's'}`
+  if (c.kind === 'feat') return c.pick === 1 ? 'a feat' : `${c.pick} feats`
   if (c.kind === 'option') return c.pick === 1 ? `one of ${c.options?.length ?? 0} (${(c.options ?? []).map(o => o.name).slice(0, 6).join(', ')}${(c.options?.length ?? 0) > 6 ? '…' : ''})` : `${c.pick} of ${c.options?.length ?? 0}`
   return fallback
+}
+
+// A choice and its picks in one line: "Bard spells: Sleep, Charm Person", or
+// for a spell swap "Replaced Sleep with Hold Person".
+export function pickSummary(c: PendingChoice, name: (id: string) => string): string {
+  if (c.spells?.part === 'swap' || c.spells?.part === 'cantripSwap') {
+    const [out, inn] = c.selected
+    return inn ? `Replaced ${name(out)} with ${name(inn)}` : `Replacing ${name(out)} (pick the new one)`
+  }
+  return `${c.title}: ${c.selected.map(name).join(', ')}`
 }
 
 // Whether an option has rules text worth a "?" (skills and abilities don't).
@@ -144,6 +192,18 @@ export function InfoToggle({ open, onClick, label = 'What does it do?' }: { open
   return <button type="button" className={'bf-q' + (open ? ' on' : '')} onClick={onClick} title={label} aria-label={label} aria-expanded={open}>?</button>
 }
 
+// What a class is about, for the classes that say so (Home Brew ones).
+export function ClassInfo({ id }: { id: string }) {
+  const cls = useRules()?.classes.get(id)
+  if (!cls?.desc?.trim()) return null
+  return (
+    <Collapsible title={`About ${cls.name}`} initiallyOpen>
+      <BookLine source={cls.source} />
+      <div className="oi-desc"><RulesText text={cls.desc} /></div>
+    </Collapsible>
+  )
+}
+
 // Species: traits (and the parent species' traits), with their text.
 export function SpeciesInfo({ id }: { id: string }) {
   const rules = useRules()
@@ -153,7 +213,7 @@ export function SpeciesInfo({ id }: { id: string }) {
   const bonuses = chain.flatMap(s => Object.entries(s.abilityBonuses ?? {}).map(([a, n]) => `${ABILITY_NAMES[a as keyof typeof ABILITY_NAMES]} ${sign(n ?? 0)}`))
   const speed = chain.reduce<number | undefined>((v, s) => s.speed ?? v, undefined)
   return (
-    <Collapsible title={`About ${sp.name}`}>
+    <Collapsible title={`About ${sp.name}`} initiallyOpen>
       <BookLine source={chain[chain.length - 1].source ?? chain[0].source} />
       {(bonuses.length > 0 || speed) &&<div className="sc-line">{[bonuses.join(', '), speed ? `Speed ${speed} ft` : ''].filter(Boolean).join(' · ')}</div>}
       {chain.map(s => s.desc ? <div key={s.id} className="oi-desc"><RulesText text={s.desc} /></div> : null)}
@@ -167,13 +227,19 @@ export function BackgroundInfo({ id }: { id: string }) {
   const bg = rules?.backgrounds.get(id)
   if (!bg) return null
   const profs = bg.proficiencies.map(p => rules?.ruleset.proficiencyNames[p] ?? local(p).replace(/-/g, ' '))
-  const picks = (bg.choices ?? []).map(c => `${c.pick > 1 ? c.pick : 'one'} ${c.name.toLowerCase()}`)
+  // 2024: the abilities it can raise and the Origin feat it gives.
+  const feat = bg.feat ? rules?.feats.get(bg.feat.id) : undefined
+  const version = bg.feat?.option ? feat?.choice?.options?.find(o => o.id === bg.feat!.option)?.name : undefined
+  // A choice with no list of its own is any language, whatever it's called.
+  const picks = (bg.choices ?? []).map(c => `${c.pick > 1 ? c.pick : 'one'} ${c.kind === 'proficiency' && !c.from?.length ? (c.pick > 1 ? 'languages' : 'language') : c.name.toLowerCase()}`)
   return (
-    <Collapsible title={`About ${bg.name}`}>
+    <Collapsible title={`About ${bg.name}`} initiallyOpen>
       <BookLine source={bg.source} />
+      {bg.abilities && <div className="sc-line">Ability scores: {bg.abilities.map(a => ABILITY_NAMES[a]).join(', ')}</div>}
       {profs.length > 0 &&<div className="sc-line">Proficiencies: {profs.join(', ')}{picks.length ? `; plus ${picks.length > 1 ? `${picks.slice(0, -1).join(', ')} and ${picks[picks.length - 1]}` : picks[0]} of your choice` : ''}</div>}
       {bg.desc && <div className="oi-desc"><RulesText text={bg.desc} /></div>}
-      <TraitRow name={bg.feature.name} desc={bg.feature.desc} />
+      {feat && <TraitRow name={`Feat: ${feat.name}${version ? ` (${version})` : ''}`} desc={feat.desc} />}
+      {bg.feature && <TraitRow name={bg.feature.name} desc={bg.feature.desc} />}
     </Collapsible>
   )
 }
@@ -212,15 +278,60 @@ export function Collapsible({ title, children, initiallyOpen = false }: { title:
   )
 }
 
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX']
+
+// One spell level's slots, as a guide to look at (nothing to tick): a small
+// dark square with the level's number above it and a lit dot for each slot.
+// Pact slots are violet: they come back on a short rest.
+function SlotSquare({ level, n, pact = false, badge }: { level: number; n: number; pact?: boolean; badge?: string }) {
+  const w = useWords()
+  const label = `${n} ${w.adj(level)} ${pact ? 'pact ' : ''}slot${n === 1 ? '' : 's'}${badge ? ` (${badge === 'new' ? 'new' : `${badge}`} at this level)` : ''}`
+  return (
+    <span className={'slot-sq' + (pact ? ' pact' : '') + (badge ? ' changed' : '')} role="img" aria-label={label} title={label}>
+      <span className="slot-sq-num" aria-hidden>{ROMAN[level - 1] ?? level}</span>
+      <span className={'slot-sq-box' + (n === 1 ? ' one' : n > 4 ? ' wide' : '')} aria-hidden>
+        {Array.from({ length: n }, (_, i) => <span key={i} className="slot-sq-pip" />)}
+        {badge && <span className="slot-sq-new">{badge}</span>}
+      </span>
+    </span>
+  )
+}
+
+type Pact = Sheet['pact']
+
+// What a level added to one spell level's slots: "+1" on its square, or "new"
+// for a spell level it didn't have. Nothing when unchanged.
+const slotBadge = (was: number, n: number): string | undefined =>
+  n === was ? undefined : was === 0 ? 'new' : n > was ? `+${n - was}` : undefined
+// The same for pact slots: "+1" for one more of the same level, "new" when
+// they first come or move up a spell level.
+const pactBadge = (was: Pact, now: Pact): string | undefined =>
+  !now || (was?.count === now.count && was?.level === now.level) ? undefined
+    : was?.level === now.level && now.count > was.count ? `+${now.count - was.count}` : 'new'
+
+// The slots one level changed, for its row in the builder: only the squares
+// that gained something, each with its "+1" or "new". Nothing when the level
+// added no slots.
+export function LevelSlots({ slots, pact, before }: { slots: number[]; pact: Pact; before: { slots: number[]; pact: Pact } | null }) {
+  const changed = slots.map((n, i) => ({ level: i + 1, n, badge: slotBadge(before?.slots[i] ?? 0, n) })).filter(s => s.badge)
+  const pactNew = pactBadge(before?.pact ?? null, pact)
+  if (!changed.length && !pactNew) return null
+  return (
+    <span className="bf-level-slots slot-row">
+      {changed.map(s => <SlotSquare key={s.level} level={s.level} n={s.n} badge={s.badge} />)}
+      {pact && pactNew && <SlotSquare level={pact.level} n={pact.count} pact badge={pactNew} />}
+    </span>
+  )
+}
+
 // Spell slots and everything else the character spends and gets back on a
 // rest (Rage, sorcery points, Lay on Hands), as they are at the current level.
-// With `before` (the sheet a level earlier), what changed is marked.
+// With `before` (the sheet a level earlier), what changed is marked. Under the
+// slots, a line or two on why they are what they are (multiclass caster level).
 export function ResourcesPanel({ sheet, title, before }: { sheet: Sheet; title?: string; before?: Sheet | null }) {
   const slots = sheet.slots.map((n, i) => ({ level: i + 1, n })).filter(s => s.n > 0)
   const total = slots.reduce((t, s) => t + s.n, 0)
   if (!slots.length && !sheet.pact && !sheet.resources.length) return null
-  const slotChanged = (level: number, n: number) => !!before && (before.slots[level - 1] ?? 0) !== n
-  const pactChanged = !!before && !!sheet.pact && (before.pact?.count !== sheet.pact.count || before.pact?.level !== sheet.pact.level)
   const was = (name: string, amount: string): string | null => {
     if (!before) return null
     const old = before.resources.find(r => r.name === name)
@@ -230,20 +341,25 @@ export function ResourcesPanel({ sheet, title, before }: { sheet: Sheet; title?:
     <div className="res-panel">
       {title && <div className="res-title">{title}</div>}
       {slots.length > 0 && (
-        <div className="res-row">
+        <div className="res-row res-slots">
           <span className="res-name">Spell slots</span>
-          <span className="res-amount">
-            {slots.map(s => <span key={s.level} className={'res-slot' + (slotChanged(s.level, s.n) ? ' changed' : '')}><b>{s.n}</b> × {ordinal(s.level)}</span>)}
+          <span className="res-amount slot-row">
+            {slots.map(s => <SlotSquare key={s.level} level={s.level} n={s.n} badge={before ? slotBadge(before.slots[s.level - 1] ?? 0, s.n) : undefined} />)}
           </span>
           <span className="res-per">{total} in all · per long rest</span>
         </div>
       )}
       {sheet.pact && (
-        <div className="res-row">
+        <div className="res-row res-slots">
           <span className="res-name">Pact slots</span>
-          <span className="res-amount"><span className={'res-slot' + (pactChanged ? ' changed' : '')}><b>{sheet.pact.count}</b> × {ordinal(sheet.pact.level)}</span></span>
-          <span className="res-per">per short rest</span>
+          <span className="res-amount slot-row">
+            <SlotSquare level={sheet.pact.level} n={sheet.pact.count} pact badge={before ? pactBadge(before.pact, sheet.pact) : undefined} />
+          </span>
+          <span className="res-per">{sheet.pact.count} in all · per short rest</span>
         </div>
+      )}
+      {sheet.slotsExplained.length > 0 && (
+        <div className="res-why">{sheet.slotsExplained.map((t, i) => <p key={i}>{t}</p>)}</div>
       )}
       {sheet.resources.map(r => {
         const change = was(r.name, r.amount)

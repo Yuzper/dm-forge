@@ -3,11 +3,10 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { nameOf, type Sheet, type CheatEntry, type SpellRef, type SheetChange, type PreviewLevel, type ResolvedFeature } from '../../../shared/rules/engine'
-import { ABILITY_NAMES, type Ability } from '../../../shared/rules/types'
-import { useRules, RulesText, SpellCard, AbilityBreakdown, Chevron, ResourcesPanel } from './info'
+import { ABILITIES, ABILITY_NAMES, type Ability } from '../../../shared/rules/types'
+import { useRules, useWords, RulesText, SpellCard, AbilityBreakdown, Chevron, ResourcesPanel, LevelSlots, pickSummary } from './info'
 
 const sign = (n: number) => (n >= 0 ? `+${n}` : String(n))
-const ordinal = (n: number) => (n === 1 ? '1st' : n === 2 ? '2nd' : n === 3 ? '3rd' : `${n}th`)
 const classLine = (sheet: Sheet) => sheet.classLevels.map(cl => `${cl.name} ${cl.level}${cl.subclass ? ` (${cl.subclass.name})` : ''}`).join(' / ')
 
 // An entry without its own count borrows the pool it spends (Lay on Hands,
@@ -19,6 +18,7 @@ function usesFor(sheet: Sheet, e: CheatEntry): string | undefined {
 }
 
 function Column({ sheet, title, entries, spells }: { sheet: Sheet; title: string; entries: CheatEntry[]; spells?: SpellRef[] }) {
+  const w = useWords()
   return (
     <div className="cs-col">
       <div className="cs-col-head">{title}</div>
@@ -35,7 +35,7 @@ function Column({ sheet, title, entries, spells }: { sheet: Sheet; title: string
       {spells && spells.length > 0 && (
         <div className="cs-entry cs-spells">
           <div className="cs-name">Spells</div>
-          <div className="cs-sum">{spells.map(s => `${s.name}${s.level ? ` (${ordinal(s.level)})` : ''}`).join(', ')}</div>
+          <div className="cs-sum">{spells.map(s => `${s.name}${s.level ? ` (${w.short(s.level)})` : ''}`).join(', ')}</div>
         </div>
       )}
       {entries.length === 0 && !(spells && spells.length) && <div className="cs-empty">—</div>}
@@ -97,6 +97,7 @@ export function CheatSheet({ sheet, name }: { sheet: Sheet; name: string }) {
 
 function PrintSheet({ sheet, name, orientation, onDone }: { sheet: Sheet; name: string; orientation: Orientation; onDone: () => void }) {
   const rules = useRules()
+  const w = useWords()
   const [host] = useState(() => {
     const el = document.createElement('div')
     el.id = 'print-root'
@@ -135,8 +136,17 @@ function PrintSheet({ sheet, name, orientation, onDone }: { sheet: Sheet; name: 
   const ranged = sheet.profBonus + ab.dex.mod
 
   // A wizard's spellbook spells say whether they're prepared today.
-  const fromLabel = (l: Sheet['spells'][number], s: SpellRef) => !l.spellbook || s.level === 0 || l.always.some(a => a.id === s.id) ? l.source
-    : l.prepared?.some(p => p.id === s.id) ? `${l.source}, prepared` : `${l.source} spellbook`
+  const alwaysWord = (l: Sheet['spells'][number]) => (!w.e24 && sheet.spellcasting.find(sc => sc.className === l.source)?.mode === 'known' ? 'always known' : 'always prepared')
+  // Where a spell comes from, and how it's cast if not the usual way:
+  // "Cleric (Light Domain), always prepared", "Infernal Legacy, 1/long rest".
+  const subOf = (l: Sheet['spells'][number]) => sheet.classLevels.find(c => c.name === l.source)?.subclass?.name
+  const fromLabel = (l: Sheet['spells'][number], s: SpellRef) => {
+    const always = l.always.some(a => a.id === s.id)
+    const feature = l.from?.[s.id] ?? (always ? subOf(l) : undefined)
+    const how = always ? alwaysWord(l)
+      : l.spellbook && s.level > 0 && !l.from?.[s.id] ? (l.prepared?.some(p => p.id === s.id) ? 'prepared' : 'spellbook') : ''
+    return [feature ? `${l.source} (${feature})` : l.source, how, l.notes?.[s.id]].filter(Boolean).join(', ')
+  }
   const spells = sheet.spells.flatMap(l => [...l.cantrips, ...l.spells, ...l.always].map(s => ({ s, source: fromLabel(l, s) })))
   const seen = new Set<string>()
   const spellRows = spells.filter(({ s }) => (seen.has(s.id) ? false : (seen.add(s.id), true)))
@@ -159,6 +169,15 @@ function PrintSheet({ sheet, name, orientation, onDone }: { sheet: Sheet; name: 
   const features = [...byText.values()]
 
   // Tick boxes for small counts, so the page can be marked as uses are spent.
+  // The footnote under the features: what the character is proficient in.
+  // "Crossbows, light" would read as two items in the list: "Light crossbows".
+  const listName = (n: string) => n.replace(/^(\w+), (\w+)$/, (_, a: string, b: string) => `${b.charAt(0).toUpperCase()}${b.slice(1)} ${a.toLowerCase()}`)
+  const p = sheet.proficiencies
+  const profGroups = ([
+    ['Saving throws', ABILITIES.filter(a => sheet.savingThrows[a].proficient).map(a => ABILITY_NAMES[a])],
+    ['Skills', sheet.skills.filter(s => s.proficiency === 'proficient' || s.proficiency === 'expertise').map(s => s.name + (s.proficiency === 'expertise' ? ' (expertise)' : ''))],
+    ['Armor', p.armor], ['Weapons', p.weapons.map(listName)], ['Tools', p.tools], ['Languages', p.languages],
+  ] as [string, string[]][]).filter(([, list]) => list.length > 0)
   const Boxes = ({ n }: { n: number }) => <span className="ps-boxes">{Array.from({ length: n }, (_, i) => <span key={i} className="ps-box" />)}</span>
   const Count = ({ amount }: { amount: string }) => {
     const n = Number(amount)
@@ -167,8 +186,8 @@ function PrintSheet({ sheet, name, orientation, onDone }: { sheet: Sheet; name: 
   const slotLevels = sheet.slots.map((n, i) => ({ level: i + 1, n })).filter(x => x.n > 0)
   const Slots = () => (slotLevels.length > 0 || sheet.pact) ? (
     <div className="ps-uses-row">
-      {slotLevels.map(x => <span key={x.level} className="ps-use"><span className="ps-use-k">{ordinal(x.level)} slots</span><Count amount={String(x.n)} /></span>)}
-      {sheet.pact && <span className="ps-use"><span className="ps-use-k">Pact slots ({ordinal(sheet.pact.level)})</span><Count amount={String(sheet.pact.count)} /><span className="ps-per">short rest</span></span>}
+      {slotLevels.map(x => <span key={x.level} className="ps-use"><span className="ps-use-k">{w.e24 ? w.head(x.level) : w.short(x.level)} slots</span><Count amount={String(x.n)} /></span>)}
+      {sheet.pact && <span className="ps-use"><span className="ps-use-k">Pact slots ({w.short(sheet.pact.level)})</span><Count amount={String(sheet.pact.count)} /><span className="ps-per">short rest</span></span>}
     </div>
   ) : null
 
@@ -201,6 +220,14 @@ function PrintSheet({ sheet, name, orientation, onDone }: { sheet: Sheet; name: 
           {sheet.species ? ` · ${sheet.species.name}` : ''}{sheet.background ? ` · ${sheet.background.name}` : ''}
         </div>
       </header>
+
+      {/* How each spellcasting class may change its spells, worked out per class. */}
+      {sheet.spellcasting.length > 0 && (
+        <div className="ps-swap">
+          <div className="ps-swap-k">Changing spells</div>
+          {sheet.spellcasting.map(sc => <div key={sc.classId} className="ps-swap-line"><b>{sc.className}:</b> {sc.replaceRule}</div>)}
+        </div>
+      )}
 
       <div className="ps-numbers">
         <div className="ps-num">
@@ -271,11 +298,19 @@ function PrintSheet({ sheet, name, orientation, onDone }: { sheet: Sheet; name: 
         </div>
       </>}
 
+      {profGroups.length > 0 && (
+        <div className="ps-profs">
+          <span className="ps-profs-k">Proficiencies</span>
+          {profGroups.map(([k, list], i) => <span key={k}>{i > 0 && ' · '}<b>{k}:</b> {list.join(', ')}</span>)}
+        </div>
+      )}
+
       {spellRows.length > 0 && (
         <section className="ps-spells">
           <h2>Spells</h2>
           <div className="ps-spell-line">
             {sheet.spellcasting.map(sc => <span key={sc.classId}><b>{sc.className}</b> save DC {sc.saveDc}, spell attack {sign(sc.attackBonus)}</span>)}
+            {sheet.spells.filter(l => l.casting).map(l => <span key={l.source}><b>{l.source}</b> save DC {l.casting!.saveDc}, spell attack {sign(l.casting!.attackBonus)}</span>)}
           </div>
           <Slots />
           <table className="ps-table">
@@ -286,7 +321,7 @@ function PrintSheet({ sheet, name, orientation, onDone }: { sheet: Sheet; name: 
                 return (
                   <tr key={s.id}>
                     <td><b>{s.name}</b>{def?.ritual ? ' (R)' : ''}</td>
-                    <td>{s.level === 0 ? 'Cantrip' : ordinal(s.level)}</td>
+                    <td>{s.level === 0 ? 'Cantrip' : w.e24 ? s.level : w.short(s.level)}</td>
                     <td>{s.castingTime}</td>
                     <td>{def?.range ?? ''}</td>
                     <td>{def ? `${def.concentration ? 'Conc., ' : ''}${def.duration.replace(/^Concentration, /i, '')}` : ''}</td>
@@ -336,15 +371,25 @@ function FeatureRow({ f }: { f: ResolvedFeature }) {
 
 export function SheetView({ sheet }: { sheet: Sheet }) {
   const rules = useRules()
+  const w = useWords()
   const [openSpell, setOpenSpell] = useState<string | null>(null)
   const [showSums, setShowSums] = useState(false)
   const spellDef = openSpell ? rules?.spells.get(openSpell) : undefined
 
-  const chips = (list: SpellRef[], withLevel = false) => list.map(s => (
-    <button key={s.id} className={'sh-spell' + (openSpell === s.id ? ' on' : '')} onClick={() => setOpenSpell(openSpell === s.id ? null : s.id)}>
-      {s.name}{withLevel && s.level ? <span className="sh-spell-l"> {ordinal(s.level)}</span> : null}
-    </button>
-  ))
+  // A spell's chip, with how it's cast when that's special ("1/long rest") and
+  // the feature that taught it, if any, on hover.
+  const chips = (list: SpellRef[], withLevel = false, l?: Sheet['spells'][number]) => list.map(s => {
+    const note = l?.notes?.[s.id]
+    const from = l?.from?.[s.id]
+    return (
+      <button key={s.id} className={'sh-spell' + (openSpell === s.id ? ' on' : '')} onClick={() => setOpenSpell(openSpell === s.id ? null : s.id)}
+        title={from ? `From ${from}` : undefined}>
+        {s.name}{withLevel && s.level ? <span className="sh-spell-l"> {w.short(s.level)}</span> : null}
+        {from && <span className="sh-spell-l"> · {from}</span>}
+        {note && <span className="sh-spell-l"> · {note}</span>}
+      </button>
+    )
+  })
 
   return (
     <div className="sheet">
@@ -391,10 +436,15 @@ export function SheetView({ sheet }: { sheet: Sheet }) {
           {sheet.spells.map(l => (
             <div key={l.source} className="sh-spells">
               <b>{l.source}</b>
-              {l.cantrips.length > 0 && <div><span className="sh-k">Cantrips</span> {chips(l.cantrips)}</div>}
-              {l.spellbook && l.prepared && <div><span className="sh-k">Prepared</span> {chips(l.prepared, true)}</div>}
-              {l.spells.length > 0 && <div><span className="sh-k">{l.spellbook ? 'Spellbook' : 'Spells'}</span> {chips(l.spells, true)}</div>}
-              {l.always.length > 0 && <div><span className="sh-k">Always prepared</span> {chips(l.always, true)}</div>}
+              {l.casting && <span className="bf-count"> {ABILITY_NAMES[l.casting.ability]}, save DC {l.casting.saveDc}, spell attack {sign(l.casting.attackBonus)}</span>}
+              {l.cantrips.length > 0 && <div><span className="sh-k">Cantrips</span> {chips(l.cantrips, false, l)}</div>}
+              {l.spellbook && l.prepared && <div><span className="sh-k">Prepared</span> {chips(l.prepared, true, l)}</div>}
+              {l.spells.length > 0 && <div><span className="sh-k">{l.spellbook ? 'Spellbook' : w.e24 && sheet.spellcasting.some(sc => sc.className === l.source) ? 'Prepared' : 'Spells'}</span> {chips(l.spells, true, l)}</div>}
+              {l.always.length > 0 && <div><span className="sh-k">{!w.e24 && sheet.spellcasting.find(sc => sc.className === l.source)?.mode === 'known' ? 'Always known' : 'Always prepared'}</span> {chips(l.always, true, l)}</div>}
+              {(() => {
+                const rule = sheet.spellcasting.find(sc => sc.className === l.source)?.replaceRule
+                return rule ? <div className="sh-spell-rule">{rule}</div> : null
+              })()}
             </div>
           ))}
           {spellDef && (
@@ -445,21 +495,19 @@ export function Timeline({ sheet, preview }: { sheet: Sheet; preview: PreviewLev
   return (
     <section className="sh-block">
       <div className="sh-head">Level by level</div>
-      {sheet.timeline.map(t => {
-        const picked = t.choices.filter(c => c.selected.length).map(c => {
-          const names = c.selected.map(id => c.options.find(o => o.id === id)?.name ?? (rules ? nameOf(rules, id) : id))
-          return `${c.title}: ${names.join(', ')}`
-        })
-        const got = t.gained.map(f => f.name)
+      {sheet.timeline.map((t, k) => {
+        const picked = t.choices.filter(c => c.selected.length)
+          .map(c => pickSummary(c, id => c.options.find(o => o.id === id)?.name ?? (rules ? nameOf(rules, id) : id)))
+        const got = t.gained.filter(f => !f.listOnly).map(f => f.name)
         return (
           <div key={t.level} className="tl-row">
             <span className="tl-n">{t.level}</span>
             <span className="tl-body">
               <b>{t.className} {t.classLevel}</b> <span className="bf-count">+{t.hpGained} HP</span>
-              {t.newSpellLevel != null && <span className="bf-level-new">✦ {ordinal(t.newSpellLevel)}-level spells</span>}
               {got.length > 0 && <span> · {got.join(' · ')}</span>}
               {picked.length > 0 && <span className="tl-picked"> · {picked.join(' · ')}</span>}
             </span>
+            <LevelSlots slots={t.slots} pact={t.pact} before={sheet.timeline[k - 1] ?? null} />
           </div>
         )
       })}

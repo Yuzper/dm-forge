@@ -292,14 +292,17 @@ export function EditWebModal({ web, onClose, onSaved }: {
   )
 }
 
-export function AddNodeModal({ webId, existingNodes, onClose, onAdded, typeFilter, onTypeFilterChange }: {
+export function AddNodeModal({ webId, existingNodes, onClose, onAdded, typeFilter, onTypeFilterChange, defaultArticleType = 'character' }: {
   webId: number; existingNodes: DBRelationNode[]; onClose: () => void; onAdded: (nodes: DBRelationNode[]) => void
   typeFilter: string | null; onTypeFilterChange: (t: string | null) => void
+  /** What a new name becomes: people in most webs, events in a flow. */
+  defaultArticleType?: string
 }) {
   const { currentCampaign } = useStorePick('currentCampaign')
-  // 'search' = link existing article(s), 'new' = create a stub node
+  // 'search' = link existing article(s), 'new' = a new name, made a minor article
   const [mode, setMode] = useState<'search' | 'new'>('search')
   const [name, setName] = useState('')
+  const [newType, setNewType] = useState(defaultArticleType)
   const [search, setSearch] = useState('')
   const [results, setResults] = useState<{ id: number; title: string; article_type: string }[]>([])
   // Multi-select: link several existing articles as nodes in one go.
@@ -336,8 +339,9 @@ export function AddNodeModal({ webId, existingNodes, onClose, onAdded, typeFilte
       if (!name.trim()) return
       setSaving(true)
       const { x, y } = findFreePosition(existingNodes)
+      // The main process gives it a minor article of this type.
       const node = await (window as any).api.createRelationNode({
-        web_id: webId, label: name.trim(), article_id: null, pos_x: x, pos_y: y,
+        web_id: webId, label: name.trim(), article_id: null, pos_x: x, pos_y: y, article_type: newType,
       })
       onAdded([node])
       return
@@ -383,7 +387,7 @@ export function AddNodeModal({ webId, existingNodes, onClose, onAdded, typeFilte
             🔗 Link existing article{selected.length !== 1 ? 's' : ''}
           </button>
           <button style={tabStyle(mode === 'new')} onClick={() => { setMode('new'); setSelected([]); setSearch('') }}>
-            ✦ New node (no article yet)
+            ✦ New minor article
           </button>
         </div>
 
@@ -460,15 +464,23 @@ export function AddNodeModal({ webId, existingNodes, onClose, onAdded, typeFilte
             </>
           ) : (
             <>
-              <div className="input-group">
-                <label className="input-label">Node name</label>
-                <input className="input" autoFocus
-                  placeholder="Old Merwyn…"
-                  value={name} onChange={e => setName(e.target.value)}
-                  onKeyDown={e => e.key === 'Enter' && handleAdd()} />
+              <div style={{ display: 'flex', gap: 10 }}>
+                <div className="input-group" style={{ flex: 1 }}>
+                  <label className="input-label">Name</label>
+                  <input className="input" autoFocus
+                    placeholder="Old Merwyn…"
+                    value={name} onChange={e => setName(e.target.value)}
+                    onKeyDown={e => e.key === 'Enter' && handleAdd()} />
+                </div>
+                <div className="input-group" style={{ width: 150 }}>
+                  <label className="input-label">Type</label>
+                  <select className="input" value={newType} onChange={e => setNewType(e.target.value)}>
+                    {ALL_ARTICLE_TYPES.map(t => <option key={t} value={t}>{ARTICLE_TYPE_LABELS[t] || t}</option>)}
+                  </select>
+                </div>
               </div>
               <div style={{ fontSize: 12, color: 'var(--text-muted)', background: 'var(--bg-elevated)', borderRadius: 'var(--radius-sm)', padding: '8px 12px', lineHeight: 1.5 }}>
-                This creates a placeholder node with no linked article. You can create an article for it later directly from the node on the canvas.
+                For someone who doesn’t need a page yet. They get a minor article: searchable, on the timeline once dated, and hidden from the wiki list until you turn on Minor. Set gender and dates from the node’s panel, or make it a full article any time.
               </div>
             </>
           )}
@@ -703,9 +715,16 @@ export function LinkArticleModal({ node, campaignId, onClose, onLink }: {
   }
 
   return (
-    <Modal title="Link article" onClose={onClose}>
+    <Modal title={node.article_id ? 'Use another article' : 'Link article'} onClose={onClose}>
         <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 12 }}>
-          Link <span style={{ color: 'var(--text-primary)' }}>{node.label}</span> to an existing article.
+          {node.article_id ? (
+            <>
+              Point <span style={{ color: 'var(--text-primary)' }}>{node.article_title || node.label}</span> at a different existing article.
+              {!!node.article_minor && ' Its minor article is removed, unless something else uses it or you’ve written in it.'}
+            </>
+          ) : (
+            <>Link <span style={{ color: 'var(--text-primary)' }}>{node.label}</span> to an existing article.</>
+          )}
         </div>
         <div className="input-group">
           <div style={{ position: 'relative' }}>

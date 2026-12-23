@@ -3,7 +3,7 @@
 // AudienceControl in the article header. Holding an item is separate from being
 // allowed to see its page, but it implies it: the owner always gets the page and
 // its item block (DM-only text stays hidden as usual). Quantity, attunement and
-// the note to the player are edited on the Players page.
+// the note to the player are edited on the Players tab of Campaign settings.
 import { useEffect, useRef, useState } from 'react'
 import { Gift, Check, UserCog } from 'lucide-react'
 import { useStore } from '../store/store'

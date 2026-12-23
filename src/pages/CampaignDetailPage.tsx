@@ -6,8 +6,8 @@ import HubWorldMap from '../components/campaign/HubWorldMap'
 import MapHubView from '../components/campaign/MapHub'
 import SessionsView from '../components/campaign/SessionsView'
 import CodexHub from '../components/campaign/CodexHub'
-import GameRulesPage from '../components/rules/GameRulesPage'
-import PlayersPage from '../components/PlayersPage'
+import CampaignSettingsPage from '../components/campaign/CampaignSettingsPage'
+import RulingsPage from '../components/rules/RulingsPage'
 import ModuleOffPage from '../components/ModuleOffPage'
 import {
   type HubPanelKey, HUB_PANEL_DEFAULTS, loadHubPanels, saveHubPanels, effectiveHubPanels,
@@ -86,7 +86,7 @@ function saveHubLayout(campaignId: number, layout: HubLayout) {
 // ── Campaign Detail Page ───────────────────────────────────────────────────────
 
 export default function CampaignDetailPage() {
-  const { currentCampaign, sessions, players } = useStorePick('currentCampaign', 'sessions', 'players')
+  const { currentCampaign, sessions } = useStorePick('currentCampaign', 'sessions')
   const { campaignSubView: subView, setCampaignSubView: setSubView } = useStorePick(
     'campaignSubView', 'setCampaignSubView',
   )
@@ -97,14 +97,13 @@ export default function CampaignDetailPage() {
     setHintContext(subView === 'hub' ? (mapsOn ? 'campaign-hub' : 'codex-hub') : null)
     return () => setHintContext(null)
   }, [subView, mapsOn, setHintContext])
-  // The sidebar's own list, so Players and Game Rules (and whatever a module
-  // adds there) land in the dock too.
+  // The sidebar's own list, so Rulings (and whatever a module adds there) land
+  // in the dock too.
   const nav = useSidebarNav()
   const [overview, setOverview] = useState<CampaignOverview | null>(null)
   const dockStat = (key: string): string | undefined => {
     const plural = (n: number, word: string) => (n > 0 ? `${n} ${word}${n !== 1 ? 's' : ''}` : undefined)
     if (key === 'sessions') return plural(sessions.length, 'session')
-    if (key === 'players') return plural(players.length, 'player')
     const section = NAV_ITEMS.find(i => i.view === key)
     return section ? countLabel(section, overview) : undefined
   }
@@ -157,14 +156,16 @@ export default function CampaignDetailPage() {
     return <SessionsView onBack={() => setSubView('hub')} />
   }
 
-  // Players and Game Rules are campaign pages owned by a module; a tab left on
-  // one after its module was turned off shows the placeholder, like a section.
-  if (subView === 'rules') {
-    return isOn('rules') ? <GameRulesPage onBack={() => setSubView('hub')} /> : <ModuleOffPage moduleId="rules" />
+  // Campaign settings is one page; General, Game Rules and Players are its tabs.
+  // A tab whose module is off shows the placeholder inside the page.
+  if (subView === 'settings' || subView === 'rules' || subView === 'players') {
+    return <CampaignSettingsPage tab={subView} onBack={() => setSubView('hub')} />
   }
 
-  if (subView === 'players') {
-    return isOn('players') ? <PlayersPage onBack={() => setSubView('hub')} /> : <ModuleOffPage moduleId="players" />
+  // Rulings belong to Rules & Combat; a tab left on them after the module was
+  // turned off shows the placeholder, like a section.
+  if (subView === 'rulings') {
+    return isOn('rules') ? <RulingsPage onBack={() => setSubView('hub')} /> : <ModuleOffPage moduleId="rules" />
   }
 
   // Without Maps the campaign's front page is its wiki.

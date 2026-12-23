@@ -2,6 +2,7 @@
 // Shared spell preview card — the standard way a spell is shown on hover.
 // Scrollable body + highlighted dice-damage and area/range patterns.
 import { splitSpellText } from '../../shared/spellText'
+import { useIs2024 } from '../hooks/useSpells'
 
 export type Spell = {
   name: string
@@ -27,8 +28,9 @@ export function highlightSpellText(text: string) {
     : run.text)
 }
 
-function levelLabel(level: number): string {
+function levelLabel(level: number, e24: boolean): string {
   if (level === 0) return 'Cantrip'
+  if (e24) return `Level ${level}`
   const ord = level === 1 ? '1st' : level === 2 ? '2nd' : level === 3 ? '3rd' : `${level}th`
   return `${ord}-level`
 }
@@ -40,6 +42,7 @@ export function SpellCard({ spell, x, y, onMouseEnter, onMouseLeave }: {
   onMouseEnter?: () => void
   onMouseLeave?: () => void
 }) {
+  const e24 = useIs2024()
   const estHeight = 300
   const left = Math.min(x, window.innerWidth - CARD_W - 16)
   const top = y - estHeight - 12 < 0 ? y + 16 : y - estHeight - 12
@@ -65,7 +68,7 @@ export function SpellCard({ spell, x, y, onMouseEnter, onMouseLeave }: {
           {spell.name}
         </div>
         <div style={{ fontSize: 11, color: 'var(--text-muted)', fontStyle: 'italic' }}>
-          {levelLabel(spell.level)} {spell.school}
+          {levelLabel(spell.level, e24)} {spell.school}
         </div>
       </div>
       {hasMeta && (
@@ -88,7 +91,7 @@ export function SpellCard({ spell, x, y, onMouseEnter, onMouseLeave }: {
         </div>
         {spell.higher_levels && (
           <div style={{ marginTop: 6, fontSize: 11, color: 'var(--text-muted)', fontStyle: 'italic', lineHeight: 1.4 }}>
-            <strong>At Higher Levels. </strong>{highlightSpellText(spell.higher_levels)}
+            <strong>{!e24 ? 'At Higher Levels.' : spell.level === 0 ? 'Cantrip Upgrade.' : 'Using a Higher-Level Spell Slot.'} </strong>{highlightSpellText(spell.higher_levels)}
           </div>
         )}
       </div>

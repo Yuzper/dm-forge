@@ -1,0 +1,1533 @@
+[
+ {
+  "id": "dnd2024:path-of-the-berserker",
+  "name": "Path of the Berserker",
+  "class": "dnd2024:barbarian",
+  "desc": "Channel Rage into Violent Fury.\n\nBarbarians who walk the Path of the Berserker direct their Rage primarily toward violence. Their path is one of untrammeled fury, and they thrill in the chaos of battle as they allow their Rage to seize and empower them.",
+  "levels": {
+   "3": [
+    "dnd2024:berserker-frenzy"
+   ],
+   "6": [
+    "dnd2024:berserker-mindless-rage"
+   ],
+   "10": [
+    "dnd2024:berserker-retaliation"
+   ],
+   "14": [
+    "dnd2024:berserker-intimidating-presence"
+   ]
+  },
+  "features": {
+   "dnd2024:berserker-frenzy": {
+    "id": "dnd2024:berserker-frenzy",
+    "name": "Frenzy",
+    "desc": "If you use Reckless Attack while your Rage is active, you deal extra damage to the first target you hit on your turn with a Strength-based attack. To determine the extra damage, roll a number of d6s equal to your Rage Damage bonus, and add them together. The damage has the same type as the weapon or Unarmed Strike used for the attack.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "other",
+      "summary": "While raging, with Reckless Attack: your first STR hit on your turn deals +{counter:rage_damage}d6."
+     }
+    ]
+   },
+   "dnd2024:berserker-mindless-rage": {
+    "id": "dnd2024:berserker-mindless-rage",
+    "name": "Mindless Rage",
+    "desc": "You have Immunity to the Charmed and Frightened conditions while your Rage is active. If you're Charmed or Frightened when you enter your Rage, the condition ends on you."
+   },
+   "dnd2024:berserker-retaliation": {
+    "id": "dnd2024:berserker-retaliation",
+    "name": "Retaliation",
+    "desc": "When you take damage from a creature that is within 5 feet of you, you can take a Reaction to make one melee attack against that creature, using a weapon or an Unarmed Strike.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "reaction",
+      "summary": "When a creature within 5 ft damages you: one melee attack against it."
+     }
+    ]
+   },
+   "dnd2024:berserker-intimidating-presence": {
+    "id": "dnd2024:berserker-intimidating-presence",
+    "name": "Intimidating Presence",
+    "desc": "As a Bonus Action, you can strike terror into others with your menacing presence and primal power.\n\nWhen you do so, each creature of your choice in a 30-foot Emanation originating from you must make a Wisdom saving throw (DC 8 plus your Strength modifier and Proficiency Bonus). On a failed save, a creature has the Frightened condition for 1 minute. At the end of each of the Frightened creature's turns, the creature repeats the save, ending the effect on itself on a success.\n\nOnce you use this feature, you can't use it again until you finish a Long Rest unless you expend a use of your Rage (no action required) to restore your use of it.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "bonus",
+      "summary": "Creatures you choose within 30 ft: WIS save or Frightened for 1 minute (they save again each turn). A use of Rage buys this back.",
+      "uses": "1/long rest"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "dnd2024:college-of-lore",
+  "name": "College of Lore",
+  "class": "dnd2024:bard",
+  "desc": "Plumb the Depths of Magical Knowledge.\n\nBards of the College of Lore collect spells and secrets from diverse sources, such as scholarly tomes, mystical rites, and peasant tales. The college's members gather in libraries and universities to share their lore with one another. They also meet at festivals or affairs of state, where they can expose corruption, unravel lies, and poke fun at self-important figures of authority.",
+  "levels": {
+   "3": [
+    "dnd2024:lore-bonus-proficiencies",
+    "dnd2024:lore-cutting-words"
+   ],
+   "6": [
+    "dnd2024:lore-magical-discoveries"
+   ],
+   "14": [
+    "dnd2024:lore-peerless-skill"
+   ]
+  },
+  "features": {
+   "dnd2024:lore-bonus-proficiencies": {
+    "id": "dnd2024:lore-bonus-proficiencies",
+    "name": "Bonus Proficiencies",
+    "desc": "You gain proficiency with three skills of your choice.",
+    "choice": {
+     "kind": "skill",
+     "pick": 3,
+     "from": []
+    }
+   },
+   "dnd2024:lore-cutting-words": {
+    "id": "dnd2024:lore-cutting-words",
+    "name": "Cutting Words",
+    "desc": "You learn to use your wit to supernaturally distract, confuse, and otherwise sap the confidence and competence of others. When a creature that you can see within 60 feet of yourself makes a damage roll or succeeds on an ability check or attack roll, you can take a Reaction to expend one use of your Bardic Inspiration; roll your Bardic Inspiration die, and subtract the number rolled from the creature's roll, reducing the damage or potentially turning the success into a failure.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "reaction",
+      "summary": "A creature within 60 ft makes a damage roll, or succeeds on an attack or check: spend a Bardic Inspiration and subtract the die."
+     }
+    ]
+   },
+   "dnd2024:lore-magical-discoveries": {
+    "id": "dnd2024:lore-magical-discoveries",
+    "name": "Magical Discoveries",
+    "desc": "You learn two spells of your choice. These spells can come from the Cleric, Druid, or Wizard spell list or any combination thereof (see a class's section for its spell list). A spell you choose must be a cantrip or a spell for which you have spell slots, as shown in the Bard Features table.\n\nYou always have the chosen spells prepared, and whenever you gain a Bard level, you can replace one of the spells with another spell that meets these requirements.",
+    "choice": {
+     "kind": "spell",
+     "pick": 2,
+     "filter": {
+      "classes": [
+       "dnd2024:cleric",
+       "dnd2024:druid",
+       "dnd2024:wizard"
+      ],
+      "castable": true
+     }
+    }
+   },
+   "dnd2024:lore-peerless-skill": {
+    "id": "dnd2024:lore-peerless-skill",
+    "name": "Peerless Skill",
+    "desc": "When you make an ability check or attack roll and fail, you can expend one use of Bardic Inspiration; roll the Bardic Inspiration die, and add the number rolled to the d20, potentially turning a failure into a success. On a failure, the Bardic Inspiration isn't expended.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "other",
+      "summary": "You fail a check or an attack roll: spend a Bardic Inspiration and add the die (not spent if you still fail)."
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "dnd2024:life-domain",
+  "name": "Life Domain",
+  "class": "dnd2024:cleric",
+  "desc": "Soothe the Hurts of the World.\n\nThe Life Domain focuses on the positive energy that helps sustain all life in the multiverse. Clerics who tap into this domain are masters of healing, using that life force to cure many hurts.\n\nExistence itself relies on the positive energy associated with this domain, so a Cleric of almost any religious tradition might choose it. This domain is particularly associated with agricultural deities, gods of healing or endurance, and gods of home and community. Religious orders of healing also seek the magic of this domain.",
+  "levels": {
+   "3": [
+    "dnd2024:life-disciple-of-life",
+    "dnd2024:life-domain-spells",
+    "dnd2024:life-preserve-life"
+   ],
+   "6": [
+    "dnd2024:life-blessed-healer"
+   ],
+   "17": [
+    "dnd2024:life-supreme-healing"
+   ]
+  },
+  "features": {
+   "dnd2024:life-disciple-of-life": {
+    "id": "dnd2024:life-disciple-of-life",
+    "name": "Disciple of Life",
+    "desc": "When a spell you cast with a spell slot restores Hit Points to a creature, that creature regains additional Hit Points on the turn you cast the spell. The additional Hit Points equal 2 plus the spell slot's level."
+   },
+   "dnd2024:life-domain-spells": {
+    "id": "dnd2024:life-domain-spells",
+    "name": "Life Domain Spells",
+    "desc": "Your connection to this divine domain ensures you always have certain spells ready. When you reach a Cleric level specified in the Life Domain Spells table, you thereafter always have the listed spells prepared.\n\nLife Domain Spells\n\nCleric Level | Prepared Spells\n\n3 | Aid, Bless, Cure Wounds, Lesser Restoration\n\n5 | Mass Healing Word, Revivify\n\n7 | Aura of Life, Death Ward\n\n9 | Greater Restoration, Mass Cure Wounds",
+    "hidden": true
+   },
+   "dnd2024:life-preserve-life": {
+    "id": "dnd2024:life-preserve-life",
+    "name": "Preserve Life",
+    "desc": "As a Magic action, you present your Holy Symbol and expend a use of your Channel Divinity to evoke healing energy that can restore a number of Hit Points equal to five times your Cleric level. Choose Bloodied creatures within 30 feet of yourself (which can include you), and divide those Hit Points among them. This feature can restore a creature to no more than half its Hit Point maximum.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "action",
+      "summary": "Split {level:cleric*5} HP among Bloodied creatures within 30 ft, each up to half its maximum.",
+      "uses": "Channel Divinity"
+     }
+    ]
+   },
+   "dnd2024:life-blessed-healer": {
+    "id": "dnd2024:life-blessed-healer",
+    "name": "Blessed Healer",
+    "desc": "The healing spells you cast on others heal you as well. Immediately after you cast a spell with a spell slot that restores Hit Points to one or more creatures other than yourself, you regain Hit Points equal to 2 plus the spell slot's level.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "other",
+      "summary": "When a spell cast with a slot heals someone else, you regain 2 + the slot's level HP."
+     }
+    ]
+   },
+   "dnd2024:life-supreme-healing": {
+    "id": "dnd2024:life-supreme-healing",
+    "name": "Supreme Healing",
+    "desc": "When you would normally roll one or more dice to restore Hit Points to a creature with a spell or Channel Divinity, don't roll those dice for the healing; instead use the highest number possible for each die. For example, instead of restoring 2d6 Hit Points to a creature with a spell, you restore 12."
+   }
+  },
+  "spells": [
+   {
+    "classLevel": 3,
+    "spell": "dnd2024:aid",
+    "mode": "always"
+   },
+   {
+    "classLevel": 3,
+    "spell": "dnd2024:bless",
+    "mode": "always"
+   },
+   {
+    "classLevel": 3,
+    "spell": "dnd2024:cure-wounds",
+    "mode": "always"
+   },
+   {
+    "classLevel": 3,
+    "spell": "dnd2024:lesser-restoration",
+    "mode": "always"
+   },
+   {
+    "classLevel": 5,
+    "spell": "dnd2024:mass-healing-word",
+    "mode": "always"
+   },
+   {
+    "classLevel": 5,
+    "spell": "dnd2024:revivify",
+    "mode": "always"
+   },
+   {
+    "classLevel": 7,
+    "spell": "dnd2024:aura-of-life",
+    "mode": "always"
+   },
+   {
+    "classLevel": 7,
+    "spell": "dnd2024:death-ward",
+    "mode": "always"
+   },
+   {
+    "classLevel": 9,
+    "spell": "dnd2024:greater-restoration",
+    "mode": "always"
+   },
+   {
+    "classLevel": 9,
+    "spell": "dnd2024:mass-cure-wounds",
+    "mode": "always"
+   }
+  ]
+ },
+ {
+  "id": "dnd2024:circle-of-the-land",
+  "name": "Circle of the Land",
+  "class": "dnd2024:druid",
+  "desc": "Celebrate Connection to the Natural World.\n\nThe Circle of the Land comprises mystics and sages who safeguard ancient knowledge and rites. These Druids meet within sacred circles of trees or standing stones to whisper primal secrets in Druidic. The circle's wisest members preside as the chief priests of their communities.",
+  "levels": {
+   "3": [
+    "dnd2024:land-circle-of-the-land-spells",
+    "dnd2024:land-lands-aid"
+   ],
+   "6": [
+    "dnd2024:land-natural-recovery"
+   ],
+   "10": [
+    "dnd2024:land-natures-ward"
+   ],
+   "14": [
+    "dnd2024:land-natures-sanctuary"
+   ]
+  },
+  "features": {
+   "dnd2024:land-circle-of-the-land-spells": {
+    "id": "dnd2024:land-circle-of-the-land-spells",
+    "name": "Circle of the Land Spells",
+    "desc": "Whenever you finish a Long Rest, choose one type of land: arid, polar, temperate, or tropical. Consult the table below that corresponds to the chosen type; you have the spells listed for your Druid level and lower prepared.",
+    "choice": {
+     "kind": "option",
+     "pick": 1,
+     "options": [
+      {
+       "id": "dnd2024:land-arid",
+       "name": "Arid Land",
+       "desc": "- Druid level 3: Blur, Burning Hands, Fire Bolt\n\n- Druid level 5: Fireball\n\n- Druid level 7: Blight\n\n- Druid level 9: Wall of Stone"
+      },
+      {
+       "id": "dnd2024:land-polar",
+       "name": "Polar Land",
+       "desc": "- Druid level 3: Fog Cloud, Hold Person, Ray of Frost\n\n- Druid level 5: Sleet Storm\n\n- Druid level 7: Ice Storm\n\n- Druid level 9: Cone of Cold"
+      },
+      {
+       "id": "dnd2024:land-temperate",
+       "name": "Temperate Land",
+       "desc": "- Druid level 3: Misty Step, Shocking Grasp, Sleep\n\n- Druid level 5: Lightning Bolt\n\n- Druid level 7: Freedom of Movement\n\n- Druid level 9: Tree Stride"
+      },
+      {
+       "id": "dnd2024:land-tropical",
+       "name": "Tropical Land",
+       "desc": "- Druid level 3: Acid Splash, Ray of Sickness, Web\n\n- Druid level 5: Stinking Cloud\n\n- Druid level 7: Polymorph\n\n- Druid level 9: Insect Plague"
+      }
+     ]
+    }
+   },
+   "dnd2024:land-lands-aid": {
+    "id": "dnd2024:land-lands-aid",
+    "name": "Land's Aid",
+    "desc": "As a Magic action, you can expend a use of your Wild Shape and choose a point within 60 feet of yourself. Vitality-giving flowers and life-draining thorns appear for a moment in a 10-foot-radius Sphere centered on that point. Each creature of your choice in the Sphere must make a Constitution saving throw against your spell save DC, taking 2d6 Necrotic damage on a failed save or half as much damage on a successful one. One creature of your choice in that area regains 2d6 Hit Points.\n\nThe damage and healing increase by 1d6 when you reach Druid levels 10 (3d6) and 14 (4d6).",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "action",
+      "summary": "Spend a Wild Shape: in a 10-ft radius within 60 ft, creatures you choose take {counter:lands_aid}d6 Necrotic damage (CON save, half) and one creature regains {counter:lands_aid}d6 HP."
+     }
+    ]
+   },
+   "dnd2024:land-natural-recovery": {
+    "id": "dnd2024:land-natural-recovery",
+    "name": "Natural Recovery",
+    "desc": "You can cast one of the level 1+ spells that you have prepared from your Circle Spells feature without expending a spell slot, and you must finish a Long Rest before you do so again.\n\nIn addition, when you finish a Short Rest, you can choose expended spell slots to recover. The spell slots can have a combined level that is equal to or less than half your Druid level (round up), and none of them can be level 6+. For example, if you're a level 6 Druid, you can recover up to three levels' worth of spell slots. You can recover a level 3 spell slot, a level 2 and a level 1 spell slot, or three level 1 spell slots. Once you recover spell slots with this feature, you can't do so again until you finish a Long Rest.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "other",
+      "summary": "Cast one of your prepared Circle Spells without a slot.",
+      "uses": "1/long rest"
+     },
+     {
+      "type": "action",
+      "economy": "other",
+      "summary": "On a short rest: recover spell slots totalling up to half your druid level (rounded up), none above level 5.",
+      "name": "Natural Recovery: spell slots",
+      "uses": "1/long rest"
+     }
+    ]
+   },
+   "dnd2024:land-natures-ward": {
+    "id": "dnd2024:land-natures-ward",
+    "name": "Nature's Ward",
+    "desc": "You are immune to the Poisoned condition, and you have Resistance to a damage type associated with your current land choice in the Circle Spells feature, as shown in the Nature's Ward table.\n\n- Arid: Fire\n\n- Polar: Cold\n\n- Temperate: Lightning\n\n- Tropical: Poison"
+   },
+   "dnd2024:land-natures-sanctuary": {
+    "id": "dnd2024:land-natures-sanctuary",
+    "name": "Nature's Sanctuary",
+    "desc": "As a Magic action, you can expend a use of your Wild Shape and cause spectral trees and vines to appear in a 15-foot Cube on the ground within 120 feet of yourself. They last there for 1 minute or until you have the Incapacitated condition or die. You and your allies have Half Cover while in that area, and your allies gain the current Resistance of your Nature's Ward while there.\n\nAs a Bonus Action, you can move the Cube up to 60 feet to ground within 120 feet of yourself.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "action",
+      "summary": "Spend a Wild Shape: a 15-ft Cube of spectral trees within 120 ft for 1 minute. You and allies in it have Half Cover, and allies your Nature's Ward Resistance."
+     },
+     {
+      "type": "action",
+      "economy": "bonus",
+      "summary": "Move the Cube up to 60 ft.",
+      "name": "Nature's Sanctuary: move"
+     }
+    ]
+   }
+  },
+  "spells": [
+   {
+    "classLevel": 3,
+    "spell": "dnd2024:blur",
+    "mode": "always",
+    "requires": "dnd2024:land-arid"
+   },
+   {
+    "classLevel": 3,
+    "spell": "dnd2024:burning-hands",
+    "mode": "always",
+    "requires": "dnd2024:land-arid"
+   },
+   {
+    "classLevel": 3,
+    "spell": "dnd2024:fire-bolt",
+    "mode": "always",
+    "requires": "dnd2024:land-arid"
+   },
+   {
+    "classLevel": 5,
+    "spell": "dnd2024:fireball",
+    "mode": "always",
+    "requires": "dnd2024:land-arid"
+   },
+   {
+    "classLevel": 7,
+    "spell": "dnd2024:blight",
+    "mode": "always",
+    "requires": "dnd2024:land-arid"
+   },
+   {
+    "classLevel": 9,
+    "spell": "dnd2024:wall-of-stone",
+    "mode": "always",
+    "requires": "dnd2024:land-arid"
+   },
+   {
+    "classLevel": 3,
+    "spell": "dnd2024:fog-cloud",
+    "mode": "always",
+    "requires": "dnd2024:land-polar"
+   },
+   {
+    "classLevel": 3,
+    "spell": "dnd2024:hold-person",
+    "mode": "always",
+    "requires": "dnd2024:land-polar"
+   },
+   {
+    "classLevel": 3,
+    "spell": "dnd2024:ray-of-frost",
+    "mode": "always",
+    "requires": "dnd2024:land-polar"
+   },
+   {
+    "classLevel": 5,
+    "spell": "dnd2024:sleet-storm",
+    "mode": "always",
+    "requires": "dnd2024:land-polar"
+   },
+   {
+    "classLevel": 7,
+    "spell": "dnd2024:ice-storm",
+    "mode": "always",
+    "requires": "dnd2024:land-polar"
+   },
+   {
+    "classLevel": 9,
+    "spell": "dnd2024:cone-of-cold",
+    "mode": "always",
+    "requires": "dnd2024:land-polar"
+   },
+   {
+    "classLevel": 3,
+    "spell": "dnd2024:misty-step",
+    "mode": "always",
+    "requires": "dnd2024:land-temperate"
+   },
+   {
+    "classLevel": 3,
+    "spell": "dnd2024:shocking-grasp",
+    "mode": "always",
+    "requires": "dnd2024:land-temperate"
+   },
+   {
+    "classLevel": 3,
+    "spell": "dnd2024:sleep",
+    "mode": "always",
+    "requires": "dnd2024:land-temperate"
+   },
+   {
+    "classLevel": 5,
+    "spell": "dnd2024:lightning-bolt",
+    "mode": "always",
+    "requires": "dnd2024:land-temperate"
+   },
+   {
+    "classLevel": 7,
+    "spell": "dnd2024:freedom-of-movement",
+    "mode": "always",
+    "requires": "dnd2024:land-temperate"
+   },
+   {
+    "classLevel": 9,
+    "spell": "dnd2024:tree-stride",
+    "mode": "always",
+    "requires": "dnd2024:land-temperate"
+   },
+   {
+    "classLevel": 3,
+    "spell": "dnd2024:acid-splash",
+    "mode": "always",
+    "requires": "dnd2024:land-tropical"
+   },
+   {
+    "classLevel": 3,
+    "spell": "dnd2024:ray-of-sickness",
+    "mode": "always",
+    "requires": "dnd2024:land-tropical"
+   },
+   {
+    "classLevel": 3,
+    "spell": "dnd2024:web",
+    "mode": "always",
+    "requires": "dnd2024:land-tropical"
+   },
+   {
+    "classLevel": 5,
+    "spell": "dnd2024:stinking-cloud",
+    "mode": "always",
+    "requires": "dnd2024:land-tropical"
+   },
+   {
+    "classLevel": 7,
+    "spell": "dnd2024:polymorph",
+    "mode": "always",
+    "requires": "dnd2024:land-tropical"
+   },
+   {
+    "classLevel": 9,
+    "spell": "dnd2024:insect-plague",
+    "mode": "always",
+    "requires": "dnd2024:land-tropical"
+   }
+  ]
+ },
+ {
+  "id": "dnd2024:champion",
+  "name": "Champion",
+  "class": "dnd2024:fighter",
+  "desc": "Pursue Physical Excellence in Combat.\n\nA Champion focuses on the development of martial prowess in a relentless pursuit of victory. Champions combine rigorous training with physical excellence to deal devastating blows, withstand peril, and garner glory. Whether in athletic contests or bloody battle, Champions strive for the crown of the victor.",
+  "levels": {
+   "3": [
+    "dnd2024:champion-improved-critical",
+    "dnd2024:champion-remarkable-athlete"
+   ],
+   "7": [
+    "dnd2024:champion-additional-fighting-style"
+   ],
+   "10": [
+    "dnd2024:champion-heroic-warrior"
+   ],
+   "15": [
+    "dnd2024:champion-superior-critical"
+   ],
+   "18": [
+    "dnd2024:champion-survivor"
+   ]
+  },
+  "features": {
+   "dnd2024:champion-improved-critical": {
+    "id": "dnd2024:champion-improved-critical",
+    "name": "Improved Critical",
+    "desc": "Your attack rolls with weapons and Unarmed Strikes can score a Critical Hit on a roll of 19 or 20 on the d20."
+   },
+   "dnd2024:champion-remarkable-athlete": {
+    "id": "dnd2024:champion-remarkable-athlete",
+    "name": "Remarkable Athlete",
+    "desc": "Thanks to your athleticism, you have Advantage on Initiative rolls and Strength (Athletics) checks.\n\nIn addition, immediately after you score a Critical Hit, you can move up to half your Speed without provoking Opportunity Attacks.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "other",
+      "summary": "After a Critical Hit: move up to half your Speed without provoking Opportunity Attacks."
+     }
+    ]
+   },
+   "dnd2024:champion-additional-fighting-style": {
+    "id": "dnd2024:champion-additional-fighting-style",
+    "name": "Additional Fighting Style",
+    "desc": "You gain another Fighting Style feat of your choice.",
+    "choice": {
+     "kind": "feat",
+     "pick": 1,
+     "category": "fighting-style"
+    }
+   },
+   "dnd2024:champion-heroic-warrior": {
+    "id": "dnd2024:champion-heroic-warrior",
+    "name": "Heroic Warrior",
+    "desc": "The thrill of battle drives you toward victory. During combat, you can give yourself Heroic Inspiration whenever you start your turn without it.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "other",
+      "summary": "In combat, at the start of a turn without Heroic Inspiration: give it to yourself."
+     }
+    ]
+   },
+   "dnd2024:champion-superior-critical": {
+    "id": "dnd2024:champion-superior-critical",
+    "name": "Superior Critical",
+    "desc": "Your attack rolls with weapons and Unarmed Strikes can now score a Critical Hit on a roll of 18-20 on the d20.",
+    "replaces": [
+     "dnd2024:champion-improved-critical"
+    ]
+   },
+   "dnd2024:champion-survivor": {
+    "id": "dnd2024:champion-survivor",
+    "name": "Survivor",
+    "desc": "You attain the pinnacle of resilience in battle, giving you these benefits.\n\nDefy Death. You have Advantage on Death Saving Throws. Moreover, when you roll 18-20 on a Death Saving Throw, you gain the benefit of rolling a 20 on it.\n\nHeroic Rally. At the start of each of your turns, you regain Hit Points equal to 5 plus your Constitution modifier if you are Bloodied and have at least 1 Hit Point.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "other",
+      "summary": "At the start of your turn, Bloodied with at least 1 HP: regain 5 + your CON modifier HP.",
+      "name": "Heroic Rally"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "dnd2024:warrior-of-the-open-hand",
+  "name": "Warrior of the Open Hand",
+  "class": "dnd2024:monk",
+  "desc": "Master Unarmed Combat Techniques.\n\nWarriors of the Open Hand are masters of unarmed combat. They learn techniques to push and trip their opponents and manipulate their own energy to protect themselves from harm.",
+  "levels": {
+   "3": [
+    "dnd2024:open-hand-technique"
+   ],
+   "6": [
+    "dnd2024:open-hand-wholeness-of-body"
+   ],
+   "11": [
+    "dnd2024:open-hand-fleet-step"
+   ],
+   "17": [
+    "dnd2024:open-hand-quivering-palm"
+   ]
+  },
+  "features": {
+   "dnd2024:open-hand-technique": {
+    "id": "dnd2024:open-hand-technique",
+    "name": "Open Hand Technique",
+    "desc": "Whenever you hit a creature with an attack granted by your Flurry of Blows, you can impose one of the following effects on that target.\n\nAddle. The target can't make Opportunity Attacks until the start of its next turn.\n\nPush. The target must succeed on a Strength saving throw or be pushed up to 15 feet away from you.\n\nTopple. The target must succeed on a Dexterity saving throw or have the Prone condition.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "other",
+      "summary": "Each Flurry of Blows hit: no Opportunity Attacks until its next turn, or a STR save against being pushed 15 ft, or a DEX save against Prone."
+     }
+    ]
+   },
+   "dnd2024:open-hand-wholeness-of-body": {
+    "id": "dnd2024:open-hand-wholeness-of-body",
+    "name": "Wholeness of Body",
+    "desc": "You gain the ability to heal yourself. As a Bonus Action, you can roll your Martial Arts die. You regain a number of Hit Points equal to the number rolled plus your Wisdom modifier (minimum of 1 Hit Point regained).\n\nYou can use this feature a number of times equal to your Wisdom modifier (minimum of once), and you regain all expended uses when you finish a Long Rest.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "bonus",
+      "summary": "Regain 1d{counter:martial_arts_die} + your WIS modifier HP.",
+      "uses": "{mod:wis}/long rest"
+     }
+    ]
+   },
+   "dnd2024:open-hand-fleet-step": {
+    "id": "dnd2024:open-hand-fleet-step",
+    "name": "Fleet Step",
+    "desc": "When you take a Bonus Action other than Step of the Wind, you can also use Step of the Wind immediately after that Bonus Action.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "other",
+      "summary": "After any other Bonus Action: also use Step of the Wind."
+     }
+    ]
+   },
+   "dnd2024:open-hand-quivering-palm": {
+    "id": "dnd2024:open-hand-quivering-palm",
+    "name": "Quivering Palm",
+    "desc": "You gain the ability to set up lethal vibrations in someone's body. When you hit a creature with an Unarmed Strike, you can expend 4 Focus Points to start these imperceptible vibrations, which last for a number of days equal to your Monk level. The vibrations are harmless unless you take an action to end them. Alternatively, when you take the Attack action on your turn, you can forgo one of the attacks to end the vibrations. To end them, you and the target must be on the same plane of existence. When you end them, the target must make a Constitution saving throw, taking 10d12 Force damage on a failed save or half as much damage on a successful one.\n\nYou can have only one creature under the effect of this feature at a time. You can end the vibrations harmlessly (no action required).",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "other",
+      "summary": "On an Unarmed Strike hit: set up vibrations for {level:monk} days. End them with an action, or in place of one attack: CON save, 10d12 Force damage, half on a success.",
+      "uses": "4 Focus Points"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "dnd2024:oath-of-devotion",
+  "name": "Oath of Devotion",
+  "class": "dnd2024:paladin",
+  "desc": "Uphold the Ideals of Justice and Order.\n\nThe Oath of Devotion binds Paladins to the ideals of justice and order. These Paladins meet the archetype of the knight in shining armor. They hold themselves to the highest standards of conduct, and some-for better or worse-hold the rest of the world to the same standards.\n\nMany who swear this oath are devoted to gods of law and good and use their gods' tenets as the measure of personal devotion. Others hold angels as their ideals and incorporate images of angelic wings into their helmets or coats of arms.\n\nThese paladins share the following tenets:\n\n- Let your word be your promise.\n\n- Protect the weak and never fear to act.\n\n- Let your honorable deeds be an example.",
+  "levels": {
+   "3": [
+    "dnd2024:devotion-oath-of-devotion-spells",
+    "dnd2024:devotion-sacred-weapon"
+   ],
+   "7": [
+    "dnd2024:devotion-aura-of-devotion"
+   ],
+   "15": [
+    "dnd2024:devotion-smite-of-protection"
+   ],
+   "20": [
+    "dnd2024:devotion-holy-nimbus"
+   ]
+  },
+  "features": {
+   "dnd2024:devotion-oath-of-devotion-spells": {
+    "id": "dnd2024:devotion-oath-of-devotion-spells",
+    "name": "Oath of Devotion Spells",
+    "desc": "The magic of your oath ensures you always have certain spells ready; when you reach a Paladin level specified in the Oath of Devotion Spells table, you thereafter always have the listed spells prepared.",
+    "hidden": true
+   },
+   "dnd2024:devotion-sacred-weapon": {
+    "id": "dnd2024:devotion-sacred-weapon",
+    "name": "Sacred Weapon",
+    "desc": "When you take the Attack action, you can expend one use of your Channel Divinity to imbue one Melee weapon that you are holding with positive energy. For 10 minutes or until you use this feature again, you add your Charisma modifier to attack rolls you make with that weapon (minimum bonus of +1), and each time you hit with it, you cause it to deal its normal damage type or Radiant damage.\n\nThe weapon also emits Bright Light in a 20-foot radius and Dim Light 20 feet beyond that.\n\nYou can end this effect early (no action required). This effect also ends if you aren't carrying the weapon.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "other",
+      "summary": "With the Attack action: for 10 minutes one Melee weapon adds +{mod:cha} to attack rolls, can deal Radiant damage and sheds light.",
+      "uses": "Channel Divinity"
+     }
+    ]
+   },
+   "dnd2024:devotion-aura-of-devotion": {
+    "id": "dnd2024:devotion-aura-of-devotion",
+    "name": "Aura of Devotion",
+    "desc": "You and your allies have Immunity to the Charmed condition while in your Aura of Protection. If a Charmed ally enters the aura, that condition has no effect on that ally while there."
+   },
+   "dnd2024:devotion-smite-of-protection": {
+    "id": "dnd2024:devotion-smite-of-protection",
+    "name": "Smite of Protection",
+    "desc": "Your magical smite now radiates protective energy. Whenever you cast Divine Smite, you and your allies have Half Cover while in your Aura of Protection.\n\nThe aura has this benefit until the start of your next turn.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "other",
+      "summary": "When you cast Divine Smite: you and allies in your aura have Half Cover until your next turn."
+     }
+    ]
+   },
+   "dnd2024:devotion-holy-nimbus": {
+    "id": "dnd2024:devotion-holy-nimbus",
+    "name": "Holy Nimbus",
+    "desc": "As a Bonus Action, you can imbue your Aura of Protection with holy power, granting the benefits below for 10 minutes or until you end them (no action required). Once you use this feature, you can't use it again until you finish a Long Rest. You can also restore your use of it by expending a level 5 spell slot (no action required).\n\nHoly Ward. You have Advantage on any saving throw you are forced to make by a Fiend or an Undead.\n\nRadiant Damage. Whenever an enemy starts its turn in the aura, that creature takes Radiant damage equal to your Charisma modifier plus your Proficiency Bonus.\n\nSunlight. The aura is filled with Bright Light that is sunlight.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "bonus",
+      "summary": "For 10 minutes: Advantage on saves against Fiends and Undead, enemies starting their turn in your aura take {mod:cha} + {prof} Radiant damage, and it shines as sunlight. A level 5 slot buys it back.",
+      "uses": "1/long rest"
+     }
+    ]
+   }
+  },
+  "spells": [
+   {
+    "classLevel": 3,
+    "spell": "dnd2024:protection-from-evil-and-good",
+    "mode": "always"
+   },
+   {
+    "classLevel": 3,
+    "spell": "dnd2024:shield-of-faith",
+    "mode": "always"
+   },
+   {
+    "classLevel": 5,
+    "spell": "dnd2024:aid",
+    "mode": "always"
+   },
+   {
+    "classLevel": 5,
+    "spell": "dnd2024:zone-of-truth",
+    "mode": "always"
+   },
+   {
+    "classLevel": 9,
+    "spell": "dnd2024:beacon-of-hope",
+    "mode": "always"
+   },
+   {
+    "classLevel": 9,
+    "spell": "dnd2024:dispel-magic",
+    "mode": "always"
+   },
+   {
+    "classLevel": 13,
+    "spell": "dnd2024:freedom-of-movement",
+    "mode": "always"
+   },
+   {
+    "classLevel": 13,
+    "spell": "dnd2024:guardian-of-faith",
+    "mode": "always"
+   },
+   {
+    "classLevel": 17,
+    "spell": "dnd2024:commune",
+    "mode": "always"
+   },
+   {
+    "classLevel": 17,
+    "spell": "dnd2024:flame-strike",
+    "mode": "always"
+   }
+  ]
+ },
+ {
+  "id": "dnd2024:hunter",
+  "name": "Hunter",
+  "class": "dnd2024:ranger",
+  "desc": "Protect Nature and People from Destruction.\n\nYou stalk prey in the wilds and elsewhere, using your abilities as a Hunter to protect nature and people everywhere from forces that would destroy them.",
+  "levels": {
+   "3": [
+    "dnd2024:hunter-hunters-lore",
+    "dnd2024:hunter-hunters-prey"
+   ],
+   "7": [
+    "dnd2024:hunter-defensive-tactics"
+   ],
+   "11": [
+    "dnd2024:hunter-superior-hunters-prey"
+   ],
+   "15": [
+    "dnd2024:hunter-superior-hunters-defense"
+   ]
+  },
+  "features": {
+   "dnd2024:hunter-hunters-lore": {
+    "id": "dnd2024:hunter-hunters-lore",
+    "name": "Hunter's Lore",
+    "desc": "You can call on the forces of nature to reveal certain strengths and weaknesses of your prey. While a creature is marked by your Hunter's Mark, you know whether that creature has any Immunities, Resistances, or Vulnerabilities, and if the creature has any, you know what they are."
+   },
+   "dnd2024:hunter-hunters-prey": {
+    "id": "dnd2024:hunter-hunters-prey",
+    "name": "Hunter's Prey",
+    "desc": "You gain one of the following feature options of your choice. Whenever you finish a Short or Long Rest, you can replace the chosen option with the other one.\n\nColossus Slayer. Your tenacity can wear down even the most resilient foes. When you hit a creature with a weapon, the weapon deals an extra 1d8 damage to the target if it's missing any of its Hit Points. You can deal this extra damage only once per turn.\n\nHorde Breaker. Once on each of your turns when you make an attack with a weapon, you can make another attack with the same weapon against a different creature that is within 5 feet of the original target, that is within the weapon's range, and that you haven't attacked this turn.",
+    "choice": {
+     "kind": "option",
+     "pick": 1,
+     "options": [
+      {
+       "id": "dnd2024:hunter-colossus-slayer",
+       "name": "Colossus Slayer",
+       "desc": "Your tenacity can wear down even the most resilient foes. When you hit a creature with a weapon, the weapon deals an extra 1d8 damage to the target if it's missing any of its Hit Points. You can deal this extra damage only once per turn.",
+       "grants": [
+        {
+         "type": "action",
+         "economy": "other",
+         "summary": "Once per turn, a weapon hit deals +1d8 damage to a target that's missing Hit Points."
+        }
+       ]
+      },
+      {
+       "id": "dnd2024:hunter-horde-breaker",
+       "name": "Horde Breaker",
+       "desc": "Once on each of your turns when you make an attack with a weapon, you can make another attack with the same weapon against a different creature that is within 5 feet of the original target, that is within the weapon's range, and that you haven't attacked this turn.",
+       "grants": [
+        {
+         "type": "action",
+         "economy": "other",
+         "summary": "Once on your turn when you attack with a weapon: attack a different creature within 5 ft of the target with it too."
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "dnd2024:hunter-defensive-tactics": {
+    "id": "dnd2024:hunter-defensive-tactics",
+    "name": "Defensive Tactics",
+    "desc": "You gain one of the following feature options of your choice. Whenever you finish a Short or Long Rest, you can replace the chosen option with the other one.\n\nEscape the Horde. Opportunity Attacks have Disadvantage against you.\n\nMultiattack Defense. When a creature hits you with an attack roll, that creature has Disadvantage on all other attack rolls against you this turn.",
+    "choice": {
+     "kind": "option",
+     "pick": 1,
+     "options": [
+      {
+       "id": "dnd2024:hunter-escape-the-horde",
+       "name": "Escape the Horde",
+       "desc": "Opportunity Attacks have Disadvantage against you."
+      },
+      {
+       "id": "dnd2024:hunter-multiattack-defense",
+       "name": "Multiattack Defense",
+       "desc": "When a creature hits you with an attack roll, that creature has Disadvantage on all other attack rolls against you this turn."
+      }
+     ]
+    }
+   },
+   "dnd2024:hunter-superior-hunters-prey": {
+    "id": "dnd2024:hunter-superior-hunters-prey",
+    "name": "Superior Hunter's Prey",
+    "desc": "Once per turn when you deal damage to a creature marked by your Hunter's Mark, you can also deal that spell's extra damage to a different creature that you can see within 30 feet of the first creature.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "other",
+      "summary": "Once per turn, when you damage your Hunter's Mark target: deal the mark's extra damage to another creature within 30 ft of it."
+     }
+    ]
+   },
+   "dnd2024:hunter-superior-hunters-defense": {
+    "id": "dnd2024:hunter-superior-hunters-defense",
+    "name": "Superior Hunter's Defense",
+    "desc": "When you take damage, you can take a Reaction to give yourself Resistance to that damage and any other damage of the same type until the end of the current turn.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "reaction",
+      "summary": "When you take damage: Resistance to it, and to that damage type until the end of the turn."
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "dnd2024:thief",
+  "name": "Thief",
+  "class": "dnd2024:rogue",
+  "desc": "Hunt for Treasure as a Classic Adventurer.\n\nA mix of burglar, treasure hunter, and explorer, you are the epitome of an adventurer. In addition to improving your agility and stealth, you gain abilities useful for delving into ruins and getting maximum benefit from the magic items you find there.",
+  "levels": {
+   "3": [
+    "dnd2024:thief-fast-hands",
+    "dnd2024:thief-second-story-work"
+   ],
+   "9": [
+    "dnd2024:thief-supreme-sneak"
+   ],
+   "13": [
+    "dnd2024:thief-use-magic-device"
+   ],
+   "17": [
+    "dnd2024:thief-thiefs-reflexes"
+   ]
+  },
+  "features": {
+   "dnd2024:thief-fast-hands": {
+    "id": "dnd2024:thief-fast-hands",
+    "name": "Fast Hands",
+    "desc": "As a Bonus Action, you can do one of the following.\n\nSleight of Hand. Make a Dexterity (Sleight of Hand) check to pick a lock or disarm a trap with Thieves' Tools or to pick a pocket.\n\nUse an Object. Take the Utilize action, or take the Magic action to use a magic item that requires that action.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "bonus",
+      "summary": "Sleight of Hand to pick a lock, disarm a trap or pick a pocket; or Utilize; or the Magic action with a magic item."
+     }
+    ]
+   },
+   "dnd2024:thief-second-story-work": {
+    "id": "dnd2024:thief-second-story-work",
+    "name": "Second-Story Work",
+    "desc": "You've trained to get into especially hard-to-reach places, granting you these benefits.\n\nClimber. You gain a Climb Speed equal to your Speed.\n\nJumper. You can determine your jump distance using your Dexterity rather than your Strength."
+   },
+   "dnd2024:thief-supreme-sneak": {
+    "id": "dnd2024:thief-supreme-sneak",
+    "name": "Supreme Sneak",
+    "desc": "You gain the following Cunning Strike option.\n\nStealth Attack (Cost: 1d6). If you have the Hide action's Invisible condition, this attack doesn't end that condition on you if you end the turn behind Three-Quarters Cover or Total Cover.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "other",
+      "summary": "Cunning Strike, Stealth Attack (1d6): the attack doesn't end your hiding if you end the turn behind Three-Quarters or Total Cover.",
+      "name": "Stealth Attack"
+     }
+    ]
+   },
+   "dnd2024:thief-use-magic-device": {
+    "id": "dnd2024:thief-use-magic-device",
+    "name": "Use Magic Device",
+    "desc": "You've learned how to maximize use of magic items, granting you the following benefits.\n\nAttunement. You can attune to up to four magic items at once.\n\nCharges. Whenever you use a magic item property that expends charges, roll 1d6. On a roll of 6, you use the property without expending the charges.\n\nScrolls. You can use any Spell Scroll, using Intelligence as your spellcasting ability for the spell. If the spell is a cantrip or a level 1 spell, you can cast it reliably.\n\nIf the scroll contains a higher-level spell, you must first succeed on an Intelligence (Arcana) check (DC 10 plus the spell's level). On a successful check, you cast the spell from the scroll. On a failed check, the scroll disintegrates."
+   },
+   "dnd2024:thief-thiefs-reflexes": {
+    "id": "dnd2024:thief-thiefs-reflexes",
+    "name": "Thief's Reflexes",
+    "desc": "You are adept at laying ambushes and quickly escaping danger. You can take two turns during the first round of any combat. You take your first turn at your normal Initiative and your second turn at your Initiative minus 10."
+   }
+  }
+ },
+ {
+  "id": "dnd2024:draconic-sorcery",
+  "name": "Draconic Sorcery",
+  "class": "dnd2024:sorcerer",
+  "desc": "Breathe the Magic of Dragons.\n\nYour innate magic comes from the gift of a dragon. Perhaps an ancient dragon facing death bequeathed some of its magical power to you or your ancestor. You might have absorbed magic from a site infused with dragons' power. Or perhaps you handled a treasure taken from a dragon's hoard that was steeped in draconic power. Or you might have a dragon for an ancestor.",
+  "levels": {
+   "3": [
+    "dnd2024:draconic-sorcery-draconic-resilience",
+    "dnd2024:draconic-sorcery-draconic-spells"
+   ],
+   "6": [
+    "dnd2024:draconic-sorcery-elemental-affinity"
+   ],
+   "14": [
+    "dnd2024:draconic-sorcery-dragon-wings"
+   ],
+   "18": [
+    "dnd2024:draconic-sorcery-dragon-companion"
+   ]
+  },
+  "features": {
+   "dnd2024:draconic-sorcery-draconic-resilience": {
+    "id": "dnd2024:draconic-sorcery-draconic-resilience",
+    "name": "Draconic Resilience",
+    "desc": "The magic in your body manifests physical traits of your draconic gift. Your Hit Point maximum increases by 3, and it increases by 1 whenever you gain another Sorcerer level.\n\nParts of you are also covered by dragon-like scales. While you aren't wearing armor, your base Armor Class equals 10 plus your Dexterity and Charisma modifiers.",
+    "grants": [
+     {
+      "type": "hpPerLevel",
+      "value": 1,
+      "class": true
+     }
+    ]
+   },
+   "dnd2024:draconic-sorcery-draconic-spells": {
+    "id": "dnd2024:draconic-sorcery-draconic-spells",
+    "name": "Draconic Spells",
+    "desc": "When you reach a Sorcerer level specified in the Draconic Spells table, you thereafter always have the listed spells prepared.",
+    "hidden": true
+   },
+   "dnd2024:draconic-sorcery-elemental-affinity": {
+    "id": "dnd2024:draconic-sorcery-elemental-affinity",
+    "name": "Elemental Affinity",
+    "desc": "Your draconic magic has an affinity with a damage type associated with dragons. Choose one of those types: Acid, Cold, Fire, Lightning, or Poison.\n\nYou have Resistance to that damage type, and when you cast a spell that deals damage of that type, you can add your Charisma modifier to one damage roll of that spell.",
+    "choice": {
+     "kind": "option",
+     "pick": 1,
+     "options": [
+      {
+       "id": "dnd2024:elemental-affinity-acid",
+       "name": "Acid",
+       "desc": "You have Resistance to Acid damage, and add your Charisma modifier to one damage roll of a spell that deals it."
+      },
+      {
+       "id": "dnd2024:elemental-affinity-cold",
+       "name": "Cold",
+       "desc": "You have Resistance to Cold damage, and add your Charisma modifier to one damage roll of a spell that deals it."
+      },
+      {
+       "id": "dnd2024:elemental-affinity-fire",
+       "name": "Fire",
+       "desc": "You have Resistance to Fire damage, and add your Charisma modifier to one damage roll of a spell that deals it."
+      },
+      {
+       "id": "dnd2024:elemental-affinity-lightning",
+       "name": "Lightning",
+       "desc": "You have Resistance to Lightning damage, and add your Charisma modifier to one damage roll of a spell that deals it."
+      },
+      {
+       "id": "dnd2024:elemental-affinity-poison",
+       "name": "Poison",
+       "desc": "You have Resistance to Poison damage, and add your Charisma modifier to one damage roll of a spell that deals it."
+      }
+     ]
+    }
+   },
+   "dnd2024:draconic-sorcery-dragon-wings": {
+    "id": "dnd2024:draconic-sorcery-dragon-wings",
+    "name": "Dragon Wings",
+    "desc": "As a Bonus Action, you can cause draconic wings to appear on your back. The wings last for 1 hour or until you dismiss them (no action required). For the duration, you have a Fly Speed of 60 feet.\n\nOnce you use this feature, you can't use it again until you finish a Long Rest unless you spend 3 Sorcery Points (no action required) to restore your use of it.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "bonus",
+      "summary": "For 1 hour: a Fly Speed of 60 ft. 3 Sorcery Points buy it back.",
+      "uses": "1/long rest"
+     }
+    ]
+   },
+   "dnd2024:draconic-sorcery-dragon-companion": {
+    "id": "dnd2024:draconic-sorcery-dragon-companion",
+    "name": "Dragon Companion",
+    "desc": "You can cast Summon Dragon without a Material component. You can also cast it once without a spell slot, and you regain the ability to cast it in this way when you finish a Long Rest.\n\nWhenever you start casting the spell, you can modify it so that it doesn't require Concentration. If you do so, the spell's duration becomes 1 minute for that casting.",
+    "grants": [
+     {
+      "type": "resource",
+      "name": "Summon Dragon without a slot",
+      "max": "1",
+      "per": "long rest",
+      "note": "No Material component; you can drop the Concentration for a 1-minute duration."
+     }
+    ]
+   }
+  },
+  "spells": [
+   {
+    "classLevel": 3,
+    "spell": "dnd2024:alter-self",
+    "mode": "always"
+   },
+   {
+    "classLevel": 3,
+    "spell": "dnd2024:chromatic-orb",
+    "mode": "always"
+   },
+   {
+    "classLevel": 3,
+    "spell": "dnd2024:command",
+    "mode": "always"
+   },
+   {
+    "classLevel": 3,
+    "spell": "dnd2024:dragons-breath",
+    "mode": "always"
+   },
+   {
+    "classLevel": 5,
+    "spell": "dnd2024:fear",
+    "mode": "always"
+   },
+   {
+    "classLevel": 5,
+    "spell": "dnd2024:fly",
+    "mode": "always"
+   },
+   {
+    "classLevel": 7,
+    "spell": "dnd2024:arcane-eye",
+    "mode": "always"
+   },
+   {
+    "classLevel": 7,
+    "spell": "dnd2024:charm-monster",
+    "mode": "always"
+   },
+   {
+    "classLevel": 9,
+    "spell": "dnd2024:legend-lore",
+    "mode": "always"
+   },
+   {
+    "classLevel": 9,
+    "spell": "dnd2024:summon-dragon",
+    "mode": "always"
+   }
+  ]
+ },
+ {
+  "id": "dnd2024:fiend-patron",
+  "name": "Fiend Patron",
+  "class": "dnd2024:warlock",
+  "desc": "Make a Deal with the Lower Planes.\n\nYour pact draws on the Lower Planes, the realms of perdition. You might forge a bargain with a demon lord, an archdevil, or another fiend that is especially mighty. That patron's aims are evil-the corruption or destruction of all things, ultimately including you-and your path is defined by the extent to which you strive against those aims.",
+  "levels": {
+   "3": [
+    "dnd2024:fiend-patron-dark-ones-blessing",
+    "dnd2024:fiend-patron-fiend-spells"
+   ],
+   "6": [
+    "dnd2024:fiend-patron-dark-ones-own-luck"
+   ],
+   "10": [
+    "dnd2024:fiend-patron-fiendish-resilience"
+   ],
+   "14": [
+    "dnd2024:fiend-patron-hurl-through-hell"
+   ]
+  },
+  "features": {
+   "dnd2024:fiend-patron-dark-ones-blessing": {
+    "id": "dnd2024:fiend-patron-dark-ones-blessing",
+    "name": "Dark One's Blessing",
+    "desc": "When you reduce an enemy to 0 Hit Points, you gain Temporary Hit Points equal to your Charisma modifier plus your Warlock level (minimum of 1 Temporary Hit Point). You also gain this benefit if someone else reduces an enemy within 10 feet of you to 0 Hit Points.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "other",
+      "summary": "You reduce an enemy to 0 HP, or someone does within 10 ft of you: gain {mod:cha} + {level:warlock} Temporary HP."
+     }
+    ]
+   },
+   "dnd2024:fiend-patron-fiend-spells": {
+    "id": "dnd2024:fiend-patron-fiend-spells",
+    "name": "Fiend Spells",
+    "desc": "The magic of your patron ensures you always have certain spells ready; when you reach a Warlock level specified in the Fiend Spells table, you thereafter always have the listed spells prepared.",
+    "hidden": true
+   },
+   "dnd2024:fiend-patron-dark-ones-own-luck": {
+    "id": "dnd2024:fiend-patron-dark-ones-own-luck",
+    "name": "Dark One's Own Luck",
+    "desc": "You can call on your fiendish patron to alter fate in your favor. When you make an ability check or a saving throw, you can use this feature to add 1d10 to your roll. You can do so after seeing the roll but before any of the roll's effects occur.\n\nYou can use this feature a number of times equal to your Charisma modifier (minimum of once), but you can use it no more than once per roll. You regain all expended uses when you finish a Long Rest.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "other",
+      "summary": "Add 1d10 to an ability check or save, after seeing the roll.",
+      "uses": "{mod:cha}/long rest"
+     }
+    ]
+   },
+   "dnd2024:fiend-patron-fiendish-resilience": {
+    "id": "dnd2024:fiend-patron-fiendish-resilience",
+    "name": "Fiendish Resilience",
+    "desc": "Choose one damage type, other than Force, whenever you finish a Short or Long Rest. You have Resistance to that damage type until you choose a different one with this feature.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "other",
+      "summary": "After a short or long rest: choose a damage type other than Force to have Resistance to."
+     }
+    ]
+   },
+   "dnd2024:fiend-patron-hurl-through-hell": {
+    "id": "dnd2024:fiend-patron-hurl-through-hell",
+    "name": "Hurl Through Hell",
+    "desc": "Once per turn when you hit a creature with an attack roll, you can try to instantly transport the target through the Lower Planes. The target must succeed on a Charisma saving throw against your spell save DC, or the target disappears and hurtles through a nightmare landscape. The target takes 8d10 Psychic damage if it isn't a Fiend, and it has the Incapacitated condition until the end of your next turn, when it returns to the space it previously occupied or the nearest unoccupied space.\n\nOnce you use this feature, you can't use it again until you finish a Long Rest unless you expend a Pact Magic spell slot (no action required) to restore your use of it.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "other",
+      "summary": "Once per turn when you hit: CHA save, or the target vanishes until the end of your next turn, Incapacitated, taking 8d10 Psychic damage if it isn't a Fiend. A Pact Magic slot buys it back.",
+      "uses": "1/long rest"
+     }
+    ]
+   }
+  },
+  "spells": [
+   {
+    "classLevel": 3,
+    "spell": "dnd2024:burning-hands",
+    "mode": "always"
+   },
+   {
+    "classLevel": 3,
+    "spell": "dnd2024:command",
+    "mode": "always"
+   },
+   {
+    "classLevel": 3,
+    "spell": "dnd2024:scorching-ray",
+    "mode": "always"
+   },
+   {
+    "classLevel": 3,
+    "spell": "dnd2024:suggestion",
+    "mode": "always"
+   },
+   {
+    "classLevel": 5,
+    "spell": "dnd2024:fireball",
+    "mode": "always"
+   },
+   {
+    "classLevel": 5,
+    "spell": "dnd2024:stinking-cloud",
+    "mode": "always"
+   },
+   {
+    "classLevel": 7,
+    "spell": "dnd2024:fire-shield",
+    "mode": "always"
+   },
+   {
+    "classLevel": 7,
+    "spell": "dnd2024:wall-of-fire",
+    "mode": "always"
+   },
+   {
+    "classLevel": 9,
+    "spell": "dnd2024:geas",
+    "mode": "always"
+   },
+   {
+    "classLevel": 9,
+    "spell": "dnd2024:insect-plague",
+    "mode": "always"
+   }
+  ]
+ },
+ {
+  "id": "dnd2024:evoker",
+  "name": "Evoker",
+  "class": "dnd2024:wizard",
+  "desc": "Create Explosive Elemental Effects.\n\nYour studies focus on magic that creates powerful elemental effects such as bitter cold, searing flame, rolling thunder, crackling lightning, and burning acid. Some Evokers find employment in military forces, serving as artillery to blast armies from afar. Others use their power to protect others, while some seek their own gain.",
+  "levels": {
+   "3": [
+    "dnd2024:evoker-evocation-savant",
+    "dnd2024:evoker-potent-cantrip"
+   ],
+   "5": [
+    "dnd2024:evoker-evocation-savant-5"
+   ],
+   "6": [
+    "dnd2024:evoker-sculpt-spells"
+   ],
+   "7": [
+    "dnd2024:evoker-evocation-savant-7"
+   ],
+   "9": [
+    "dnd2024:evoker-evocation-savant-9"
+   ],
+   "10": [
+    "dnd2024:evoker-empowered-evocation"
+   ],
+   "11": [
+    "dnd2024:evoker-evocation-savant-11"
+   ],
+   "13": [
+    "dnd2024:evoker-evocation-savant-13"
+   ],
+   "14": [
+    "dnd2024:evoker-overchannel"
+   ],
+   "15": [
+    "dnd2024:evoker-evocation-savant-15"
+   ],
+   "17": [
+    "dnd2024:evoker-evocation-savant-17"
+   ]
+  },
+  "features": {
+   "dnd2024:evoker-evocation-savant": {
+    "id": "dnd2024:evoker-evocation-savant",
+    "name": "Evocation Savant",
+    "desc": "Choose two Wizard spells from the Evocation school, each of which must be no higher than level 2, and add them to your spellbook for free.\n\nIn addition, whenever you gain access to a new level of spell slots in this class, you can add one Wizard spell from the Evocation school to your spellbook for free. The chosen spell must be of a level for which you have spell slots.",
+    "choice": {
+     "kind": "spell",
+     "pick": 2,
+     "toBook": true,
+     "filter": {
+      "class": "dnd2024:wizard",
+      "levels": [
+       1,
+       2
+      ],
+      "school": [
+       "Evocation"
+      ]
+     }
+    }
+   },
+   "dnd2024:evoker-potent-cantrip": {
+    "id": "dnd2024:evoker-potent-cantrip",
+    "name": "Potent Cantrip",
+    "desc": "Your damaging cantrips affect even creatures that avoid the brunt of the effect. When you cast a cantrip at a creature and you miss with the attack roll or the target succeeds on a saving throw against the cantrip, the target takes half the cantrip's damage (if any) but suffers no additional effect from the cantrip."
+   },
+   "dnd2024:evoker-sculpt-spells": {
+    "id": "dnd2024:evoker-sculpt-spells",
+    "name": "Sculpt Spells",
+    "desc": "You can create pockets of relative safety within the effects of your evocations. When you cast an Evocation spell that affects other creatures that you can see, you can choose a number of them equal to 1 plus the spell's level. The chosen creatures automatically succeed on their saving throws against the spell, and they take no damage if they would normally take half damage on a successful save."
+   },
+   "dnd2024:evoker-empowered-evocation": {
+    "id": "dnd2024:evoker-empowered-evocation",
+    "name": "Empowered Evocation",
+    "desc": "Whenever you cast a Wizard spell from the Evocation school, you can add your Intelligence modifier to one damage roll of that spell."
+   },
+   "dnd2024:evoker-overchannel": {
+    "id": "dnd2024:evoker-overchannel",
+    "name": "Overchannel",
+    "desc": "You can increase the power of your spells. When you cast a Wizard spell with a spell slot of levels 1–5 that deals damage, you can deal maximum damage with that spell on the turn you cast it.\n\nThe first time you do so, you suffer no adverse effect.\n\nIf you use this feature again before you finish a Long Rest, you take 2d12 Necrotic damage for each level of the spell slot immediately after you cast it.\n\nThis damage ignores Resistance and Immunity.\n\nEach time you use this feature again before finishing a Long Rest, the Necrotic damage per spell level increases by 1d12.",
+    "grants": [
+     {
+      "type": "action",
+      "economy": "other",
+      "summary": "A Wizard spell cast with a slot of levels 1–5 deals maximum damage this turn. After the first time each long rest, you take 2d12 Necrotic damage per slot level, 1d12 more each time."
+     }
+    ]
+   },
+   "dnd2024:evoker-evocation-savant-5": {
+    "id": "dnd2024:evoker-evocation-savant-5",
+    "name": "Evocation Savant: another spell",
+    "desc": "Whenever you gain access to a new level of spell slots in this class, you can add one Wizard spell from the Evocation school to your spellbook for free. The chosen spell must be of a level for which you have spell slots.",
+    "choice": {
+     "kind": "spell",
+     "pick": 1,
+     "toBook": true,
+     "filter": {
+      "class": "dnd2024:wizard",
+      "levels": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9
+      ],
+      "castable": true,
+      "school": [
+       "Evocation"
+      ]
+     }
+    }
+   },
+   "dnd2024:evoker-evocation-savant-7": {
+    "id": "dnd2024:evoker-evocation-savant-7",
+    "name": "Evocation Savant: another spell",
+    "desc": "Whenever you gain access to a new level of spell slots in this class, you can add one Wizard spell from the Evocation school to your spellbook for free. The chosen spell must be of a level for which you have spell slots.",
+    "choice": {
+     "kind": "spell",
+     "pick": 1,
+     "toBook": true,
+     "filter": {
+      "class": "dnd2024:wizard",
+      "levels": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9
+      ],
+      "castable": true,
+      "school": [
+       "Evocation"
+      ]
+     }
+    }
+   },
+   "dnd2024:evoker-evocation-savant-9": {
+    "id": "dnd2024:evoker-evocation-savant-9",
+    "name": "Evocation Savant: another spell",
+    "desc": "Whenever you gain access to a new level of spell slots in this class, you can add one Wizard spell from the Evocation school to your spellbook for free. The chosen spell must be of a level for which you have spell slots.",
+    "choice": {
+     "kind": "spell",
+     "pick": 1,
+     "toBook": true,
+     "filter": {
+      "class": "dnd2024:wizard",
+      "levels": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9
+      ],
+      "castable": true,
+      "school": [
+       "Evocation"
+      ]
+     }
+    }
+   },
+   "dnd2024:evoker-evocation-savant-11": {
+    "id": "dnd2024:evoker-evocation-savant-11",
+    "name": "Evocation Savant: another spell",
+    "desc": "Whenever you gain access to a new level of spell slots in this class, you can add one Wizard spell from the Evocation school to your spellbook for free. The chosen spell must be of a level for which you have spell slots.",
+    "choice": {
+     "kind": "spell",
+     "pick": 1,
+     "toBook": true,
+     "filter": {
+      "class": "dnd2024:wizard",
+      "levels": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9
+      ],
+      "castable": true,
+      "school": [
+       "Evocation"
+      ]
+     }
+    }
+   },
+   "dnd2024:evoker-evocation-savant-13": {
+    "id": "dnd2024:evoker-evocation-savant-13",
+    "name": "Evocation Savant: another spell",
+    "desc": "Whenever you gain access to a new level of spell slots in this class, you can add one Wizard spell from the Evocation school to your spellbook for free. The chosen spell must be of a level for which you have spell slots.",
+    "choice": {
+     "kind": "spell",
+     "pick": 1,
+     "toBook": true,
+     "filter": {
+      "class": "dnd2024:wizard",
+      "levels": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9
+      ],
+      "castable": true,
+      "school": [
+       "Evocation"
+      ]
+     }
+    }
+   },
+   "dnd2024:evoker-evocation-savant-15": {
+    "id": "dnd2024:evoker-evocation-savant-15",
+    "name": "Evocation Savant: another spell",
+    "desc": "Whenever you gain access to a new level of spell slots in this class, you can add one Wizard spell from the Evocation school to your spellbook for free. The chosen spell must be of a level for which you have spell slots.",
+    "choice": {
+     "kind": "spell",
+     "pick": 1,
+     "toBook": true,
+     "filter": {
+      "class": "dnd2024:wizard",
+      "levels": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9
+      ],
+      "castable": true,
+      "school": [
+       "Evocation"
+      ]
+     }
+    }
+   },
+   "dnd2024:evoker-evocation-savant-17": {
+    "id": "dnd2024:evoker-evocation-savant-17",
+    "name": "Evocation Savant: another spell",
+    "desc": "Whenever you gain access to a new level of spell slots in this class, you can add one Wizard spell from the Evocation school to your spellbook for free. The chosen spell must be of a level for which you have spell slots.",
+    "choice": {
+     "kind": "spell",
+     "pick": 1,
+     "toBook": true,
+     "filter": {
+      "class": "dnd2024:wizard",
+      "levels": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9
+      ],
+      "castable": true,
+      "school": [
+       "Evocation"
+      ]
+     }
+    }
+   }
+  }
+ }
+]

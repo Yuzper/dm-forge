@@ -3,6 +3,8 @@
 const KIND_NAMES: Record<string, [string, string]> = {
   classes: ['class', 'classes'], subclasses: ['subclass', 'subclasses'], species: ['species', 'species'],
   backgrounds: ['background', 'backgrounds'], feats: ['feat', 'feats'], spells: ['spell', 'spells'],
+  options: ['class option', 'class options'], classSpells: ['spell-list addition', 'spell-list additions'],
+  optionalFeatures: ['optional class feature', 'optional class features'],
 }
 
 // "41 feats, 14 backgrounds, 2 subclasses"

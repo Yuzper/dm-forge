@@ -1,0 +1,786 @@
+{
+ "$comment": "Read from the SRD 5.2.1 PDF, for import-srd-monsters-2024.mjs: what 5e-database's 2024 monsters leave out. facts: each monster's Initiative, creature tags (Goblinoid, Demon…), printed size and legendary action uses. extra: the creatures it has as several separate forms (the vampire and the lycanthropes, one stat block each in the book) or not at all (the octopus, and the giant fly printed with the Figurines of Wondrous Power). SRD 5.2.1 content, CC-BY-4.0 (see rulesets/README.md).",
+ "facts": {
+  "Aboleth": {"initiative":"+7","legendary":{"uses":"3 (4 in Lair)","text":"Immediately after another creature's turn, the aboleth can expend a use to take one of the following actions. The aboleth regains all expended uses at the start of each of its turns."}},
+  "Adult Black Dragon": {"initiative":"+12","subtype":"Chromatic","legendary":{"uses":"3 (4 in Lair)","text":"Immediately after another creature's turn, the dragon can expend a use to take one of the following actions. The dragon regains all expended uses at the start of each of its turns."}},
+  "Adult Blue Dragon": {"initiative":"+10","subtype":"Chromatic","legendary":{"uses":"3 (4 in Lair)","text":"Immediately after another creature's turn, the dragon can expend a use to take one of the following actions. The dragon regains all expended uses at the start of each of its turns."}},
+  "Adult Brass Dragon": {"initiative":"+10","subtype":"Metallic","legendary":{"uses":"3 (4 in Lair)","text":"Immediately after another creature's turn, the dragon can expend a use to take one of the following actions. The dragon regains all expended uses at the start of each of its turns."}},
+  "Adult Bronze Dragon": {"initiative":"+10","subtype":"Metallic","legendary":{"uses":"3 (4 in Lair)","text":"Immediately after another creature's turn, the dragon can expend a use to take one of the following actions. The dragon regains all expended uses at the start of each of its turns."}},
+  "Adult Copper Dragon": {"initiative":"+11","subtype":"Metallic","legendary":{"uses":"3 (4 in Lair)","text":"Immediately after another creature's turn, the dragon can expend a use to take one of the following actions. The dragon regains all expended uses at the start of each of its turns."}},
+  "Adult Gold Dragon": {"initiative":"+14","subtype":"Metallic","legendary":{"uses":"3 (4 in Lair)","text":"Immediately after another creature's turn, the dragon can expend a use to take one of the following actions. The dragon regains all expended uses at the start of each of its turns."}},
+  "Adult Green Dragon": {"initiative":"+11","subtype":"Chromatic","legendary":{"uses":"3 (4 in Lair)","text":"Immediately after another creature's turn, the dragon can expend a use to take one of the following actions. The dragon regains all expended uses at the start of each of its turns."}},
+  "Adult Red Dragon": {"initiative":"+12","subtype":"Chromatic","legendary":{"uses":"3 (4 in Lair)","text":"Immediately after another creature's turn, the dragon can expend a use to take one of the following actions. The dragon regains all expended uses at the start of each of its turns."}},
+  "Adult Silver Dragon": {"initiative":"+10","subtype":"Metallic","legendary":{"uses":"3 (4 in Lair)","text":"Immediately after another creature's turn, the dragon can expend a use to take one of the following actions. The dragon regains all expended uses at the start of each of its turns."}},
+  "Adult White Dragon": {"initiative":"+10","subtype":"Chromatic","legendary":{"uses":"3 (4 in Lair)","text":"Immediately after another creature's turn, the dragon can expend a use to take one of the following actions. The dragon regains all expended uses at the start of each of its turns."}},
+  "Air Elemental": {"initiative":"+5"},
+  "Allosaurus": {"initiative":"+1","subtype":"Dinosaur"},
+  "Ancient Black Dragon": {"initiative":"+16","subtype":"Chromatic","legendary":{"uses":"3 (4 in Lair)","text":"Immediately after another creature's turn, the dragon can expend a use to take one of the following actions. The dragon regains all expended uses at the start of each of its turns."}},
+  "Ancient Blue Dragon": {"initiative":"+14","subtype":"Chromatic","legendary":{"uses":"3 (4 in Lair)","text":"Immediately after another creature's turn, the dragon can expend a use to take one of the following actions. The dragon regains all expended uses at the start of each of its turns."}},
+  "Ancient Brass Dragon": {"initiative":"+12","subtype":"Metallic","legendary":{"uses":"3 (4 in Lair)","text":"Immediately after another creature's turn, the dragon can expend a use to take one of the following actions. The dragon regains all expended uses at the start of each of its turns."}},
+  "Ancient Bronze Dragon": {"initiative":"+14","subtype":"Metallic","legendary":{"uses":"3 (4 in Lair)","text":"Immediately after another creature's turn, the dragon can expend a use to take one of the following actions. The dragon regains all expended uses at the start of each of its turns."}},
+  "Ancient Copper Dragon": {"initiative":"+15","subtype":"Metallic","legendary":{"uses":"3 (4 in Lair)","text":"Immediately after another creature's turn, the dragon can expend a use to take one of the following actions. The dragon regains all expended uses at the start of each of its turns."}},
+  "Ancient Gold Dragon": {"initiative":"+16","subtype":"Metallic","legendary":{"uses":"3 (4 in Lair)","text":"Immediately after another creature's turn, the dragon can expend a use to take one of the following actions. The dragon regains all expended uses at the start of each of its turns."}},
+  "Ancient Green Dragon": {"initiative":"+15","subtype":"Chromatic","legendary":{"uses":"3 (4 in Lair)","text":"Immediately after another creature's turn, the dragon can expend a use to take one of the following actions. The dragon regains all expended uses at the start of each of its turns."}},
+  "Ancient Red Dragon": {"initiative":"+14","subtype":"Chromatic","legendary":{"uses":"3 (4 in Lair)","text":"Immediately after another creature's turn, the dragon can expend a use to take one of the following actions. The dragon regains all expended uses at the start of each of its turns."}},
+  "Ancient Silver Dragon": {"initiative":"+14","subtype":"Metallic","legendary":{"uses":"3 (4 in Lair)","text":"Immediately after another creature's turn, the dragon can expend a use to take one of the following actions. The dragon regains all expended uses at the start of each of its turns."}},
+  "Ancient White Dragon": {"initiative":"+12","subtype":"Chromatic","legendary":{"uses":"3 (4 in Lair)","text":"Immediately after another creature's turn, the dragon can expend a use to take one of the following actions. The dragon regains all expended uses at the start of each of its turns."}},
+  "Animated Armor": {"initiative":"+2"},
+  "Animated Flying Sword": {"initiative":"+4"},
+  "Animated Rug of Smothering": {"initiative":"+4"},
+  "Ankheg": {"initiative":"+0"},
+  "Ankylosaurus": {"initiative":"+0","subtype":"Dinosaur"},
+  "Ape": {"initiative":"+2"},
+  "Archelon": {"initiative":"+3","subtype":"Dinosaur"},
+  "Archmage": {"initiative":"+7","subtype":"Wizard","size":"Medium or Small"},
+  "Assassin": {"initiative":"+10","size":"Medium or Small"},
+  "Awakened Shrub": {"initiative":"-1"},
+  "Awakened Tree": {"initiative":"-2"},
+  "Axe Beak": {"initiative":"+1"},
+  "Azer Sentinel": {"initiative":"+1"},
+  "Baboon": {"initiative":"+2"},
+  "Badger": {"initiative":"+0"},
+  "Balor": {"initiative":"+14","subtype":"Demon"},
+  "Bandit": {"initiative":"+1","size":"Medium or Small"},
+  "Bandit Captain": {"initiative":"+3","size":"Medium or Small"},
+  "Barbed Devil": {"initiative":"+3","subtype":"Devil"},
+  "Basilisk": {"initiative":"-1"},
+  "Bat": {"initiative":"+2"},
+  "Bearded Devil": {"initiative":"+2","subtype":"Devil"},
+  "Behir": {"initiative":"+3"},
+  "Berserker": {"initiative":"+1","size":"Medium or Small"},
+  "Black Bear": {"initiative":"+1"},
+  "Black Dragon Wyrmling": {"initiative":"+4","subtype":"Chromatic"},
+  "Black Pudding": {"initiative":"-3"},
+  "Blink Dog": {"initiative":"+3"},
+  "Blood Hawk": {"initiative":"+2"},
+  "Blue Dragon Wyrmling": {"initiative":"+2","subtype":"Chromatic"},
+  "Boar": {"initiative":"+0"},
+  "Bone Devil": {"initiative":"+7","subtype":"Devil"},
+  "Brass Dragon Wyrmling": {"initiative":"+2","subtype":"Metallic"},
+  "Bronze Dragon Wyrmling": {"initiative":"+2","subtype":"Metallic"},
+  "Brown Bear": {"initiative":"+1"},
+  "Bugbear Stalker": {"initiative":"+2","subtype":"Goblinoid"},
+  "Bugbear Warrior": {"initiative":"+2","subtype":"Goblinoid"},
+  "Bulette": {"initiative":"+0"},
+  "Camel": {"initiative":"-1"},
+  "Cat": {"initiative":"+2"},
+  "Centaur Trooper": {"initiative":"+2"},
+  "Chain Devil": {"initiative":"+5","subtype":"Devil"},
+  "Chimera": {"initiative":"+0"},
+  "Chuul": {"initiative":"+0"},
+  "Clay Golem": {"initiative":"+3"},
+  "Cloaker": {"initiative":"+5"},
+  "Cloud Giant": {"initiative":"+4"},
+  "Cockatrice": {"initiative":"+1"},
+  "Commoner": {"initiative":"+0","size":"Medium or Small"},
+  "Constrictor Snake": {"initiative":"+2"},
+  "Copper Dragon Wyrmling": {"initiative":"+3","subtype":"Metallic"},
+  "Couatl": {"initiative":"+5"},
+  "Crab": {"initiative":"+0"},
+  "Crocodile": {"initiative":"+0"},
+  "Cultist": {"initiative":"+1","size":"Medium or Small"},
+  "Cultist Fanatic": {"initiative":"+2","size":"Medium or Small"},
+  "Darkmantle": {"initiative":"+3"},
+  "Death Dog": {"initiative":"+2"},
+  "Deer": {"initiative":"+3"},
+  "Deva": {"initiative":"+4","subtype":"Angel"},
+  "Dire Wolf": {"initiative":"+2"},
+  "Djinni": {"initiative":"+2","subtype":"Genie"},
+  "Doppelganger": {"initiative":"+4"},
+  "Draft Horse": {"initiative":"+0"},
+  "Dragon Turtle": {"initiative":"+6"},
+  "Dretch": {"initiative":"+0","subtype":"Demon"},
+  "Drider": {"initiative":"+4"},
+  "Druid": {"initiative":"+1","subtype":"Druid","size":"Medium or Small"},
+  "Dryad": {"initiative":"+1"},
+  "Dust Mephit": {"initiative":"+2"},
+  "Eagle": {"initiative":"+2"},
+  "Earth Elemental": {"initiative":"-1"},
+  "Efreeti": {"initiative":"+1","subtype":"Genie"},
+  "Elephant": {"initiative":"-1"},
+  "Elk": {"initiative":"+0"},
+  "Erinyes": {"initiative":"+7","subtype":"Devil"},
+  "Ettercap": {"initiative":"+2"},
+  "Ettin": {"initiative":"-1"},
+  "Fire Elemental": {"initiative":"+3"},
+  "Fire Giant": {"initiative":"+3"},
+  "Flesh Golem": {"initiative":"-1"},
+  "Flying Snake": {"initiative":"+2"},
+  "Frog": {"initiative":"+1"},
+  "Frost Giant": {"initiative":"+2"},
+  "Gargoyle": {"initiative":"+2"},
+  "Gelatinous Cube": {"initiative":"-4"},
+  "Ghast": {"initiative":"+3"},
+  "Ghost": {"initiative":"+1"},
+  "Ghoul": {"initiative":"+2"},
+  "Giant Ape": {"initiative":"+5"},
+  "Giant Badger": {"initiative":"+0"},
+  "Giant Bat": {"initiative":"+3"},
+  "Giant Boar": {"initiative":"+0"},
+  "Giant Centipede": {"initiative":"+2"},
+  "Giant Constrictor Snake": {"initiative":"+2"},
+  "Giant Crab": {"initiative":"+1"},
+  "Giant Crocodile": {"initiative":"-1"},
+  "Giant Eagle": {"initiative":"+3"},
+  "Giant Elk": {"initiative":"+6"},
+  "Giant Fire Beetle": {"initiative":"+0"},
+  "Giant Fly": {"initiative":"+1"},
+  "Giant Frog": {"initiative":"+1"},
+  "Giant Goat": {"initiative":"+1"},
+  "Giant Hyena": {"initiative":"+2"},
+  "Giant Lizard": {"initiative":"+1"},
+  "Giant Octopus": {"initiative":"+1"},
+  "Giant Owl": {"initiative":"+2"},
+  "Giant Rat": {"initiative":"+3"},
+  "Giant Scorpion": {"initiative":"+1"},
+  "Giant Seahorse": {"initiative":"+1"},
+  "Giant Shark": {"initiative":"+3"},
+  "Giant Spider": {"initiative":"+3"},
+  "Giant Toad": {"initiative":"+1"},
+  "Giant Venomous Snake": {"initiative":"+4"},
+  "Giant Vulture": {"initiative":"+0"},
+  "Giant Wasp": {"initiative":"+2"},
+  "Giant Weasel": {"initiative":"+3"},
+  "Giant Wolf Spider": {"initiative":"+3"},
+  "Gibbering Mouther": {"initiative":"-1"},
+  "Glabrezu": {"initiative":"+6","subtype":"Demon"},
+  "Gladiator": {"initiative":"+5","size":"Medium or Small"},
+  "Gnoll Warrior": {"initiative":"+1"},
+  "Goat": {"initiative":"+0"},
+  "Goblin Boss": {"initiative":"+2","subtype":"Goblinoid"},
+  "Goblin Minion": {"initiative":"+2","subtype":"Goblinoid"},
+  "Goblin Warrior": {"initiative":"+2","subtype":"Goblinoid"},
+  "Gold Dragon Wyrmling": {"initiative":"+4","subtype":"Metallic"},
+  "Gorgon": {"initiative":"+0"},
+  "Gray Ooze": {"initiative":"-2"},
+  "Green Dragon Wyrmling": {"initiative":"+3","subtype":"Chromatic"},
+  "Green Hag": {"initiative":"+1"},
+  "Grick": {"initiative":"+2"},
+  "Griffon": {"initiative":"+2"},
+  "Grimlock": {"initiative":"+1"},
+  "Guard": {"initiative":"+1","size":"Medium or Small"},
+  "Guard Captain": {"initiative":"+4","size":"Medium or Small"},
+  "Guardian Naga": {"initiative":"+4"},
+  "Half-Dragon": {"initiative":"+5"},
+  "Harpy": {"initiative":"+1"},
+  "Hawk": {"initiative":"+3"},
+  "Hell Hound": {"initiative":"+1"},
+  "Hezrou": {"initiative":"+6","subtype":"Demon"},
+  "Hill Giant": {"initiative":"+2"},
+  "Hippogriff": {"initiative":"+1"},
+  "Hippopotamus": {"initiative":"-2"},
+  "Hobgoblin Captain": {"initiative":"+4","subtype":"Goblinoid"},
+  "Hobgoblin Warrior": {"initiative":"+3","subtype":"Goblinoid"},
+  "Homunculus": {"initiative":"+2"},
+  "Horned Devil": {"initiative":"+7","subtype":"Devil"},
+  "Hunter Shark": {"initiative":"+2"},
+  "Hydra": {"initiative":"+4"},
+  "Hyena": {"initiative":"+1"},
+  "Ice Devil": {"initiative":"+7","subtype":"Devil"},
+  "Ice Mephit": {"initiative":"+1"},
+  "Imp": {"initiative":"+3","subtype":"Devil"},
+  "Incubus": {"initiative":"+3"},
+  "Invisible Stalker": {"initiative":"+7"},
+  "Iron Golem": {"initiative":"+9"},
+  "Jackal": {"initiative":"+2"},
+  "Killer Whale": {"initiative":"+2"},
+  "Knight": {"initiative":"+0","size":"Medium or Small"},
+  "Kobold Warrior": {"initiative":"+2"},
+  "Kraken": {"initiative":"+14","subtype":"Titan","legendary":{"uses":"3 (4 in Lair)","text":"Immediately after another creature's turn, the kraken can expend a use to take one of the following actions. The kraken regains all expended uses at the start of each of its turns."}},
+  "Lamia": {"initiative":"+1"},
+  "Lemure": {"initiative":"-3","subtype":"Devil"},
+  "Lich": {"initiative":"+17","subtype":"Wizard","legendary":{"uses":"3 (4 in Lair)","text":"Immediately after another creature's turn, the lich can expend a use to take one of the following actions. The lich regains all expended uses at the start of each of its turns."}},
+  "Lion": {"initiative":"+2"},
+  "Lizard": {"initiative":"+0"},
+  "Mage": {"initiative":"+2","subtype":"Wizard","size":"Medium or Small"},
+  "Magma Mephit": {"initiative":"+1"},
+  "Magmin": {"initiative":"+2"},
+  "Mammoth": {"initiative":"+2"},
+  "Manticore": {"initiative":"+3"},
+  "Marilith": {"initiative":"+10","subtype":"Demon"},
+  "Mastiff": {"initiative":"+2"},
+  "Medusa": {"initiative":"+6"},
+  "Merfolk Skirmisher": {"initiative":"+1"},
+  "Merrow": {"initiative":"+2"},
+  "Mimic": {"initiative":"+3"},
+  "Minotaur of Baphomet": {"initiative":"+0"},
+  "Minotaur Skeleton": {"initiative":"+0"},
+  "Mule": {"initiative":"+0"},
+  "Mummy": {"initiative":"-1","size":"Medium or Small"},
+  "Mummy Lord": {"initiative":"+10","subtype":"Cleric","size":"Medium or Small","legendary":{"uses":"3 (4 in Lair)","text":"Immediately after another creature's turn, the mummy can expend a use to take one of the following actions. The mummy regains all expended uses at the start of each of its turns."}},
+  "Nalfeshnee": {"initiative":"+5","subtype":"Demon"},
+  "Night Hag": {"initiative":"+5"},
+  "Nightmare": {"initiative":"+2"},
+  "Noble": {"initiative":"+1","size":"Medium or Small"},
+  "Ochre Jelly": {"initiative":"-2"},
+  "Octopus": {"initiative":"+2"},
+  "Ogre": {"initiative":"-1"},
+  "Ogre Zombie": {"initiative":"-2"},
+  "Oni": {"initiative":"+0"},
+  "Otyugh": {"initiative":"+0"},
+  "Owl": {"initiative":"+1"},
+  "Owlbear": {"initiative":"+1"},
+  "Panther": {"initiative":"+3"},
+  "Pegasus": {"initiative":"+2"},
+  "Phase Spider": {"initiative":"+3"},
+  "Piranha": {"initiative":"+3"},
+  "Pirate": {"initiative":"+5","size":"Medium or Small"},
+  "Pirate Captain": {"initiative":"+7","size":"Medium or Small"},
+  "Pit Fiend": {"initiative":"+14","subtype":"Devil"},
+  "Planetar": {"initiative":"+10","subtype":"Angel"},
+  "Plesiosaurus": {"initiative":"+2","subtype":"Dinosaur"},
+  "Polar Bear": {"initiative":"+2"},
+  "Pony": {"initiative":"+0"},
+  "Priest": {"initiative":"+0","subtype":"Cleric","size":"Medium or Small"},
+  "Priest Acolyte": {"initiative":"+0","subtype":"Cleric","size":"Medium or Small"},
+  "Pseudodragon": {"initiative":"+2"},
+  "Pteranodon": {"initiative":"+2","subtype":"Dinosaur"},
+  "Purple Worm": {"initiative":"+3"},
+  "Quasit": {"initiative":"+3","subtype":"Demon"},
+  "Rakshasa": {"initiative":"+8"},
+  "Rat": {"initiative":"+0"},
+  "Raven": {"initiative":"+2"},
+  "Red Dragon Wyrmling": {"initiative":"+2","subtype":"Chromatic"},
+  "Reef Shark": {"initiative":"+2"},
+  "Remorhaz": {"initiative":"+5"},
+  "Rhinoceros": {"initiative":"-1"},
+  "Riding Horse": {"initiative":"+1"},
+  "Roc": {"initiative":"+8"},
+  "Roper": {"initiative":"+5"},
+  "Rust Monster": {"initiative":"+1"},
+  "Saber-Toothed Tiger": {"initiative":"+3"},
+  "Sahuagin Warrior": {"initiative":"+0"},
+  "Salamander": {"initiative":"+2"},
+  "Satyr": {"initiative":"+3"},
+  "Scorpion": {"initiative":"+0"},
+  "Scout": {"initiative":"+2","size":"Medium or Small"},
+  "Sea Hag": {"initiative":"+1"},
+  "Seahorse": {"initiative":"+1"},
+  "Shadow": {"initiative":"+2"},
+  "Shambling Mound": {"initiative":"-1"},
+  "Shield Guardian": {"initiative":"-1"},
+  "Shrieker Fungus": {"initiative":"-5"},
+  "Silver Dragon Wyrmling": {"initiative":"+2","subtype":"Metallic"},
+  "Skeleton": {"initiative":"+3"},
+  "Solar": {"initiative":"+20","subtype":"Angel","legendary":{"uses":"3","text":"Immediately after another creature's turn, the solar can expend a use to take one of the following actions. The solar regains all expended uses at the start of each of its turns."}},
+  "Specter": {"initiative":"+2"},
+  "Sphinx of Lore": {"initiative":"+10","legendary":{"uses":"3 (4 in Lair)","text":"Immediately after another creature's turn, the sphinx can expend a use to take one of the following actions. The sphinx regains all expended uses at the start of each of its turns."}},
+  "Sphinx of Valor": {"initiative":"+12","legendary":{"uses":"3 (4 in Lair)","text":"Immediately after another creature's turn, the sphinx can expend a use to take one of the following actions. The sphinx regains all expended uses at the start of each of its turns."}},
+  "Sphinx of Wonder": {"initiative":"+3"},
+  "Spider": {"initiative":"+2"},
+  "Spirit Naga": {"initiative":"+3"},
+  "Sprite": {"initiative":"+4"},
+  "Spy": {"initiative":"+4","size":"Medium or Small"},
+  "Steam Mephit": {"initiative":"+0"},
+  "Stirge": {"initiative":"+3"},
+  "Stone Giant": {"initiative":"+5"},
+  "Stone Golem": {"initiative":"+3"},
+  "Storm Giant": {"initiative":"+7"},
+  "Succubus": {"initiative":"+3"},
+  "Swarm of Bats": {"initiative":"+2"},
+  "Swarm of Crawling Claws": {"initiative":"+2"},
+  "Swarm of Insects": {"initiative":"+1"},
+  "Swarm of Piranhas": {"initiative":"+3"},
+  "Swarm of Rats": {"initiative":"+0"},
+  "Swarm of Ravens": {"initiative":"+2"},
+  "Swarm of Venomous Snakes": {"initiative":"+4"},
+  "Tarrasque": {"initiative":"+18","subtype":"Titan","legendary":{"uses":"3","text":"Immediately after another creature's turn, the tarrasque can expend a use to take one of the following actions. The tarrasque regains all expended uses at the start of each of its turns."}},
+  "Tiger": {"initiative":"+3"},
+  "Tough": {"initiative":"+1","size":"Medium or Small"},
+  "Tough Boss": {"initiative":"+2","size":"Medium or Small"},
+  "Treant": {"initiative":"+3"},
+  "Triceratops": {"initiative":"-1","subtype":"Dinosaur"},
+  "Troll": {"initiative":"+1"},
+  "Troll Limb": {"initiative":"+1"},
+  "Tyrannosaurus Rex": {"initiative":"+3","subtype":"Dinosaur"},
+  "Unicorn": {"initiative":"+8","legendary":{"uses":"3","text":"Immediately after another creature's turn, the unicorn can expend a use to take one of the following actions. The unicorn regains all expended uses at the start of each of its turns."}},
+  "Vampire": {"initiative":"+14","size":"Medium or Small","legendary":{"uses":"3 (4 in Lair)","text":"Immediately after another creature's turn, the vampire can expend a use to take one of the following actions. The vampire regains all expended uses at the start of each of its turns."}},
+  "Vampire Familiar": {"initiative":"+5","size":"Medium or Small"},
+  "Vampire Spawn": {"initiative":"+3","size":"Medium or Small"},
+  "Venomous Snake": {"initiative":"+2"},
+  "Violet Fungus": {"initiative":"-5"},
+  "Vrock": {"initiative":"+2","subtype":"Demon"},
+  "Vulture": {"initiative":"+0"},
+  "Warhorse": {"initiative":"+1"},
+  "Warhorse Skeleton": {"initiative":"+1"},
+  "Warrior Infantry": {"initiative":"+0","size":"Medium or Small"},
+  "Warrior Veteran": {"initiative":"+3","size":"Medium or Small"},
+  "Water Elemental": {"initiative":"+2"},
+  "Weasel": {"initiative":"+3"},
+  "Werebear": {"initiative":"+3","subtype":"Lycanthrope","size":"Medium or Small"},
+  "Wereboar": {"initiative":"+2","subtype":"Lycanthrope","size":"Medium or Small"},
+  "Wererat": {"initiative":"+3","subtype":"Lycanthrope","size":"Medium or Small"},
+  "Weretiger": {"initiative":"+2","subtype":"Lycanthrope","size":"Medium or Small"},
+  "Werewolf": {"initiative":"+4","subtype":"Lycanthrope","size":"Medium or Small"},
+  "White Dragon Wyrmling": {"initiative":"+2","subtype":"Chromatic"},
+  "Wight": {"initiative":"+4"},
+  "Will-o'-Wisp": {"initiative":"+9"},
+  "Winter Wolf": {"initiative":"+1"},
+  "Wolf": {"initiative":"+2"},
+  "Worg": {"initiative":"+1"},
+  "Wraith": {"initiative":"+3","size":"Medium or Small"},
+  "Wyvern": {"initiative":"+0"},
+  "Xorn": {"initiative":"+0"},
+  "Young Black Dragon": {"initiative":"+5","subtype":"Chromatic"},
+  "Young Blue Dragon": {"initiative":"+4","subtype":"Chromatic"},
+  "Young Brass Dragon": {"initiative":"+3","subtype":"Metallic"},
+  "Young Bronze Dragon": {"initiative":"+3","subtype":"Metallic"},
+  "Young Copper Dragon": {"initiative":"+4","subtype":"Metallic"},
+  "Young Gold Dragon": {"initiative":"+6","subtype":"Metallic"},
+  "Young Green Dragon": {"initiative":"+4","subtype":"Chromatic"},
+  "Young Red Dragon": {"initiative":"+4","subtype":"Chromatic"},
+  "Young Silver Dragon": {"initiative":"+4","subtype":"Metallic"},
+  "Young White Dragon": {"initiative":"+3","subtype":"Chromatic"},
+  "Zombie": {"initiative":"-2"}
+ },
+ "extra": [
+  {
+   "index": "vampire",
+   "name": "Vampire",
+   "size": "Medium or Small",
+   "type": "undead",
+   "alignment": "lawful evil",
+   "cr": "13",
+   "statblock": {
+    "ac": 16,
+    "hp": 195,
+    "hpDice": {
+     "count": 23,
+     "die": 8,
+     "bonus": 92
+    },
+    "speed": "40 ft., climb 40 ft.",
+    "str": 18,
+    "dex": 18,
+    "con": 18,
+    "int": 17,
+    "wis": 15,
+    "cha": 18,
+    "savingThrows": "Dex +9, Con +9, Wis +7, Cha +9",
+    "skills": "Perception +7, Stealth +9",
+    "gear": "",
+    "senses": "Darkvision 120 ft., Passive Perception 17",
+    "languages": "Common plus two other languages",
+    "damageResistances": "Necrotic",
+    "traits": [
+     {
+      "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
+      "desc": "If the vampire fails a saving throw, it can choose to succeed instead."
+     },
+     {
+      "name": "Misty Escape",
+      "desc": "If the vampire drops to 0 Hit Points outside its resting place, the vampire uses Shape-Shift to become mist (no action required). If it can't use Shape-Shift, it is destroyed.\nWhile it has 0 Hit Points in mist form, it can't return to its vampire form, and it must reach its resting place within 2 hours or be destroyed. Once in its resting place, it returns to its vampire form and has the Paralyzed condition until it regains any Hit Points, and it regains 1 Hit Point after spending 1 hour there."
+     },
+     {
+      "name": "Spider Climb",
+      "desc": "The vampire can climb difficult surfaces, including along ceilings, without needing to make an ability check."
+     },
+     {
+      "name": "Vampire Weakness",
+      "desc": "The vampire has these weaknesses:\nForbiddance. The vampire can't enter a residence without an invitation from an occupant.\nRunning Water. The vampire takes 20 Acid damage if it ends its turn in running water.\nStake to the Heart. If a weapon that deals Piercing damage is driven into the vampire's heart while the vampire has the Incapacitated condition in its resting place, the vampire has the Paralyzed condition until the weapon is removed.\nSunlight. The vampire takes 20 Radiant damage if it starts its turn in sunlight. While in sunlight, it has Disadvantage on attack rolls and ability checks."
+     }
+    ],
+    "actions": [
+     {
+      "name": "Multiattack (Vampire Form Only)",
+      "desc": "The vampire makes two Grave Strike attacks and uses Bite."
+     },
+     {
+      "name": "Grave Strike (Vampire Form Only)",
+      "desc": "Melee Attack Roll: +9, reach 5 ft. Hit: 8 (1d8 + 4) Bludgeoning damage plus 7 (2d6) Necrotic damage. If the target is a Large or smaller creature, it has the Grappled condition (escape DC 14) from one of two hands."
+     },
+     {
+      "name": "Bite (Bat or Vampire Form Only)",
+      "desc": "Constitution Saving Throw: DC 17, one creature within 5 feet that is willing or that has the Grappled, Incapacitated, or Restrained condition. Failure: 6 (1d4 + 4) Piercing damage plus 13 (3d8) Necrotic damage. The target's Hit Point maximum decreases by an amount equal to the Necrotic damage taken, and the vampire regains Hit Points equal to that amount. A Humanoid reduced to 0 Hit Points by this damage and then buried rises the following sunset as a Vampire Spawn under the vampire's control."
+     }
+    ],
+    "bonusActions": [
+     {
+      "name": "Charm (Recharge 5–6)",
+      "desc": "The vampire casts Charm Person, requiring no spell components and using Charisma as the spellcasting ability (spell save DC 17), and the duration is 24 hours. The Charmed target is a willing recipient of the vampire's Bite, the damage of which doesn't end the spell. When the spell ends, the target is unaware it was Charmed by the vampire."
+     },
+     {
+      "name": "Shape-Shift",
+      "desc": "If the vampire isn't in sunlight or running water, it shape-shifts into a Tiny bat (Speed 5 ft., Fly Speed 30 ft.) or a Medium cloud of mist (Speed 5 ft., Fly Speed 20 ft. [hover]), or it returns to its vampire form. Anything it is wearing transforms with it.\nWhile in bat form, the vampire can't speak. Its game statistics, other than its size and Speed, are unchanged.\nWhile in mist form, the vampire can't take any actions, speak, or manipulate objects. It is weightless and can enter an enemy's space and stop there. If air can pass through a space, the mist can do so, but it can't pass through liquid. It has Resistance to all damage, except the damage it takes from sunlight."
+     }
+    ],
+    "legendaryActions": [
+     {
+      "name": "Beguile",
+      "desc": "The vampire casts Command, requiring no spell components and using Charisma as the spellcasting ability (spell save DC 17). The vampire can't take this action again until the start of its next turn."
+     },
+     {
+      "name": "Deathless Strike",
+      "desc": "The vampire moves up to half its Speed, and it makes one Grave Strike attack."
+     }
+    ],
+    "preparedSpells": [
+     "Charm Person",
+     "Command"
+    ]
+   }
+  },
+  {
+   "index": "werebear",
+   "name": "Werebear",
+   "size": "Medium or Small",
+   "type": "monstrosity",
+   "alignment": "neutral good",
+   "cr": "5",
+   "statblock": {
+    "ac": 15,
+    "hp": 135,
+    "hpDice": {
+     "count": 18,
+     "die": 8,
+     "bonus": 54
+    },
+    "speed": "30 ft., 40 ft. (bear form only), climb 30 ft. (bear form only)",
+    "str": 19,
+    "dex": 10,
+    "con": 17,
+    "int": 11,
+    "wis": 12,
+    "cha": 12,
+    "savingThrows": "",
+    "skills": "Perception +7",
+    "gear": "Handaxes (4)",
+    "senses": "Darkvision 60 ft., Passive Perception 17",
+    "languages": "Common (can't speak in bear form)",
+    "damageResistances": "",
+    "actions": [
+     {
+      "name": "Multiattack",
+      "desc": "The werebear makes two attacks, using Handaxe or Rend in any combination. It can replace one attack with a Bite attack."
+     },
+     {
+      "name": "Bite (Bear or Hybrid Form Only)",
+      "desc": "Melee Attack Roll: +7, reach 5 ft. Hit: 17 (2d12 + 4) Piercing damage. If the target is a Humanoid, it is subjected to the following effect. Constitution Saving Throw: DC 14. Failure: The target is cursed. If the cursed target drops to 0 Hit Points, it instead becomes a Werebear under the GM's control and has 10 Hit Points. Success: The target is immune to this werebear's curse for 24 hours."
+     },
+     {
+      "name": "Handaxe (Humanoid or Hybrid Form Only)",
+      "desc": "Melee or Ranged Attack Roll: +7, reach 5 ft or range 20/60 ft. Hit: 14 (3d6 + 4) Slashing damage."
+     },
+     {
+      "name": "Rend (Bear or Hybrid Form Only)",
+      "desc": "Melee Attack Roll: +7, reach 5 ft. Hit: 13 (2d8 + 4) Slashing damage."
+     }
+    ],
+    "bonusActions": [
+     {
+      "name": "Shape-Shift",
+      "desc": "The werebear shape-shifts into a Large bear-humanoid hybrid form or a Large bear, or it returns to its true humanoid form. Its game statistics, other than its size, are the same in each form. Any equipment it is wearing or carrying isn't transformed."
+     }
+    ]
+   }
+  },
+  {
+   "index": "wereboar",
+   "name": "Wereboar",
+   "size": "Medium or Small",
+   "type": "monstrosity",
+   "alignment": "neutral evil",
+   "cr": "4",
+   "statblock": {
+    "ac": 15,
+    "hp": 97,
+    "hpDice": {
+     "count": 15,
+     "die": 8,
+     "bonus": 30
+    },
+    "speed": "30 ft., 40 ft. (boar form only)",
+    "str": 17,
+    "dex": 10,
+    "con": 15,
+    "int": 10,
+    "wis": 11,
+    "cha": 8,
+    "savingThrows": "",
+    "skills": "Perception +2",
+    "gear": "Javelins (6)",
+    "senses": "Passive Perception 12",
+    "languages": "Common (can't speak in boar form)",
+    "damageResistances": "",
+    "actions": [
+     {
+      "name": "Multiattack",
+      "desc": "The wereboar makes two attacks, using Javelin or Tusk in any combination. It can replace one attack with a Gore attack."
+     },
+     {
+      "name": "Gore (Boar or Hybrid Form Only)",
+      "desc": "Melee Attack Roll: +5, reach 5 ft. Hit: 12 (2d8 + 3) Piercing damage. If the target is a Humanoid, it is subjected to the following effect. Constitution Saving Throw: DC 12. Failure: The target is cursed. If the cursed target drops to 0 Hit Points, it instead becomes a Wereboar under the GM's control and has 10 Hit Points. Success: The target is immune to this wereboar's curse for 24 hours."
+     },
+     {
+      "name": "Javelin (Humanoid or Hybrid Form Only)",
+      "desc": "Melee or Ranged Attack Roll: +5, reach 5 ft. or range 30/120 ft. Hit: 13 (3d6 + 3) Piercing damage."
+     },
+     {
+      "name": "Tusk (Boar or Hybrid Form Only)",
+      "desc": "Melee Attack Roll: +5, reach 5 ft. Hit: 10 (2d6 + 3) Piercing damage. If the target is a Medium or smaller creature and the wereboar moved 20+ feet straight toward it immediately before the hit, the target takes an extra 7 (2d6) Piercing damage and has the Prone condition."
+     }
+    ],
+    "bonusActions": [
+     {
+      "name": "Shape-Shift",
+      "desc": "The wereboar shape-shifts into a Medium boar-humanoid hybrid or a Small boar, or it returns to its true humanoid form. Its game statistics, other than its size, are the same in each form. Any equipment it is wearing or carrying isn't transformed."
+     }
+    ]
+   }
+  },
+  {
+   "index": "wererat",
+   "name": "Wererat",
+   "size": "Medium or Small",
+   "type": "monstrosity",
+   "alignment": "lawful evil",
+   "cr": "2",
+   "statblock": {
+    "ac": 13,
+    "hp": 60,
+    "hpDice": {
+     "count": 11,
+     "die": 8,
+     "bonus": 11
+    },
+    "speed": "30 ft., climb 30 ft.",
+    "str": 10,
+    "dex": 16,
+    "con": 12,
+    "int": 11,
+    "wis": 10,
+    "cha": 8,
+    "savingThrows": "",
+    "skills": "Perception +4, Stealth +5",
+    "gear": "Hand Crossbow",
+    "senses": "Darkvision 60 ft., Passive Perception 14",
+    "languages": "Common (can't speak in rat form)",
+    "damageResistances": "",
+    "actions": [
+     {
+      "name": "Multiattack",
+      "desc": "The wererat makes two attacks, using Scratch or Hand Crossbow in any combination. It can replace one attack with a Bite attack."
+     },
+     {
+      "name": "Bite (Rat or Hybrid Form Only)",
+      "desc": "Melee Attack Roll: +5, reach 5 ft. Hit: 8 (2d4 + 3) Piercing damage. If the target is a Humanoid, it is subjected to the following effect. Constitution Saving Throw: DC 11. Failure: The target is cursed. If the cursed target drops to 0 Hit Points, it instead becomes a Wererat under the GM's control and has 10 Hit Points. Success: The target is immune to this wererat's curse for 24 hours."
+     },
+     {
+      "name": "Scratch",
+      "desc": "Melee Attack Roll: +5, reach 5 ft. Hit: 6 (1d6 + 3) Slashing damage."
+     },
+     {
+      "name": "Hand Crossbow (Humanoid or Hybrid Form Only)",
+      "desc": "Ranged Attack Roll: +5, range 30/120 ft. Hit: 6 (1d6 + 3) Piercing damage."
+     }
+    ],
+    "bonusActions": [
+     {
+      "name": "Shape-Shift",
+      "desc": "The wererat shape-shifts into a Medium rat-humanoid hybrid or a Small rat, or it returns to its true humanoid form. Its game statistics, other than its size, are the same in each form. Any equipment it is wearing or carrying isn't transformed."
+     }
+    ]
+   }
+  },
+  {
+   "index": "weretiger",
+   "name": "Weretiger",
+   "size": "Medium or Small",
+   "type": "monstrosity",
+   "alignment": "neutral",
+   "cr": "4",
+   "statblock": {
+    "ac": 12,
+    "hp": 120,
+    "hpDice": {
+     "count": 16,
+     "die": 8,
+     "bonus": 48
+    },
+    "speed": "30 ft., 40 ft. (tiger form only)",
+    "str": 17,
+    "dex": 15,
+    "con": 16,
+    "int": 10,
+    "wis": 13,
+    "cha": 11,
+    "savingThrows": "",
+    "skills": "Perception +5, Stealth +4",
+    "gear": "Longbow",
+    "senses": "Darkvision 60 ft., Passive Perception 15",
+    "languages": "Common (can't speak in tiger form)",
+    "damageResistances": "",
+    "actions": [
+     {
+      "name": "Multiattack",
+      "desc": "The weretiger makes two attacks, using Scratch or Longbow in any combination. It can replace one attack with a Bite attack."
+     },
+     {
+      "name": "Bite (Tiger or Hybrid Form Only)",
+      "desc": "Melee Attack Roll: +5, reach 5 ft. Hit: 12 (2d8 + 3) Piercing damage. If the target is a Humanoid, it is subjected to the following effect. Constitution Saving Throw: DC 13. Failure: The target is cursed. If the cursed target drops to 0 Hit Points, it instead becomes a Weretiger under the GM's control and has 10 Hit Points. Success: The target is immune to this weretiger's curse for 24 hours."
+     },
+     {
+      "name": "Scratch",
+      "desc": "Melee Attack Roll: +5, reach 5 ft. Hit: 10 (2d6 + 3) Slashing damage."
+     },
+     {
+      "name": "Longbow (Humanoid or Hybrid Form Only)",
+      "desc": "Ranged Attack Roll: +4, range 150/600 ft. Hit: 11 (2d8 + 2) Piercing damage."
+     }
+    ],
+    "bonusActions": [
+     {
+      "name": "Prowl (Tiger or Hybrid Form Only)",
+      "desc": "The weretiger moves up to its Speed without provoking Opportunity Attacks. At the end of this movement, the weretiger can take the Hide action."
+     },
+     {
+      "name": "Shape-Shift",
+      "desc": "The weretiger shape-shifts into a Large tiger-humanoid hybrid or a Large tiger, or it returns to its true humanoid form. Its game statistics, other than its size, are the same in each form. Any equipment it is wearing or carrying isn't transformed."
+     }
+    ]
+   }
+  },
+  {
+   "index": "werewolf",
+   "name": "Werewolf",
+   "size": "Medium or Small",
+   "type": "monstrosity",
+   "alignment": "chaotic evil",
+   "cr": "3",
+   "statblock": {
+    "ac": 15,
+    "hp": 71,
+    "hpDice": {
+     "count": 11,
+     "die": 8,
+     "bonus": 22
+    },
+    "speed": "30 ft., 40 ft. (wolf form only)",
+    "str": 16,
+    "dex": 14,
+    "con": 14,
+    "int": 10,
+    "wis": 11,
+    "cha": 10,
+    "savingThrows": "",
+    "skills": "Perception +4, Stealth +4",
+    "gear": "Longbow",
+    "senses": "Darkvision 60 ft., Passive Perception 14",
+    "languages": "Common (can't speak in wolf form)",
+    "damageResistances": "",
+    "traits": [
+     {
+      "name": "Pack Tactics",
+      "desc": "The werewolf has Advantage on an attack roll against a creature if at least one of the werewolf's allies is within 5 feet of the creature and the ally doesn't have the Incapacitated condition."
+     }
+    ],
+    "actions": [
+     {
+      "name": "Multiattack",
+      "desc": "The werewolf makes two attacks, using Scratch or Longbow in any combination. It can replace one attack with a Bite attack."
+     },
+     {
+      "name": "Bite (Wolf or Hybrid Form Only)",
+      "desc": "Melee Attack Roll: +5, reach 5 ft. Hit: 12 (2d8 + 3) Piercing damage. If the target is a Humanoid, it is subjected to the following effect. Constitution Saving Throw: DC 12. Failure: The target is cursed. If the cursed target drops to 0 Hit Points, it instead becomes a Werewolf under the GM's control and has 10 Hit Points. Success: The target is immune to this werewolf's curse for 24 hours."
+     },
+     {
+      "name": "Scratch",
+      "desc": "Melee Attack Roll: +5, reach 5 ft. Hit: 10 (2d6 + 3) Slashing damage."
+     },
+     {
+      "name": "Longbow (Humanoid or Hybrid Form Only)",
+      "desc": "Ranged Attack Roll: +4, range 150/600 ft. Hit: 11 (2d8 + 2) Piercing damage."
+     }
+    ],
+    "bonusActions": [
+     {
+      "name": "Shape-Shift",
+      "desc": "The werewolf shape-shifts into a Large wolf-humanoid hybrid or a Medium wolf, or it returns to its true humanoid form. Its game statistics, other than its size, are the same in each form. Any equipment it is wearing or carrying isn't transformed."
+     }
+    ]
+   }
+  },
+  {
+   "index": "octopus",
+   "name": "Octopus",
+   "size": "Small",
+   "type": "beast",
+   "alignment": "unaligned",
+   "cr": "0",
+   "statblock": {
+    "ac": 12,
+    "hp": 3,
+    "hpDice": {
+     "count": 1,
+     "die": 6,
+     "bonus": 0
+    },
+    "speed": "5 ft., swim 30 ft.",
+    "str": 4,
+    "dex": 15,
+    "con": 11,
+    "int": 3,
+    "wis": 10,
+    "cha": 4,
+    "savingThrows": "",
+    "skills": "Perception +2, Stealth +6",
+    "gear": "",
+    "senses": "Darkvision 30 ft., Passive Perception 12",
+    "languages": "None",
+    "damageResistances": "",
+    "traits": [
+     {
+      "name": "Compression",
+      "desc": "The octopus can move through a space as narrow as 1 inch without expending extra movement to do so."
+     },
+     {
+      "name": "Water Breathing",
+      "desc": "The octopus can breathe only underwater."
+     }
+    ],
+    "actions": [
+     {
+      "name": "Tentacles",
+      "desc": "Melee Attack Roll: +4, reach 5 ft. Hit: 1 Bludgeoning damage."
+     }
+    ],
+    "reactions": [
+     {
+      "name": "Ink Cloud (1/Day)",
+      "desc": "Trigger: A creature ends its turn within 5 feet of the octopus while underwater. Response: The octopus releases ink that fills a 5-foot Cube centered on itself, and the octopus moves up to its Swim Speed. The Cube is Heavily Obscured for 1 minute or until a strong current or similar effect disperses the ink."
+     }
+    ]
+   }
+  },
+  {
+   "index": "giant-fly",
+   "name": "Giant Fly",
+   "size": "Large",
+   "type": "beast",
+   "alignment": "unaligned",
+   "cr": "0",
+   "statblock": {
+    "ac": 11,
+    "hp": 19,
+    "hpDice": {
+     "count": 3,
+     "die": 10,
+     "bonus": 3
+    },
+    "speed": "30 ft., fly 60 ft.",
+    "str": 14,
+    "dex": 13,
+    "con": 13,
+    "int": 2,
+    "wis": 10,
+    "cha": 3,
+    "savingThrows": "",
+    "skills": "",
+    "gear": "",
+    "senses": "Darkvision 60 ft., Passive Perception 10",
+    "languages": "None",
+    "damageResistances": ""
+   }
+  }
+ ]
+}

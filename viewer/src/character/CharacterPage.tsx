@@ -1,12 +1,13 @@
 // The Character page (portal only): the player's build, resolved by the rules
 // engine, as a paper-sheet summary and an action cheat sheet; the guided
 // level-up once the DM raises the party level; and the full form for entering
-// or correcting a character. Loaded on demand — the rules data is ~700 KB and
-// only this page needs it; the service worker keeps it for offline use after.
+// or correcting a character. Loaded on demand — the rules data is several
+// hundred KB an edition, and only this page needs its campaign's one; the
+// service worker keeps it for offline use after.
 import { useEffect, useMemo, useState } from 'react'
-import base from '../../../rulesets/dnd2014'
-import { loadRules, resolve, previewLevels, diffSheets, type HeldItem, type SheetChange } from '../../../shared/rules/engine'
-import { emptyBuild, type Build } from '../../../shared/rules/types'
+import { loadRuleset } from '../../../rulesets'
+import { loadRules, resolve, previewLevels, diffSheets, normalizeBuild, type HeldItem, type SheetChange } from '../../../shared/rules/engine'
+import { emptyBuild, type Build, type RulesetBundle } from '../../../shared/rules/types'
 import { getBuild, saveBuild, BuildConflict, type SavedBuild } from '../portal'
 import type { Bundle } from '../types'
 import { SheetView, CheatSheet, Timeline, WriteOnSheet } from './SheetView'
@@ -17,9 +18,27 @@ import { choiceDone } from './BuildForm'
 
 type Mode = 'view' | 'edit' | 'levelup'
 
+// The campaign's ruleset (2014 or 2024) is fetched first.
 export default function CharacterPage({ bundle, name }: { bundle: Bundle; name: string }) {
+  const id = bundle.rules?.ruleset
+  const [base, setBase] = useState<RulesetBundle | null | undefined>(undefined)
+  const [failed, setFailed] = useState(false)
+  useEffect(() => {
+    let gone = false
+    setBase(undefined); setFailed(false)
+    loadRuleset(id).then(b => { if (!gone) setBase(b) }, () => { if (!gone) setFailed(true) })
+    return () => { gone = true }
+  }, [id])
+  const say = (text: string) => <div className="character"><h1 className="title">Your build</h1><p className="items-sub">{text}</p></div>
+  if (failed) return say('The rules couldn’t be loaded. Check your connection and open this page again.')
+  if (base === undefined) return <div className="character"><div className="loading">Loading…</div></div>
+  if (!base) return say('This campaign has no rules for the character builder.')
+  return <Character key={base.ruleset.id} base={base} bundle={bundle} name={name} />
+}
+
+function Character({ base, bundle, name }: { base: RulesetBundle; bundle: Bundle; name: string }) {
   const cfg = bundle.rules
-  const rules = useMemo(() => loadRules(base, cfg?.packs ?? [], { sourcesOff: cfg?.sourcesOff ?? [], removedSpells: cfg?.removedSpells ?? [] }), [cfg])
+  const rules = useMemo(() => loadRules(base, cfg?.packs ?? [], { sourcesOff: cfg?.sourcesOff ?? [], removedSpells: cfg?.removedSpells ?? [], removedSubclasses: cfg?.removedSubclasses ?? [] }), [base, cfg])
   const partyLevel = cfg?.partyLevel ?? null
   const spellbookExtra = cfg?.spellbookExtra ?? 0
 
@@ -45,15 +64,16 @@ export default function CharacterPage({ bundle, name }: { bundle: Bundle; name: 
     })
   }, [bundle])
 
-  const savedBuild = (saved?.build as Build | null) ?? null
+  const stored = (saved?.build as Build | null) ?? null
+  // Made under the other edition, before the campaign changed over: its choices
+  // don't exist in these rules, so the character is entered again.
+  const otherEdition = !!stored?.ruleset && stored.ruleset !== base.ruleset.id
+  const savedBuild = otherEdition ? null : stored
   const savedSheet = useMemo(() => (savedBuild ? resolve(savedBuild, rules, { partyLevel, items, spellbookExtra }) : null), [savedBuild, rules, partyLevel, items, spellbookExtra])
   const current: Build | null = mode === 'edit' ? draft : savedBuild
   const sheet = useMemo(() => (current ? resolve(current, rules, { partyLevel, items, spellbookExtra }) : null), [current, rules, partyLevel, items, spellbookExtra])
   const preview = useMemo(() => (savedSheet ? previewLevels(savedSheet, rules, 3) : []), [savedSheet, rules])
 
-  if (!cfg?.ruleset || cfg.ruleset !== base.ruleset.id) {
-    return <div className="character"><h1 className="title">Your build</h1><p className="items-sub">This campaign has no rules for the character builder.</p></div>
-  }
   if (loadError) return <div className="character"><h1 className="title">Your build</h1><div className="login-error">{loadError}</div></div>
   if (!saved) return <div className="character"><div className="loading">Loading…</div></div>
 
@@ -73,7 +93,11 @@ export default function CharacterPage({ bundle, name }: { bundle: Bundle; name: 
   }
 
   const startEdit = () => {
-    setDraft(structuredClone(savedBuild ?? emptyBuild(base.ruleset.id)))
+    // A build saved before spells were picked level by level is shared out over
+    // its levels here, and saved that way.
+    const blank = emptyBuild(base.ruleset.id)
+    if (otherEdition && stored) Object.assign(blank, { abilities: { ...stored.abilities }, ...(stored.requests ? { requests: stored.requests } : {}) })
+    setDraft(normalizeBuild(structuredClone(savedBuild ?? blank), rules))
     setBaseVersion(saved.version)
     setError(''); setConflict(null); setJustSaved(false); setSummary(null)
     setMode('edit')
@@ -86,7 +110,7 @@ export default function CharacterPage({ bundle, name }: { bundle: Bundle; name: 
     const before = savedSheet
     const s = await persist(next, version)
     if (!s) return
-    const after = resolve(next, rules, { partyLevel, items })
+    const after = resolve(next, rules, { partyLevel, items, spellbookExtra })
     setSummary(diffSheets(before, after))
     setMode('view')
     // The summary sits at the top; the button that got us here was at the bottom.
@@ -164,6 +188,9 @@ export default function CharacterPage({ bundle, name }: { bundle: Bundle; name: 
         </div>
       )}
 
+      {otherEdition && mode === 'view' && (
+        <div className="ch-status">Your saved character was made with the other edition's rules. This campaign now plays D&D 5e {base.ruleset.edition ?? '2014'}, so enter it again; the ability scores you rolled are kept.</div>
+      )}
       {!current && mode === 'view' && (
         <p className="items-sub">
           Enter your character as it is on your paper sheet: species, background, the ability scores you rolled,
@@ -182,7 +209,7 @@ export default function CharacterPage({ bundle, name }: { bundle: Bundle; name: 
         <Timeline sheet={sheet} preview={preview} />
       </>}
 
-      {/* SRD 5.1 is CC-BY-4.0: the attribution has to be shown with it. */}
+      {/* The SRD is CC-BY-4.0: the attribution has to be shown with it. */}
       <p className="ch-attr">{base.ruleset.attribution}</p>
     </div>
     </RulesContext.Provider>

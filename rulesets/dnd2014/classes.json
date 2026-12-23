@@ -413,6 +413,22 @@
      "stealth",
      "survival"
     ]
+   },
+   "toolChoice": {
+    "pick": 1,
+    "from": [
+     "tool:bagpipes",
+     "tool:drum",
+     "tool:dulcimer",
+     "tool:flute",
+     "tool:lute",
+     "tool:lyre",
+     "tool:horn",
+     "tool:pan-flute",
+     "tool:shawm",
+     "tool:viol"
+    ],
+    "name": "Bard instrument"
    }
   },
   "levels": {
@@ -919,6 +935,22 @@
     "name": "Superior Inspiration",
     "desc": "At 20th level, when you roll initiative and have no uses of Bardic Inspiration left, you regain one use."
    }
+  },
+  "toolChoice": {
+   "pick": 3,
+   "from": [
+    "tool:bagpipes",
+    "tool:drum",
+    "tool:dulcimer",
+    "tool:flute",
+    "tool:lute",
+    "tool:lyre",
+    "tool:horn",
+    "tool:pan-flute",
+    "tool:shawm",
+    "tool:viol"
+   ],
+   "name": "Bard instruments"
   },
   "spellcasting": {
    "ability": "cha",
@@ -3189,6 +3221,39 @@
     "name": "Perfect Self",
     "desc": "At 20th level, when you roll for initiative and have no ki points remaining, you regain 4 ki points."
    }
+  },
+  "toolChoice": {
+   "pick": 1,
+   "from": [
+    "tool:alchemists-supplies",
+    "tool:brewers-supplies",
+    "tool:calligraphers-supplies",
+    "tool:carpenters-tools",
+    "tool:cartographers-tools",
+    "tool:cobblers-tools",
+    "tool:cooks-utensils",
+    "tool:glassblowers-tools",
+    "tool:jewelers-tools",
+    "tool:leatherworkers-tools",
+    "tool:masons-tools",
+    "tool:painters-supplies",
+    "tool:potters-tools",
+    "tool:smiths-tools",
+    "tool:tinkers-tools",
+    "tool:weavers-tools",
+    "tool:woodcarvers-tools",
+    "tool:bagpipes",
+    "tool:drum",
+    "tool:dulcimer",
+    "tool:flute",
+    "tool:lute",
+    "tool:lyre",
+    "tool:horn",
+    "tool:pan-flute",
+    "tool:shawm",
+    "tool:viol"
+   ],
+   "name": "Monk tool or instrument"
   }
  },
  {

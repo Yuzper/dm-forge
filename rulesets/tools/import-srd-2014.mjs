@@ -221,6 +221,21 @@ function convertClass(c) {
   }
   const mcSkill = (c.multi_classing?.proficiency_choices ?? []).find(pc => optionItems(pc).some(i => i.startsWith('skill-')))
   if (mcSkill) out.multiclass.skillChoice = { pick: mcSkill.choose, from: optionItems(mcSkill).map(skillOf).filter(Boolean) }
+  // Tools and instruments of the player's choice (a bard's instruments, a
+  // monk's tool or instrument), for the first class and for multiclassing.
+  const toolChoiceOf = list => {
+    const pc = (list ?? []).find(x => { const items = optionItems(x); return items.length && !items.some(i => i.startsWith('skill-')) })
+    if (!pc) return undefined
+    const items = optionItems(pc)
+    const types = new Set(items.map(i => rawProfs[i]?.type ?? ''))
+    const word = types.size === 1 && types.has('Musical Instruments') ? `instrument${pc.choose > 1 ? 's' : ''}`
+      : types.has('Musical Instruments') ? 'tool or instrument' : `tool${pc.choose > 1 ? 's' : ''}`
+    return { pick: pc.choose, from: items.map(profId), name: `${c.name} ${word}` }
+  }
+  const toolChoice = toolChoiceOf(c.proficiency_choices)
+  if (toolChoice) out.toolChoice = toolChoice
+  const mcTools = toolChoiceOf(c.multi_classing?.proficiency_choices)
+  if (mcTools) out.multiclass.toolChoice = mcTools
 
   if (PROGRESSION[c.index]) {
     const sc = {

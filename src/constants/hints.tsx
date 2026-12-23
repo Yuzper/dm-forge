@@ -211,9 +211,8 @@ export const HINTS: Record<string, Hint> = {
     items: [
       <>Click a node to open its article; dashed nodes are broken <Kbd>[[links]]</Kbd> — click one to create that article.</>,
       <>Double-click a node to focus its neighborhood; use the depth stepper to widen it, or press <Kbd>Esc</Kbd> to clear.</>,
-      <>Hover a node to trace every connection it has, including broken links and suggestions.</>,
-      <>Turn on <strong>Recency</strong> to color nodes by how long since they were last edited — handy for finding stale corners.</>,
-      <><strong>Suggestions</strong> surfaces article titles mentioned in prose but not yet linked. </>,
+      <>Hover a node to trace every connection it has, including broken links.</>,
+      <><strong>Minor</strong> adds the stand-ins for people in webs; <strong>SRD</strong> adds the SRD creatures nothing links to yet.</>,
       <><strong>Hide types</strong> drops whole categories from the layout.</>,
     ],
   },

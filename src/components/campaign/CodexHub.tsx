@@ -17,6 +17,7 @@ import { useSidebarNav } from '../sidebar/sidebarShared'
 import { NAV_ITEMS } from '../../constants/sections'
 import { ARTICLE_TYPES } from '../wiki/wikiConstants'
 import { useExcludedTypes } from '../wiki/TypeVisibilityMenu'
+import { useLocalPref } from '../../hooks/useLocalPref'
 import { type HubPanelKey, HubSettingsMenu, ActiveQuestsPanel, ClocksPanel } from './HubPanels'
 import { getCampaignCalendar, formatCalendarDay } from '../../utils/timelineGeometry'
 import { formatDate } from '../../utils/dates'
@@ -60,10 +61,10 @@ export default function CodexHub({ panels, hidden, onTogglePanel, overview }: {
   overview: CampaignOverview | null
 }) {
   const {
-    currentCampaign, allArticles, sessions, drafts, players, setView, setCampaignSubView, setWikiFilter, openArticle,
+    currentCampaign, allArticles, sessions, drafts, setView, setCampaignSubView, setWikiFilter, openArticle,
     navigateToSessionById, setSearchOpen, setWikiAttentionRequested,
   } = useStorePick(
-    'currentCampaign', 'allArticles', 'sessions', 'drafts', 'players', 'setView', 'setCampaignSubView', 'setWikiFilter',
+    'currentCampaign', 'allArticles', 'sessions', 'drafts', 'setView', 'setCampaignSubView', 'setWikiFilter',
     'openArticle', 'navigateToSessionById', 'setSearchOpen', 'setWikiAttentionRequested',
   )
   const { isOn } = useModules()
@@ -71,16 +72,18 @@ export default function CodexHub({ panels, hidden, onTogglePanel, overview }: {
   const elsewhere = useSidebarNav().filter(n => n.key !== 'wiki')
   const countFor = (key: string): number => {
     if (key === 'sessions') return sessions.length
-    if (key === 'players') return players.length
     const section = NAV_ITEMS.find(i => i.view === key)
     return section?.count && overview ? overview[section.count.key] : 0
   }
   const searchKey = formatChord(keybindings.use().chords.search)
   // The wiki list's own "Hide types" choice, so the codex and the wiki agree.
   const { excluded } = useExcludedTypes('wiki-list-excluded-types', () => new Set())
+  // …and its "Minor" toggle: stand-ins for web nodes stay out unless shown there.
+  const [showMinor] = useLocalPref('wiki-list-show-minor', false)
 
   // ── The wiki, by type ──
-  const shown = useMemo(() => allArticles.filter(a => !excluded.has(a.article_type)), [allArticles, excluded])
+  const shown = useMemo(() => allArticles.filter(a => !excluded.has(a.article_type) && (showMinor || !a.minor)),
+    [allArticles, excluded, showMinor])
   const chapters = useMemo(() => {
     const byType = new Map<string, ArticleSummary[]>()
     for (const a of shown) byType.set(a.article_type, [...(byType.get(a.article_type) ?? []), a])

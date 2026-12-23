@@ -108,22 +108,21 @@ function DockItem({ icon, label, stat, onClick }: {
 }
 
 // The sidebar's own list (useSidebarNav), not a copy of it: the dock used to be
-// hand-built, which is how Timeline, then Players and Game Rules, came to be in
-// the sidebar and missing here. The sidebar already drops whatever a module that
+// hand-built, which is how Timeline, then Players and Game Rules (since moved to
+// Campaign settings), came to be in the sidebar and missing here. The sidebar already drops whatever a module that
 // is off for the campaign owns.
 function NavDock({ overview }: { overview: CampaignOverview | null }) {
   const nav = useSidebarNav()
-  const { sessions, players } = useStorePick('sessions', 'players')
+  const { sessions } = useStorePick('sessions')
   const plural = (n: number, word: string) => (n > 0 ? `${n} ${word}${n !== 1 ? 's' : ''}` : undefined)
   const statFor = (key: string): string | undefined => {
     if (key === 'sessions') return plural(sessions.length, 'session')
-    if (key === 'players') return plural(players.length, 'player')
     const section = NAV_ITEMS.find(i => i.view === key)
     return section ? countLabel(section, overview) : undefined
   }
   // Shorter than the sidebar's labels: the dock is a pill, not a page.
   const labelFor = (key: string, label: string) =>
-    key === 'rules' ? 'Rules' : NAV_ITEMS.find(i => i.view === key)?.shortLabel ?? label
+    NAV_ITEMS.find(i => i.view === key)?.shortLabel ?? label
   return (
     <div style={{
       position: 'absolute', left: '50%', bottom: 14, transform: 'translateX(-50%)',

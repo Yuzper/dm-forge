@@ -356,23 +356,11 @@
   border-left: 0; padding: 0.6em 1em; background: color-mix(in srgb, var(--gold) 5%, transparent);
   box-shadow: inset 0 0 0 1px var(--border-light), inset 3px 0 0 var(--gold-dim);
 }
-/* Only when the entry opens with a paragraph: an entry that opens with a
-   heading or a list has no initial to illuminate. */
-/* Drop cap. On or off per editor (data-dropcap, worked out in RichEditor from
-   Settings and the page's own override). Sized in lines with initial-letter,
-   so it sits exactly N lines tall and aligns with the text in any type face —
-   a font-size guess drifted between fonts. It goes on the first paragraph of
-   text, so a page that opens with a heading or image still gets one. */
+/* Drop cap: sizing and layout are in index.css (it is a per-text choice that
+   works in both designs); the Journal engraves the letter. */
 [data-skin="journal"] [data-dropcap="on"] .ProseMirror > p:first-of-type:not(.is-editor-empty)::first-letter {
-  initial-letter: var(--dropcap-lines, 3);
-  font-family: var(--font-display); font-weight: 400;
-  margin-right: 0.12em;
   color: var(--j-gold-hi); text-shadow: var(--j-engrave);
 }
-/* A first paragraph shorter than the letter must not let the next block wrap
-   around it: the paragraph encloses its letter, and whatever follows clears it. */
-[data-skin="journal"] [data-dropcap="on"] .ProseMirror > p:first-of-type:not(.is-editor-empty) { display: flow-root; }
-[data-skin="journal"] [data-dropcap="on"] .ProseMirror > p:first-of-type:not(.is-editor-empty) + * { clear: both; }
 [data-skin="journal"] .ProseMirror hr {
   border: 0; height: 1px; margin: 1.6em 0;
   background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);

@@ -34,11 +34,13 @@ export function useExcludedTypes(storageKey: string, computeDefault: () => Set<s
  */
 export interface TypeDisplayToggle { key: string; label: string; on: boolean; onToggle: () => void }
 
-export function TypeVisibilityMenu({ excluded, onToggle, onClear, display }: {
+export function TypeVisibilityMenu({ excluded, onToggle, onClear, display, align = 'right' }: {
   excluded: Set<string>
   onToggle: (type: string) => void
   onClear: () => void
   display?: TypeDisplayToggle[]
+  /** Which edge of the button the menu lines up with: 'left' when it sits at the left of a toolbar. */
+  align?: 'left' | 'right'
 }) {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
@@ -66,7 +68,7 @@ export function TypeVisibilityMenu({ excluded, onToggle, onClear, display }: {
       </button>
       {open && (
         <div style={{
-          position: 'absolute', top: '100%', right: 0, marginTop: 6, zIndex: 100,
+          position: 'absolute', top: '100%', [align]: 0, marginTop: 6, zIndex: 100,
           background: 'var(--bg-elevated)', border: '1px solid var(--border-light)',
           borderRadius: 'var(--radius-md)', boxShadow: 'var(--shadow-md)',
           minWidth: 190, padding: '4px 0', maxHeight: 340, overflowY: 'auto',

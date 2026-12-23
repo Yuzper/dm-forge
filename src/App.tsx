@@ -25,6 +25,7 @@ import PaneView from './components/PaneView'
 import PaneSplitter from './components/PaneSplitter'
 import { useTabShortcuts } from './hooks/useTabShortcuts'
 import { useModules } from './modules/useModules'
+import { usePortalAutoSync } from './hooks/usePortalAutoSync'
 
 const params = new URLSearchParams(window.location.search)
 // The table (VTT) window loads the same bundle with ?mode=vtt. It is checked
@@ -43,6 +44,8 @@ export default function App() {
   )
   const { isOn } = useModules()
   const tableOn = isOn('table')
+  // Players' saved builds reach their character pages without pressing Sync.
+  usePortalAutoSync(currentCampaign?.id, isOn('players'))
 
   useEffect(() => { if (!statblockMode && !vttMode) loadCampaigns() }, [])
 
